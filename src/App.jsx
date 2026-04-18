@@ -25,123 +25,17 @@ import {
   useSettingsStore,
   DEFAULT_ZONE_COLORS,
 } from "./stores/settings-store";
+import { Tip } from "./components/atoms/Tip";
+import { KeyTip } from "./components/atoms/KeyTip";
+import { G } from "./components/atoms/G";
+import { Diamond } from "./components/atoms/Diamond";
+import { RenderGlyphs } from "./components/atoms/RenderGlyphs";
+import { GateHex } from "./components/atoms/GateHex";
 
 /* ═══════════════════════════════════════════════════════
    DS-4 STILLPOINT — Prototype v8
    Colored resource glyphs · hover tooltips · slot locking
    ═══════════════════════════════════════════════════════ */
-
-// ── Tooltip component (viewport-aware, delayed) ──
-function Tip({tip,children,style={},block=false}) {
-  const [show,setShow]=useState(false);
-  const [pos,setPos]=useState({x:0,y:0,flip:false});
-  const timerRef=useRef(null);
-  const onEnter=(e)=>{
-    const r=e.currentTarget.getBoundingClientRect();
-    const x=Math.max(140,Math.min(window.innerWidth-140,r.left+r.width/2));
-    const aboveSpace=r.top;
-    const flip=aboveSpace<80; // flip below if <80px above
-    const y=flip?r.bottom+6:r.top-6;
-    timerRef.current=setTimeout(()=>{
-      setPos({x,y,flip});
-      setShow(true);
-    },350); // 350ms delay before showing
-  };
-  const onLeave=()=>{clearTimeout(timerRef.current);setShow(false);};
-  if(!tip) return <span style={{display:block?"block":"inline-flex",...style}}>{children}</span>;
-  return (
-    <span onMouseEnter={onEnter} onMouseLeave={onLeave}
-      style={{position:"relative",display:block?"block":"inline-flex",...style}}>
-      {children}
-      {show&&<span style={{position:"fixed",left:pos.x,top:pos.y,
-        transform:pos.flip?"translate(-50%,0)":"translate(-50%,-100%)",
-        padding:"5px 10px",borderRadius:6,fontSize:12,fontWeight:500,lineHeight:1.4,
-        background:C.bg2,border:`1px solid ${C.pri}55`,color:C.pri5,
-        boxShadow:`0 4px 16px ${C.bg}cc`,zIndex:999,
-        pointerEvents:"none",maxWidth:260,whiteSpace:"normal"}}>{tip}</span>}
-    </span>
-  );
-}
-
-// ── KeyTip: inline keyword with StS-style hover tooltip ──
-function KeyTip({k,children}){
-  const kw=KEYWORDS[k];
-  const [show,setShow]=useState(false);
-  const [pos,setPos]=useState({x:0,y:0,flip:false});
-  const timerRef=useRef(null);
-  if(!kw) return <span>{children||k}</span>;
-  const onEnter=(e)=>{
-    const r=e.currentTarget.getBoundingClientRect();
-    const x=Math.max(130,Math.min(window.innerWidth-130,r.left+r.width/2));
-    const flip=r.top<100;
-    timerRef.current=setTimeout(()=>{setPos({x,y:flip?r.bottom+6:r.top-6,flip});setShow(true);},200);
-  };
-  return(
-    <span onMouseEnter={onEnter} onMouseLeave={()=>{clearTimeout(timerRef.current);setShow(false);}}
-      style={{color:kw.color,fontWeight:700,position:"relative"}}>
-      {children||k}
-      {show&&<span style={{position:"fixed",left:pos.x,top:pos.y,
-        transform:pos.flip?"translate(-50%,0)":"translate(-50%,-100%)",
-        width:220,padding:"10px 12px",borderRadius:8,
-        background:C.bg2,border:`1px solid ${kw.color}55`,
-        boxShadow:`0 6px 24px ${C.bg}dd`,zIndex:999,pointerEvents:"none"}}>
-        <div style={{fontSize:13,fontWeight:700,color:kw.color,marginBottom:4}}>{kw.title}</div>
-        <div style={{fontSize:12,lineHeight:1.5,color:C.pri5,fontWeight:400}}>{kw.desc}</div>
-      </span>}
-    </span>
-  );
-}
-
-// ── Colored resource letter with tooltip ──
-function G({t,n}){
-  if(t==="R") return <Tip tip="Requisition — Per-cycle currency from zone slots and logging. Spend on market cards.">
-    <Diamond value={n!==undefined?n:"?"} size={16}/></Tip>;
-  return <Tip tip={RDESC[t]||t}>
-    <span style={{fontWeight:700,color:RC[t]}}>{n!==undefined&&n}{t}</span>
-  </Tip>;
-}
-
-// ── Diamond badge ──
-function Diamond({value,size=20,bg=C.info0,color="#fff"}) {
-  return (
-    <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",
-      width:size,height:size,fontSize:size*0.55,fontWeight:700,color,
-      background:bg,transform:"rotate(45deg)",borderRadius:3,lineHeight:1,flexShrink:0}}>
-      <span style={{transform:"rotate(-45deg)"}}>{value}</span>
-    </span>
-  );
-}
-
-// ── Render dispatch/log arrays with colored glyphs ──
-// Array items: "text" | ["S"] | ["R",2] | ["D",1] (draw 1) | ["V",2] (progress)
-function RenderGlyphs({parts}) {
-  if(!parts||!parts.length) return <span style={{color:C.muted}}>—</span>;
-  return <>{parts.map((p,i)=>{
-    if(Array.isArray(p)){
-      if(p.length>=2 && p[0]==="R") return <Tip key={i} tip="Requisition — Per-cycle currency. Spend on market cards, dock progress, or faction influence.">
-        <Diamond value={p[1]} size={16}/></Tip>;
-      if(p.length>=2 && ACT_ICONS[p[0]]){
-        const a=ACT_ICONS[p[0]];
-        const n=p[1];
-        const tipText=`${a.label}${n>1?" "+n:""} — ${a.desc}`;
-        return <Tip key={i} tip={tipText}>
-          <span style={{fontWeight:700,color:a.color,display:"inline-flex",alignItems:"center",gap:1}}>
-            <span style={{fontSize:"1.1em"}}>{a.icon}</span>
-            {n>1&&<span>{n}</span>}
-          </span>
-        </Tip>;
-      }
-      if(p.length===1 && ACT_ICONS[p[0]]){
-        const a=ACT_ICONS[p[0]];
-        return <Tip key={i} tip={`${a.label} — ${a.desc}`}>
-          <span style={{fontWeight:700,color:a.color,fontSize:"1.1em"}}>{a.icon}</span>
-        </Tip>;
-      }
-      return <G key={i} t={p[0]}/>;
-    }
-    return <span key={i} style={{color:C.pri5}}>{p}</span>;
-  })}</>;
-}
 
 // ── Verbose glyph descriptions for popovers ──
 function DescribeGlyphs({prefix,parts}){
@@ -312,24 +206,6 @@ const ZONE_POS = {
   shop:    {x:10, y:70, label:"WORKSHOP",   icon:"⚒"},
   docks:   {x:40, y:70, label:"DOCKS",      icon:"⚓"},
 };
-
-// ── Gate Hexagon (red hex with required level number) ──
-function GateHex({gate}){
-  const num=gate?gate.match(/\d+/)?.[0]||"?":"?";
-  const faction=gate?gate.split(/\s/)[0]:"";
-  return(
-    <Tip tip={`Requires ${gate}. Dispatch to the ${faction} faction zone to raise influence.`}>
-      <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",
-        width:22,height:24,fontSize:10,fontWeight:800,color:"#fff",position:"relative",flexShrink:0}}>
-        <svg viewBox="0 0 26 30" width="22" height="24" style={{position:"absolute",inset:0}}>
-          <polygon points="13,0 25,7.5 25,22.5 13,30 1,22.5 1,7.5"
-            fill={C.err0+"cc"} stroke={C.err1} strokeWidth="1.5"/>
-        </svg>
-        <span style={{position:"relative",zIndex:1}}>{num}</span>
-      </span>
-    </Tip>
-  );
-}
 
 // ── Slot Node (D:I-style fixed-width with cost|reward) ──
 const SLOT_W = 140;
