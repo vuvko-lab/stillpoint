@@ -31,62 +31,18 @@ import { G } from "./components/atoms/G";
 import { Diamond } from "./components/atoms/Diamond";
 import { RenderGlyphs } from "./components/atoms/RenderGlyphs";
 import { GateHex } from "./components/atoms/GateHex";
+import { DescribeGlyphs } from "./components/atoms/DescribeGlyphs";
+import { InfTrack } from "./components/molecules/InfTrack";
+import { ZoneColorPicker } from "./components/molecules/ZoneColorPicker";
+import { PileBtn } from "./components/molecules/PileBtn";
+import { SpBtn } from "./components/molecules/SpBtn";
+import { SlotNode } from "./components/molecules/SlotNode";
+import { CardComp } from "./components/molecules/CardComp";
 
 /* ═══════════════════════════════════════════════════════
    DS-4 STILLPOINT — Prototype v8
    Colored resource glyphs · hover tooltips · slot locking
    ═══════════════════════════════════════════════════════ */
-
-// ── Verbose glyph descriptions for popovers ──
-function DescribeGlyphs({prefix,parts}){
-  if(!parts||!parts.length) return null;
-  // Build description fragments
-  const frags=[];
-  for(let i=0;i<parts.length;i++){
-    const p=parts[i];
-    if(Array.isArray(p)){
-      if(p[0]==="R"&&p.length>=2){
-        frags.push(<span key={i}><Diamond value={p[1]} size={14}/> <span style={{color:C.muted,fontSize:11}}>[Req]</span></span>);
-      } else if(ACT_ICONS[p[0]]){
-        const a=ACT_ICONS[p[0]];
-        const n=p.length>=2?p[1]:1;
-        frags.push(<span key={i} style={{color:a.color,fontWeight:700}}>
-          {a.icon}{n>1&&n} <span style={{color:C.muted,fontSize:11}}>[{a.label}]</span>
-        </span>);
-      } else if(RNAME_FULL[p[0]]){
-        frags.push(<span key={i}><span style={{fontWeight:700,color:RC[p[0]]}}>{p[0]}</span>
-          {" "}<span style={{color:C.muted,fontSize:11}}>[{RNAME_FULL[p[0]]}]</span></span>);
-      }
-    } else if(typeof p==="string"){
-      // Text like "+1", "+3", ",", " "
-      const trimmed=p.trim();
-      if(trimmed&&trimmed!==","&&trimmed!=="or")
-        frags.push(<span key={i} style={{color:C.pri5,fontWeight:600}}>{p}</span>);
-    }
-  }
-  if(!frags.length) return null;
-  return <span style={{display:"inline-flex",alignItems:"center",gap:3,flexWrap:"wrap"}}>
-    {prefix&&<span style={{color:C.muted,fontSize:11,fontWeight:600}}>{prefix}</span>}
-    {frags}
-  </span>;
-}
-
-// ── Influence Track ──
-function InfTrack({value,color,color0,label}){
-  return(
-    <Tip tip={`${label}: ${value}/5 influence. Reach 5 to unlock gated slot.`}>
-      <div style={{display:"flex",flexDirection:"column-reverse",alignItems:"center",gap:4,padding:"4px 8px 4px 4px"}}>
-        {[0,1,2,3,4].map(i=>(
-          <div key={i} style={{width:16,height:16,borderRadius:"50%",
-            background:i<value?color0:C.bg,
-            border:`2px solid ${i<value?color:C.bd}`,
-            transition:"all 0.3s",
-            boxShadow:i<value?`0 0 6px ${color0}44`:"none"}}/>
-        ))}
-      </div>
-    </Tip>
-  );
-}
 
 // ── Zone Panel ──
 function ZonePanel({zone,state,sel,onPlace,zoneColor,onColorChange}){
@@ -172,27 +128,6 @@ function ZonePanel({zone,state,sel,onPlace,zoneColor,onColorChange}){
   );
 }
 
-const ZONE_ICONS = {
-  corp:"🏛",local:"👥",explore:"🔭",market:"🏪",connect:"🤝",shop:"⚒",docks:"⚓",
-};
-
-// ── Zone Color Picker ──
-function ZoneColorPicker({zoneId,currentColor,onChange}){
-  const ref=useRef(null);
-  return(
-    <span style={{position:"relative",display:"inline-flex",alignItems:"center",cursor:"pointer"}}
-      onClick={e=>{e.stopPropagation();ref.current?.click();}}>
-      <span style={{fontSize:14,color:currentColor,opacity:0.7,transition:"opacity 0.15s"}}
-        onMouseEnter={e=>{e.target.style.opacity=1;e.target.style.fontSize="16px"}}
-        onMouseLeave={e=>{e.target.style.opacity=0.7;e.target.style.fontSize="14px"}}>⚙</span>
-      <input ref={ref} type="color" value={currentColor}
-        onChange={e=>onChange(zoneId,e.target.value)}
-        style={{position:"absolute",width:0,height:0,opacity:0,overflow:"hidden"}}/>
-    </span>
-  );
-}
-
-
 // ── Helene background ──
 const HELENE_BG = `data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAJYAlgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKMGgAopQCe1GxvSgBKKMH0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACilAp4KgcrQBHRUmwN92gwv6ZoAjopSpHUUlABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUZNFFAD0faanSTNVafG2DzQBb+U9QKTYh/hqPdilD0AP8iM0n2dKaXINL5ooAQ2ynoaY1sw6c1MJQOpqQSAigCgyMvUU2tBiD2qLCk8gUAVKKsskfpUZjHY0ARUU8qAKZQAYpwXNIKnij3DJ4oAi2UuzmriRAdaUwgmgCqseRSNHg1bCYpCvNAFUKRU0eaGFAPTFAEpAbggVE8CsDt4NSZ4ozQBSaJl6imVpIQevSiS0R+RxQBm0Vcay9DTGtHAyOaAK1FKylTgjFJQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABTgpxmm1IvSgABzxTxUWQDSmTjigCR2AFQliTSEk9aKADJNPWRlplFAE5l+XPeo/MNMooAkDbu9NO4GkHSgE0ASLycMKQqN2Kcp3GnquRzQAioAucVIOOlNbpgUE4FAEu7FSK2TVfOcU/PSgCxjIprCiN88GnGgCBhTAOanYUwigBo6UdqMUH9KADOAKmjkwQD0NQUoNAFw0lQiQjFSJhqAGSQq4+YfjVSW1K8ryK0M4NLtFAGMVI6ikrWkhRxyKpzWjLyvIoAq0UpBHWkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKMmiigAoxSqcH2qYFW7UAQYoxVoquOlIIwelAFcrxSVMQM4ppX1oAjooIwaKAAUDrRRQBIpw2amU4NRL05p69PpQA49aOoxR1FIKABehp+aaOtLQA4Ha3FTK+RUAoBIP0oAsUhFMRs1KDkUAMUYamSLxxTyKa2ehoAjXmlpQMUUAL2Ap8ZK1GBzUgoAm3Zp6dMGoRTkbBxQBIy4pOlPVgwxSMuKAK81skvI4NUZbd4zyOK1KaQDwRmgDHorRktUfkcGqslq69BkUAQUUpBHWkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAp6EimA4qRSDQBKpzTxxTFGadjFADWHNNIqU80wigCBxzTalYdaioAKBRQOtAEintUi8cVF3qQHvQA4HBoPBoNIaAFpc0g6UCgB3eikpe9ADl6YqRW6GouhpwPJFAEjGmmkJNIW4zQAppAeeKbnNSpgCgBQvFFOFBoAFPNA60g60tAD1OGqyuHWqYPOamhfBxQA9lxUZqwRmo2XFAEeKB1paMc0ARS2iScjg1myxmNyprZHFVb6Heu9RyKAM2igjFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUCinKpY0ASRmrCjiokGDUymgBpFIRmpGHGRTGFAETDFRsKmPPWo2GKAIsUCn4oxmgBqfeqRabjmnDrQA4dKKKKAAUd6O9FADqUU3tTxQAtL0xSCl7UAIx5puf0px7U09aAHL3oB+cCkBxSD72aALNB60xTgU4UALSGlzTTQAuafH1qKpocGgCyOgoYZFApaAIsUnSntxTC1AC0YyOaNwb60UAZ95b7TvUcVTrcIDAhuay7q3MT8fdNAFeiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqWE8kVFUqL0xQBKOtSA4qInBpwb1oAfmim5pc0AIy1GQalppoAhxS08ikxQA3FLilxRigAFApcUuKAEoxS4pcUANwSacGw2DQKMZJ96AFzycUueaYDyKee9AAelNalJooAQ9KQUpoxxQA9GzxUgNU0fD+1WhyOKAHZpM0dqaxoAU80+JijDPSoC1WFwFBNAFxSGGRRUcRwKloAY/SoiKnaoWGKAI8FTTw2aaMnrRtwaAJQaJI1lQq1NU5p6nFAGPPCYXKmoq2LyATR5H3hWQRg4NACUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVJGcYNR0oPGKAJmOTQrDOKiB7UoYZ5oAmJxSb8U3twajOScUAWkbd0oIqOI+X170jv3zQA88UdahEnPNSKwNAC4oxTgMrmg/zoAQDNOAoAxTwaAGkUlPNIRQA3FHelxQRQA0jnIoz1pfakoAO1GaSigBaRjxxQTTWPpQBCeGqzE+VqseTUsf3KALOeKawoU5WjGaAECg1IDnAqMn0pyDrQBZU4xzU4NVlNSqaAJjgiozRmlxlc0AREelFONJQACjvS0dqAHK2Dg1m38WyXcOhq9wTTLqPzIcdxQBk0UpGDSUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAA60rCkpQeMUAOByOKFGTmmcinq3BFACtJmoyc0HrRQAU5OtNo+lAE3mY+XNSqexqpyKkD9KALNKOtNVtwozQA+lIpoOaWgAxSYpaD0zQA0ikNO6immgBtFKaQ8CgBpOTQw4pCB3pozQAY+U05FISlA4FOJ4AoAI26ipCe1R4pR1oAcKevAqMdcmn5oAkBqVTUK1IDQBOKf2qFWqQGgBrLSU8000AJQaKKAGAYapM7qYaetAGXex+XMcdDVetDUkxtas+gAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAM0A4oooAUGkNFKaAEoBwaKKAHMc80gpexpBQBIjENUrHBqtVjO5AaAHg4XNOBHWos8Uo/lQBJv2nnpTyPlyOlRHDdaeCAu2gBKaaceKaaAEppPNKelNoARhQvApaAKAFHrRR1ooAWlHSkooAdmnCmZxRmgCZTThwwpikU8nNAEy808cUxelOB5oAfTTSg0GgBtFKaSgBpPNPHApmOaf3AoAq6l9xaza09S+4tZlABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFL2pKBQAUUUuKAFFIOtAo/ioAVVLdKkRtq7TTFO16e3NADgc0oplOBoAdTlbK89RTc0hOMGgCU8immkoJoAa1JS0hFAB2paTNFAC9KKKKAFNJmiigApyjg02nqeaABDkkVKDUIPz5HSpA46UAToe1OU1CD3FS56GgCUdaU0nUCkJxQAtJQopelACd6cBzmmnBpepxQBBfjMGfesqti+H+jmsc0AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUtAAetLSUooAMd6COM0tHagBOop4ORTMYoBoAfTqYKcKAHClPIpopeooAUHiikzR1oAWkoooAKKKKAFoPFJS0AJS0UUAJTlpKKAH0Ec0gpA3OKAHhipB6irAOQCKrjmpFOBigCyp4pTTIzlaeaAFFLRQaAExTlHekNAoAhvz+4NZBrXvh/o5rINABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUooAKWiigAopaKAClpKKACkpaSgBRThTaWgB1KDTaWgBetFFFAC0lFFABRRRQAtFJS0AFLSCloAKWm04dKAEzzQRkE96a42/NSxtnOelAEkZDD3pUO5sUKoxmhRtY4oAsghBUi5OCarE7qsRNuWgCQUHpSDrTu1ACUYxRThQBDdjNs1YxravB/ozVimgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKWgUtABS0UtABSUUUAJRmlNNNAC0lGaSgBwpRTRThQAtLSUUAOpaQUtABRRRQAUUUUALQKKSgBeQKBRmigApaMZpwFADDzTlAwQaXFOAxQADhcUA0h60o4oAcpzxUsbFTg9Kij9akzz9KALC8mn44qsrkCplkzj3oAd2pVo7UCgBl5/x7tWIa2r0j7O1YpoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKO1AoAcKWkxS4oAUdKKKKAENJSmmk0ALmkJpKKACiiigApRSUCgB4paaKd2oAUU6mJyKeKACloooASloooAKSlzzSEA0AFLSY96UfWgBRThSD60DNADxmlxQM0uDQAm2lxRzUka5HNADVTjFPZcCl24NPPIwaAIKcH6U4oKQLg80ATxvlcU6oU6kipQaAIrzH2c5rINX9Ql6IKoUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFHandqAF60tNFOzgUAHNIWxSFvSm0ABOaKKKACiiigAooooAKKKKAHCnCmCnigAX7xxT6jPBFS9qACigUUAFFFFACdKWg80lACilxSUooABxSgZpCMmgkjpQBIpp688Gos4571KMHB70APCA4zUqrjpTYfmJNS4xQA1qbTzSUANxSdafik20ACjA4qRRTRTlNAGZfH9+arVNdHMzVDQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAODYppOaKKACiiigAooooAKKKKACiiigAoooFADlHNOpgzTgfWgBSMing/LTad2FACiijvQKAFooooAKQilooATBoBpaKAD6UelFFACnk09cgU0dc0/rQBNbNzirBqrD/AK32q0eRQA2kpaSgBabzTqBzQAgokYpEW9qdjIxVW+kKoEB60AZ7ncxJpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBQKcKaKWgBwp/pTBT+1AC96B0FIx4pR0FADhSClFJ3oAWkp1JigBKKWkoAKOppaTGDQA+jr0prHpT0FAEsJwOetWV6VVBxU6vxQA40gpM80/HFABSAEHApw6URjJzQAu3HNZd626Y+1asrBIyfasORtzk+tADaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAHWnUg604CgBQORT6b0xTh1zQAHml7ikxS96AHdKDSDrSigBaKWkoAKTFLRQAlBpaTBzQAYzUg4FNFOoAX3p446U0ClFAEqmng5qENTw1AEh4wBUoGKjTnk1JnAoAp6hLtXaO9ZlT3cm+Y+1QUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRQOtACjrUiioz1qZfu5FACYwcU6gDuaKACilpKAFpR1pBS0AOopBS0AJRilooATBpRmlFFAAM0tApelABinDNIMGnAUAKBThikHNOxn60ATJTbmQRxk0inAye1Z93P5jYB4FAFdjliaSiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKcg5pBSrwCaADuakQYFMUcVKo5oAXFB4pSaQ0AJRS0UAFLSdqUUAKKWkooAWlpBS96AFo6GlxxSDn6igAI7ilBoBxSkelACgA04CmIealoABT1HGaaOlKziOMsaAIbybYmxep61nGnyuXcsaZQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFGKKeq0AMpzcAClZcNSEHPNAEiDOKeajzjAFObgAUAOXlqUcmkXpS9BQAUmMUvQUdqADtSDrS0Dg0AKKQ9aKXvQAopeopFpwoAUdKMc5oNLigBDxzTlGRkUYyDRFwcUAGARmnqeKMelGMCgBTwM1Tup/MO0dBRPcZ+VelVqACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKUEg5FJRQA9nDDnrQ3ABBplFAEiep7UpO45pgb1pw54oAlFHJNJnA+tOB7UABPFFJ3zQKAFz81L601hxnvTh0oAQdqU+tJ2pT0oAVT0p3eox90inKaAHA5apFGTVcH5qsJyM0AKRxxQo70o5pwFAABiqtzP1RafczhBtXrVAnJoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAp8fX2plPX0oAeDls9qevGaavpS98UAKe1LTc80o6UAHanDvSHqKXtQAgpaQU4DNACY4zTc4OacOmKQ+lAAD8xBqxGMCq0aktnuKtpwuTQA4CobicRrtX71NnuAowp5qkSWOTQAEknJpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAUCnqOab0xShqAJBjtRTQeaU9aAAmnryRTcZFKhwKACQ/NxT/AO7io5B3pI5MDnpQBInOcUqtzUSSDJHrTh29jQBImGJpGFOTBJ7UkhC4JNADkwFyTioZ7gsdq8ConkLn2plABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAE5oooHWgB6nHWnjmk2ZGaRMg80ASqM8U8gKOaYj880sh3CgCGR89KjzTihzS+XQAwHFSIxJppQinfcHvQBIz7B15qBnLHk0EknJpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKmSPaMtUSEBualZ8igBWcVEz56UnXrRwPegB8fcmnswxkVDk4xRg0APDZangjvUFGTQBLI46Coic0UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFPjYA/MKZRQBK+wnigKPSoqcHIoAkJVRzUbvu9hTScnmigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==`;
 
@@ -206,103 +141,6 @@ const ZONE_POS = {
   shop:    {x:10, y:70, label:"WORKSHOP",   icon:"⚒"},
   docks:   {x:40, y:70, label:"DOCKS",      icon:"⚓"},
 };
-
-// ── Slot Node (D:I-style fixed-width with cost|reward) ──
-const SLOT_W = 140;
-function SlotNode({zone,slot,slotIdx,state,sel,zoneColor,onPlace,tutTarget=false}){
-  const [expanded,setExpanded]=useState(false);
-  const sk=`${zone.id}:${slotIdx}`;
-  const occupied=state.usedSlots[sk];
-  const locked=state.cycle===0&&(zone.type==="faction"||zone.id==="docks");
-  const canAccess=!locked&&sel&&(zone.id==="docks"||sel.zones.includes(zone.id));
-  const workshopBlocked=zone.id==="shop"&&sel&&sel.type!=="CREW";
-  const ok=canAccess&&!workshopBlocked&&!occupied&&slot.check(state)&&state.used<state.actions;
-  const gated=slot.gate&&!slot.check(state);
-  const zc=zoneColor||"#888";
-  const hasCost=slot.costTxt&&slot.costTxt!=="Free";
-  const hasGate=!!slot.gate;
-
-  if(locked){
-    return(
-      <div onMouseEnter={()=>setExpanded(true)} onMouseLeave={()=>setExpanded(false)}
-        style={{position:"relative",zIndex:expanded?50:1}}>
-        <div style={{width:SLOT_W,height:40,display:"flex",alignItems:"center",justifyContent:"center",
-          borderRadius:6,background:C.bg+"ee",border:`2px solid ${C.bd}33`,
-          backdropFilter:"blur(4px)",opacity:0.35}}>
-          <span style={{fontSize:10,color:C.muted,fontWeight:600}}>🔒 Locked</span>
-        </div>
-        {expanded&&(
-          <div style={{position:"absolute",left:"50%",top:"calc(100% + 6px)",transform:"translateX(-50%)",
-            minWidth:180,padding:"8px 12px",borderRadius:8,
-            background:C.bg1+"f8",border:`1px solid ${C.bd}55`,backdropFilter:"blur(8px)",
-            boxShadow:`0 8px 24px ${C.bg}cc`,zIndex:60,pointerEvents:"none"}}>
-            <div style={{fontSize:12,fontWeight:700,color:C.muted,marginBottom:3}}>{slot.name}</div>
-            <div style={{fontSize:11,color:C.muted,fontStyle:"italic"}}>Unavailable this cycle. Corporate permissions still configuring.</div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return(
-    <div onMouseEnter={()=>setExpanded(true)} onMouseLeave={()=>setExpanded(false)}
-      onClick={()=>(ok||tutTarget)&&onPlace(zone.id,slotIdx)}
-      style={{position:"relative",cursor:ok||tutTarget?"pointer":"default",zIndex:tutTarget?810:expanded?50:1}}>
-      {/* Fixed-width node: cost | reward */}
-      <div className={tutTarget?"tut-glow":""} style={{
-        width:SLOT_W,height:40,display:"flex",alignItems:"center",
-        borderRadius:6,overflow:"hidden",
-        background:occupied?zc+"20":ok||tutTarget?zc+"12":C.bg+"dd",
-        border:`2px solid ${tutTarget?zc:ok?zc:occupied?zc+"77":gated?C.err0+"44":C.bd+"55"}`,
-        boxShadow:ok?`0 0 14px ${zc}44`:"none",
-        transition:"all 0.2s",backdropFilter:"blur(4px)",
-        opacity:sel&&!canAccess&&!occupied&&!tutTarget?0.25:1,
-        "--tut-color":zc}}>
-        {occupied?(
-          <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",
-            fontSize:12,fontWeight:700,color:zc}}>✓ {occupied}</div>
-        ):(
-          <>
-            {/* Cost side — orange for paid, empty for free, hex for gated */}
-            <div style={{minWidth:38,padding:"0 4px",display:"flex",alignItems:"center",justifyContent:"center",
-              gap:2,height:"100%",borderRight:`1px solid ${C.bd}33`,fontSize:12,fontWeight:700,
-              background:hasCost?"#e8944a28":"transparent"}}>
-              {hasCost&&<RenderGlyphs parts={Array.isArray(slot.costTxt)?slot.costTxt:[]}/>}
-              {hasGate&&<GateHex gate={slot.gate}/>}
-            </div>
-            {/* Reward side */}
-            <div style={{flex:1,padding:"0 6px",display:"flex",alignItems:"center",justifyContent:"center",
-              gap:2,fontSize:12,fontWeight:700}}>
-              <RenderGlyphs parts={slot.reward}/>
-            </div>
-          </>
-        )}
-      </div>
-      {/* Hover popover */}
-      {expanded&&(
-        <div style={{position:"absolute",left:"50%",top:"calc(100% + 6px)",
-          transform:"translateX(-50%)",
-          minWidth:220,padding:"8px 12px",borderRadius:8,
-          background:C.bg1+"f8",border:`1px solid ${zc}55`,
-          backdropFilter:"blur(8px)",boxShadow:`0 8px 24px ${C.bg}cc`,
-          zIndex:60,pointerEvents:"none"}}>
-          <div style={{fontSize:13,fontWeight:700,color:zc,marginBottom:6}}>{slot.name}</div>
-          <div style={{display:"flex",flexDirection:"column",gap:4,fontSize:12}}>
-            {hasCost&&<DescribeGlyphs prefix="Pay" parts={Array.isArray(slot.costTxt)?slot.costTxt:[]}/>}
-            <DescribeGlyphs prefix="Get" parts={slot.reward}/>
-          </div>
-          {hasGate&&<div style={{display:"flex",alignItems:"center",gap:4,fontSize:10,
-            fontWeight:600,color:C.err1,marginTop:5}}>
-            <GateHex gate={slot.gate}/> <span>Requires: {slot.gate}</span>
-          </div>}
-          {occupied&&<div style={{fontSize:11,color:zc,marginTop:4}}>Dispatched: {occupied}</div>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-
 
 // ── Map Board ──
 function MapBoard({state,sel,onPlace,zoneColors,onColorChange,tutHighlight}){
@@ -365,106 +203,6 @@ function MapBoard({state,sel,onPlace,zoneColors,onColorChange,tutHighlight}){
 }
 
 
-// ── Card (D:I-inspired, fixed size) ──
-const CARD_W = 168;
-const CARD_H = 240;
-const PEEK_HIDE = 80;
-const BAR_H = 58; // Fixed 3-line height for dispatch/log bars
-
-function CardComp({card,selected=false,onSelect,disabled=false,zoneColors={},peek=false,anim="",animDelay=0,tutGlow=false}){
-  const isCrew=card.type==="CREW";
-  const zones = [...card.zones];
-  if(!zones.includes("docks")) zones.push("docks");
-  const [hov,setHov]=useState(false);
-
-  let ty=0;
-  if(peek&&!selected&&!hov) ty=PEEK_HIDE;
-  if(peek&&hov&&!selected) ty=4;
-  if(selected) ty=-10;
-
-  const animClass = anim==="deal"?"card-deal":anim==="dispatch"?"card-dispatch":anim==="log"?"card-log":"";
-  const tutClass = tutGlow?"tut-glow":"";
-
-  return(
-    <Tip tip={peek?null:card.tip} style={{flexShrink:0}}>
-      <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
-        className={`${animClass} ${tutClass}`.trim()}
-        onClick={()=>!disabled&&onSelect&&onSelect(card)} style={{
-        width:CARD_W,height:CARD_H,display:"flex",flexDirection:"column",
-        background:C.bg2,overflow:"hidden",
-        border:`2px solid ${selected?C.pri:hov&&peek?C.pri+"88":tutGlow?C.pri:C.bd+"88"}`,borderRadius:10,
-        boxShadow:selected?`0 0 24px ${C.pri}44`:hov&&peek?`0 -8px 32px ${C.bg}ee`:`0 4px 16px ${C.bg}88`,
-        cursor:(!disabled&&onSelect)?"pointer":"default",userSelect:"none",
-        transform:anim?undefined:`translateY(${ty}px)`,
-        transition:anim?"none":"all 0.25s cubic-bezier(.4,0,.2,1)",
-        animationDelay:animDelay?`${animDelay}s`:"0s",
-        opacity:disabled?0.5:1,
-        zIndex:tutGlow?820:selected?20:hov?10:1,
-        position:"relative",
-        "--tut-color":C.pri}}>
-
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",
-          gap:6,padding:"8px 8px 0 10px",flexShrink:0}}>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:15,fontWeight:700,color:C.pri5,lineHeight:1.15}}>{card.name}</div>
-          </div>
-          <Diamond value={card.oh} size={22}/>
-        </div>
-
-        <div style={{display:"flex",flex:1,marginTop:3,minHeight:0}}>
-          <div style={{width:24,flexShrink:0,display:"flex",flexDirection:"column",
-            alignItems:"center",gap:2,padding:"2px 0 4px 3px"}}>
-            {zones.map(z=>{
-              const zc=zoneColors[z]||"#888";
-              const icon=ZONE_ICONS[z]||"?";
-              return(
-                <Tip key={z} tip={`Zone: ${z}`}>
-                  <div style={{width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",
-                    borderRadius:3,fontSize:10,
-                    background:zc+"22",border:`1px solid ${zc}55`,
-                    color:zc,lineHeight:1}}>{icon}</div>
-                </Tip>
-              );
-            })}
-          </div>
-          <div style={{flex:1,display:"flex",flexDirection:"column",minWidth:0}}>
-            <div style={{display:"flex",alignItems:"center",gap:4,padding:"0 6px 4px 2px",flexWrap:"wrap"}}>
-              <span style={{fontSize:9,fontWeight:700,color:isCrew?card.accent:C.muted,
-                textTransform:"uppercase",letterSpacing:"0.06em",
-                background:isCrew?card.accent+"18":C.bd+"22",
-                padding:"1px 5px",borderRadius:3,whiteSpace:"nowrap"}}>
-                {isCrew?"★ CREW":"OPP"}</span>
-              {card.title&&<span style={{fontSize:10,color:C.muted,lineHeight:1.1,
-                overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{card.title}</span>}
-            </div>
-            <div style={{background:C.tn2,padding:"5px 7px",borderTop:`1px solid ${C.tn3}55`,
-              height:BAR_H,overflow:"hidden",display:"flex",flexDirection:"column",justifyContent:"flex-start"}}>
-              <div style={{fontSize:9,fontWeight:700,color:C.pri,letterSpacing:"0.08em",marginBottom:1,opacity:0.8,flexShrink:0}}>DISPATCH</div>
-              <div style={{fontSize:12,fontWeight:600,lineHeight:1.4}}><RenderGlyphs parts={card.disp}/></div>
-            </div>
-            <div style={{background:C.tn0,padding:"5px 7px",borderTop:`1px solid ${C.tn3}33`,borderRadius:"0 0 8px 0",
-              height:BAR_H,overflow:"hidden",display:"flex",flexDirection:"column",justifyContent:"flex-start"}}>
-              <div style={{fontSize:9,fontWeight:700,color:C.muted,letterSpacing:"0.08em",marginBottom:1,opacity:0.7}}>LOG</div>
-              <div style={{display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
-                {card.logE&&<span style={{fontSize:11,fontWeight:600}}><RenderGlyphs parts={card.logE}/></span>}
-                {card.logReq>0&&(
-                  <span style={{display:"inline-flex",alignItems:"center",gap:3}}>
-                    {card.logE&&<span style={{color:C.tn3}}>·</span>}
-                    <Diamond value={card.logReq} size={16}/>
-                  </span>
-                )}
-                {!card.logE&&card.logReq===0&&<span style={{fontSize:11,color:C.muted}}>—</span>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Tip>
-  );
-}
-
-
-
 // ── Pile Overlay ──
 function PileOverlay({title,cards,onClose,zoneColors={}}){
   return(
@@ -495,24 +233,6 @@ function PileOverlay({title,cards,onClose,zoneColors={}}){
         </div>
       </div>
     </div>
-  );
-}
-
-// ── Pile Button (draw/discard indicator) ──
-function PileBtn({count,label,icon,onClick,side,tip}){
-  return(
-    <Tip tip={tip}>
-      <div onClick={onClick} style={{
-        display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
-        width:56,height:72,borderRadius:8,cursor:"pointer",userSelect:"none",
-        background:C.bg1,border:`1px solid ${C.bd}`,
-        transition:"all 0.15s",position:"relative"}}>
-        <div style={{fontSize:22,lineHeight:1,marginBottom:2}}>{icon}</div>
-        <div style={{fontSize:18,fontWeight:700,color:C.pri}}>{count}</div>
-        <div style={{fontSize:9,fontWeight:600,color:C.muted,textTransform:"uppercase",
-          letterSpacing:"0.04em"}}>{label}</div>
-      </div>
-    </Tip>
   );
 }
 
@@ -826,16 +546,6 @@ export default function App(){
   const jobPct=Math.min(100,(s.jobProgress/s.jobTarget)*100);
   const daysLeft=5-((s.cycle-1)%5);
   const gameOver=s.strikes>=3||s.cycle>30;
-
-  const SpBtn=({label,cost,ok,fn,tip})=>(
-    <Tip tip={tip}><button onClick={fn} disabled={!ok} style={{
-      padding:"4px 10px",borderRadius:6,fontSize:12,fontWeight:600,width:"100%",textAlign:"left",
-      fontFamily:"inherit",cursor:ok?"pointer":"default",
-      background:ok?C.pri+"12":"transparent",
-      border:`1px solid ${ok?C.pri+"44":C.bd+"33"}`,
-      color:ok?C.pri:C.muted+"66",transition:"all 0.15s"}}>
-      {label} <span style={{opacity:0.6}}>(<Diamond value={cost} size={14}/>)</span></button></Tip>
-  );
 
   return(
     <div style={{height:"100vh",background:C.bg,color:C.pri5,display:"flex",flexDirection:"column",
