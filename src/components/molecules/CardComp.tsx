@@ -106,6 +106,8 @@ export function CardComp({
   return (
     <Tip tip={peek ? undefined : card.tip} style={{ flexShrink: 0 }}>
       <div
+        data-testid={`card-${card.id}`}
+        data-card-selected={selected ? "true" : "false"}
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}
         className={`${animClass} ${tutClass}`.trim()}

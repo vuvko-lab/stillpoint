@@ -73,7 +73,12 @@ export function HeaderBar({
         <Tip
           tip={`Cycle ${s.cycle} of 30. Sync happens every 5 cycles (next: cycle ${Math.ceil(s.cycle / 5) * 5}). Overhead is paid at sync.`}
         >
-          <span style={{ color: C.muted }}>
+          <span
+            data-testid="cycle-phase"
+            data-cycle={s.cycle}
+            data-phase={s.phase}
+            style={{ color: C.muted }}
+          >
             Cycle {s.cycle}/{s.cycle === 0 ? "—" : "30"} · {cycleLabel} ·{" "}
             {phaseLabel}
           </span>
@@ -105,28 +110,28 @@ export function HeaderBar({
         <Tip
           tip={`Scrap: ${s.scrap}. Abundant crafting material. Source: zones, logs. Sink: Workshop, Docks.`}
         >
-          <span>
+          <span data-testid="res-scrap" data-value={s.scrap}>
             <G t="S" n={s.scrap} />
           </span>
         </Tip>
         <Tip
           tip={`Parts: ${s.parts}. Refined components. Source: Workshop, Market. Sink: Docks, zone costs.`}
         >
-          <span>
+          <span data-testid="res-parts" data-value={s.parts}>
             <G t="P" n={s.parts} />
           </span>
         </Tip>
         <Tip
           tip={`Tech: ${s.tech}. Rare. Source: Premium Stock, Explorers. Sink: faction gated slots.`}
         >
-          <span>
+          <span data-testid="res-tech" data-value={s.tech}>
             <G t="T" n={s.tech} />
           </span>
         </Tip>
         <Tip
           tip={`Money: ${s.credits}. Pays overhead at sync. Source: Corporate, Docks. Sink: overhead, zone costs.`}
         >
-          <span>
+          <span data-testid="res-money" data-value={s.credits}>
             <G t="M" n={s.credits} />
           </span>
         </Tip>

@@ -104,7 +104,10 @@ export function useGameActions(): GameActions {
               : p2,
           );
           setDispatchId(null);
-          if (tutHighlight) setTutHighlight(null);
+          // Clear unconditionally: the tut-dispatch arm-timer (400ms) can race
+          // past this 300ms timer, leaving a stale closure where tutHighlight
+          // reads null even though it was just set.
+          setTutHighlight(null);
         }, 300);
         return { ...prev, sel: null };
       });

@@ -94,6 +94,8 @@ export function NarrativePanel({
             </div>
           )}
           <div
+            data-testid="narr-title"
+            data-narr-id={narrative.id}
             style={{
               fontSize: 22,
               fontWeight: 700,

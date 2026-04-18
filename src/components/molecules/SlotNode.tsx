@@ -135,6 +135,9 @@ export function SlotNode({
 
   return (
     <div
+      data-testid={`slot-${zone.id}-${slotIdx}`}
+      data-slot-occupied={occupied ? "true" : "false"}
+      data-slot-ok={ok ? "true" : "false"}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onClick={() => (ok || tutTarget) && onPlace(zone.id, slotIdx)}

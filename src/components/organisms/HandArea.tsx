@@ -189,6 +189,7 @@ export function HandArea({
               }
             >
               <button
+                data-testid="log-btn"
                 onClick={onLog}
                 style={{
                   padding: "8px 16px",
@@ -213,6 +214,7 @@ export function HandArea({
           {s.phase === "spending" && (
             <Tip tip="End this cycle. Discard placed and logged cards. Advance to next cycle.">
               <button
+                data-testid="end-btn"
                 onClick={onEnd}
                 style={{
                   padding: "8px 12px",

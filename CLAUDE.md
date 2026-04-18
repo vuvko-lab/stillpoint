@@ -14,11 +14,23 @@ npm run dev          # Vite dev server at http://localhost:5173
 npm run build        # tsc -b && vite build — emits dist/ with relative asset paths (itch.io-ready)
 npm run preview      # serve dist/ locally to sanity-check the production build
 npm run typecheck    # tsc -b --noEmit
+npm run test         # Playwright E2E (Chromium). Spawns Vite on port 5199.
+npm run test:ui      # Playwright test runner UI (interactive)
+npm run test:headed  # Run tests with a visible browser for debugging
 npm run pack:itch    # zip dist/ into ds4-stillpoint-web.zip for manual itch upload
 npm run deploy:itch  # build + butler push dist/ to ITCH_TARGET:ITCH_CHANNEL (needs .env)
 ```
 
-No test or lint scripts yet — add them when the first `lib/` modules are extracted in Phase 2. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
+Run a single test by file:line, e.g. `npx playwright test tutorial.spec.ts:91`.
+
+No lint script yet — add it when the first `lib/` modules are extracted in Phase 2. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
+
+### Testing conventions
+
+- Stable selectors: prefer `data-testid` over text/role. The organisms already expose `card-<id>`, `slot-<zoneId>-<slotIdx>`, `log-btn`, `end-btn`, `cycle-phase`, `res-{scrap,parts,tech,money}`, `narr-title` (with `data-narr-id`). Add a new testid when you add a new interactable and the DOM around it is styled (no `role="button"` on divs).
+- Narrative assertions: `page.getByTestId("narr-title")` + `toHaveAttribute("data-narr-id", …)` — text-based assertions collide with card DISPATCH/LOG labels.
+- Phase + resource readbacks: `cycle-phase` exposes `data-phase` / `data-cycle`; resource spans expose `data-value`. Parse with `getAttribute` + `parseInt`, poll with `expect.poll` since state transitions are animation-gated.
+- Animation timings that callers must wait for: draw auto-deal settles 150ms + 600ms after `phase === "draw"`, dispatch cardfly is 300ms, log animation is 450ms, `tut_dispatch` arms its spotlight 400ms after the narrative closes.
 
 ## Current State
 
