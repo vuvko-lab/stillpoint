@@ -1,84 +1,21 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import {
+  C,
+  FC,
+  FC0,
+  RC,
+  RNAMES,
+  DEFAULT_SURFACE,
+  DEFAULT_ACCENT,
+  DEFAULT_TEXT,
+  applyPalette,
+  PALETTE_PRESETS,
+} from "./lib/colors";
 
 /* ═══════════════════════════════════════════════════════
    DS-4 STILLPOINT — Prototype v8
    Colored resource glyphs · hover tooltips · slot locking
    ═══════════════════════════════════════════════════════ */
-
-// ── Color derivation from 3 base colors ──
-function hexToHsl(hex){
-  let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2;
-  let h=0,s=0;
-  if(max!==min){
-    const d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);
-    if(max===r)h=((g-b)/d+(g<b?6:0))/6;
-    else if(max===g)h=((b-r)/d+2)/6;
-    else h=((r-g)/d+4)/6;
-  }
-  return[h*360,s*100,l*100];
-}
-function hslToHex(h,s,l){
-  h=((h%360)+360)%360;s=Math.max(0,Math.min(100,s))/100;l=Math.max(0,Math.min(100,l))/100;
-  const a=s*Math.min(l,1-l);
-  const f=n=>{const k=(n+h/30)%12;return l-a*Math.max(Math.min(k-3,9-k,1),-1);};
-  const toH=x=>Math.round(x*255).toString(16).padStart(2,"0");
-  return `#${toH(f(0))}${toH(f(8))}${toH(f(4))}`;
-}
-function mixHex(a,b,t){
-  const ra=parseInt(a.slice(1,3),16),ga=parseInt(a.slice(3,5),16),ba=parseInt(a.slice(5,7),16);
-  const rb=parseInt(b.slice(1,3),16),gb=parseInt(b.slice(3,5),16),bb=parseInt(b.slice(5,7),16);
-  const toH=x=>Math.round(x).toString(16).padStart(2,"0");
-  return `#${toH(ra+(rb-ra)*t)}${toH(ga+(gb-ga)*t)}${toH(ba+(bb-ba)*t)}`;
-}
-
-function deriveColors(surface,accent,text){
-  const[sh,ss,sl]=hexToHsl(surface);
-  const[ah,as,al]=hexToHsl(accent);
-  const[th,ts,tl]=hexToHsl(text);
-  return{
-    bg:surface,
-    bg1:hslToHex(sh,ss,sl+7),
-    bg2:hslToHex(sh,ss,sl+13),
-    bd:hslToHex(sh,ss*0.7,sl+20),
-    muted:hslToHex(th,ts*0.4,tl*0.55),
-    dim:hslToHex(th,ts*0.3,tl*0.7),
-    tn0:hslToHex(sh,ss*0.9,sl+3),
-    tn1:hslToHex(sh,ss*0.8,sl+9),
-    tn2:hslToHex(sh,ss*0.7,sl+15),
-    tn3:hslToHex(sh,ss*0.6,sl+22),
-    pri:accent,
-    pri1:hslToHex(ah,as*0.9,al+5),
-    pri3:hslToHex(ah,as*0.7,al+12),
-    pri5:hslToHex(ah,as*0.4,al+20),
-    ok0:"#22946e",ok1:"#47d5a6",ok2:"#9ae8ce",
-    warn0:"#a87a2a",warn1:"#d7ac61",warn2:"#ecd7b2",
-    err0:"#9c2121",err1:"#d94a4a",err2:"#eb9e9e",
-    info0:hslToHex(ah,as*0.8,al-15),
-    info1:hslToHex(ah,as*0.9,al-5),
-    info2:hslToHex(ah,as*0.5,al+15),
-  };
-}
-
-// ── Default palette ──
-const DEFAULT_SURFACE="#030230";
-const DEFAULT_ACCENT="#ade2ff";
-const DEFAULT_TEXT="#dcf2ff";
-
-let C = deriveColors(DEFAULT_SURFACE,DEFAULT_ACCENT,DEFAULT_TEXT);
-// Override semantic colors that shouldn't derive from accent
-C.ok0="#22946e";C.ok1="#47d5a6";C.ok2="#9ae8ce";
-C.warn0="#a87a2a";C.warn1="#d7ac61";C.warn2="#ecd7b2";
-C.err0="#9c2121";C.err1="#d94a4a";C.err2="#eb9e9e";
-C.info0="#21498a";C.info1="#4077d1";C.info2="#92b2e5";
-
-const FC={corp:C.warn1,local:C.ok1,explore:C.info1};
-const FC0={corp:C.warn0,local:C.ok0,explore:C.info0};
-
-// ── Resource colors ──
-// ── Resource colors ──
-let RC = { S:"#47d5a6", P:"#4077d1", T:C.pri, M:"#d7ac61", R:C.pri };
-const RNAMES = { S:"Scrap",P:"Parts",T:"Tech",M:"Money",R:"Req" };
 
 // ── Tooltip component (viewport-aware, delayed) ──
 function Tip({tip,children,style={},block=false}) {
@@ -1283,15 +1220,9 @@ export default function App(){
   const[panelAnim,setPanelAnim]=useState("slide");
   const[palette,setPalette]=useState({surface:DEFAULT_SURFACE,accent:DEFAULT_ACCENT,text:DEFAULT_TEXT});
 
-  // Apply palette — mutate C so all components see updated colors
-  const derived=deriveColors(palette.surface,palette.accent,palette.text);
-  Object.assign(C,derived);
-  C.ok0="#22946e";C.ok1="#47d5a6";C.ok2="#9ae8ce";
-  C.warn0="#a87a2a";C.warn1="#d7ac61";C.warn2="#ecd7b2";
-  C.err0="#9c2121";C.err1="#d94a4a";C.err2="#eb9e9e";
-  C.info0="#21498a";C.info1="#4077d1";C.info2="#92b2e5";
-  // Update accent-derived resource colors
-  RC.T=C.pri;RC.R=C.pri;
+  // Apply palette — mutates shared C and RC singletons so existing
+  // inline styles pick up the new colors on the next render.
+  applyPalette(palette);
   const seenNarrRef=useRef(new Set());
   const logRef=useRef(null);
 
@@ -1618,13 +1549,7 @@ export default function App(){
                 ))}
               </div>
               <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
-                {[
-                  {label:"Default",s:DEFAULT_SURFACE,a:DEFAULT_ACCENT,t:DEFAULT_TEXT,c:DEFAULT_ACCENT},
-                  {label:"Amber",s:"#0a0f1a",a:"#ff9f43",t:"#f5e6d3",c:"#ff9f43"},
-                  {label:"GitHub",s:"#0d1117",a:"#58a6ff",t:"#c9d1d9",c:"#58a6ff"},
-                  {label:"Violet",s:"#1a0a2e",a:"#bf5af2",t:"#e5d4f7",c:"#bf5af2"},
-                  {label:"Terminal",s:"#0f1a0f",a:"#4ade80",t:"#d1fae5",c:"#4ade80"},
-                ].map(p=>(
+                {PALETTE_PRESETS.map(p=>(
                   <button key={p.label} onClick={()=>setPalette({surface:p.s,accent:p.a,text:p.t})} style={{
                     padding:"4px 10px",borderRadius:5,fontSize:11,fontWeight:600,fontFamily:"inherit",
                     background:palette.accent===p.a?p.c+"18":"transparent",
