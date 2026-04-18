@@ -1,0 +1,195 @@
+/**
+ * Shared TypeScript types for game data and state.
+ *
+ * No Zod schemas yet — the game data in [game-data.ts](./game-data.ts) is
+ * trusted literal data defined in-repo, so runtime validation would add
+ * cost without safety benefit. Zod will land in Phase 2+ at the real
+ * trust boundary (localStorage save/load) where external-input
+ * validation is warranted per [CLAUDE-frontend.md][1].
+ *
+ * [1]: ../../docs/CLAUDE-frontend.md
+ */
+
+import type { HexColor, ResourceKey } from "./colors";
+
+// ── Glyphs ─────────────────────────────────────────────────────────────
+// Tokens rendered inside card/slot dispatch and log descriptions.
+
+export type ActionKey = "D" | "X" | "W" | "A" | "V";
+
+/** Tag usable in a glyph tuple: a resource, an action, or "R" (Requisition). */
+export type GlyphTag = ResourceKey | ActionKey | "R";
+
+/**
+ * A single visual fragment in a dispatch/log/reward array.
+ *  - `string` — literal text ("+1", " ", "or", "→")
+ *  - `[ResourceKey]` — small colored resource letter (e.g. `["S"]`)
+ *  - `[ActionKey]` / `[ActionKey, number]` — action icon (±count)
+ *  - `["R", number]` — Requisition diamond
+ */
+export type GlyphPart =
+  | string
+  | readonly [GlyphTag]
+  | readonly [GlyphTag, number];
+
+/** An action icon entry used by the `ACT_ICONS` map. */
+export interface ActionIcon {
+  icon: string;
+  color: HexColor;
+  label: string;
+  desc: string;
+}
+
+/** A keyword tooltip definition. */
+export interface Keyword {
+  title: string;
+  color: HexColor;
+  desc: string;
+}
+
+// ── State ──────────────────────────────────────────────────────────────
+
+export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending";
+
+export interface PlacedCard {
+  card: Card;
+  zone: string;
+  slotIdx: number;
+}
+
+export interface PendingDispatchBase {
+  card: Card;
+  desc: GlyphPart[];
+}
+
+export interface PendingDispatchWithOptions extends PendingDispatchBase {
+  options: readonly DispatchOption[];
+}
+
+export type PendingDispatch = PendingDispatchBase | PendingDispatchWithOptions;
+
+export interface GameState {
+  cycle: number;
+  phase: GamePhase;
+  tutStep: number;
+  crew: Card[];
+  deck: Card[];
+  discard: Card[];
+  hand: Card[];
+  placed: PlacedCard[];
+  logged: Card[];
+  handSize: number;
+  actions: number;
+  actionsMax: number;
+  used: number;
+  scrap: number;
+  parts: number;
+  tech: number;
+  credits: number;
+  req: number;
+  corpInf: number;
+  localInf: number;
+  explorerInf: number;
+  jobTarget: number;
+  jobProgress: number;
+  strikes: number;
+  market: Card[];
+  reserveBought: number;
+  reserveMax: number;
+  /** Keyed by "<zoneId>:<slotIdx>" → card name (string) when used. */
+  usedSlots: Record<string, string>;
+  pendingDispatch: PendingDispatch | null;
+  sel: Card | null;
+  log: string[];
+}
+
+// ── State transition helpers ──────────────────────────────────────────
+
+export type StateFn = (s: GameState) => GameState;
+export type StatePredicate = (s: GameState) => boolean;
+
+// ── Cards ──────────────────────────────────────────────────────────────
+
+export type CardType = "CREW" | "OPP";
+
+/** One of the two branches of a multi-choice dispatch (e.g. Trade Negotiation). */
+export interface DispatchOption {
+  label: GlyphPart[];
+  check: StatePredicate;
+  fn: StateFn;
+}
+
+export interface Card {
+  id: string;
+  type: CardType;
+  name: string;
+  /** Present on CREW cards (role/subtitle). */
+  title?: string;
+  /** Zone ids this card may be dispatched to; docks accepts anything. */
+  zones: string[];
+  /** Overhead — maintenance cost paid in Money at each sync. */
+  oh: number;
+  /** Reserve cost for market cards (undefined for starters/crew). */
+  rc?: number;
+  disp: GlyphPart[];
+  dispatchFn: StateFn;
+  dispatchOptional?: boolean;
+  dispatchCheck?: StatePredicate;
+  dispatchOptions?: DispatchOption[];
+  logE: GlyphPart[] | null;
+  logReq: number;
+  logFn: StateFn;
+  accent: HexColor;
+  tip: string;
+}
+
+// ── Board ──────────────────────────────────────────────────────────────
+
+export type ZoneType = "faction" | "common" | "special" | "docks";
+
+export interface Slot {
+  name: string;
+  /** Vestigial — the source of truth is `pay()`. Kept only because data has it. */
+  cost: unknown;
+  costTxt: string | GlyphPart[];
+  reward: GlyphPart[];
+  /** Influence requirement label (e.g. "Corp ≥ 5"); undefined if ungated. */
+  gate?: string;
+  check: StatePredicate;
+  pay: StateFn;
+  fx: StateFn;
+  tip: string;
+}
+
+/** `fk` is the GameState field holding this zone's influence (factions only). */
+export type InfluenceKey = "corpInf" | "localInf" | "explorerInf";
+
+export interface Zone {
+  id: string;
+  name: string;
+  icon: string;
+  type: ZoneType;
+  fk?: InfluenceKey;
+  color: HexColor;
+  color0?: HexColor;
+  tip: string;
+  slots: Slot[];
+}
+
+// ── Narrative ──────────────────────────────────────────────────────────
+
+export interface NarrativeChoice {
+  text: string;
+  /** Absent for pure-flavor choices that just dismiss the panel. */
+  effect?: StateFn;
+}
+
+export interface Narrative {
+  id: string;
+  trigger: StatePredicate;
+  speaker?: string;
+  speakerColor?: HexColor;
+  title: string;
+  paras: string[];
+  choices: NarrativeChoice[];
+}
