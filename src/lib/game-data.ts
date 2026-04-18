@@ -9,7 +9,7 @@
 
 import { C, FC, FC0, RC } from "./colors";
 import type { ResourceKey } from "./colors";
-import { drawN } from "./game-logic";
+import { burnHand, cycleHand, drawN } from "./game-logic";
 import type {
   ActionIcon,
   ActionKey,
@@ -409,7 +409,7 @@ export const ZONES: Zone[] = [
         reward: ["+1", ["S"], " ", ["W"]],
         check: () => true,
         pay: (s) => s,
-        fx: (s) => ({ ...s, scrap: s.scrap + 1 }),
+        fx: (s) => cycleHand({ ...s, scrap: s.scrap + 1 }),
         tip: "Free. Gain 1 Scrap and cycle a card from hand (discard 1, draw 1).",
       },
       {
@@ -442,8 +442,8 @@ export const ZONES: Zone[] = [
         reward: [["W"], " ", ["D", 1]],
         check: () => true,
         pay: (s) => s,
-        fx: (s) => s,
-        tip: "Free. Replace 1 card in the market row, then draw 1 card to hand.",
+        fx: (s) => drawN(cycleHand(s), 1),
+        tip: "Free. Cycle a card from hand (discard 1, draw 1) then draw 1 more.",
       },
       {
         name: "Deep Analysis",
@@ -453,8 +453,8 @@ export const ZONES: Zone[] = [
         gate: "Exp ≥ 5",
         check: (s) => s.tech >= 3 && s.explorerInf >= 5,
         pay: (s) => ({ ...s, tech: s.tech - 3 }),
-        fx: (s) => s,
-        tip: "Spend 3 Tech. Remove a card from hand permanently, draw 2 new ones. Deck thinning + refill. Requires Explorer ≥ 5.",
+        fx: (s) => burnHand(s, 2),
+        tip: "Spend 3 Tech. Burn a random card from hand (removed from the game) and draw 2. Deck thinning + refill. Requires Explorer ≥ 5.",
       },
     ],
   },

@@ -69,6 +69,15 @@ export function MapBoard({
           mixBlendMode: "normal",
         }}
       />
+      {/* Asymmetric darken over Helene's lit upper-right surface so the
+          Corporate zone labels/slots stay legible. */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `radial-gradient(circle at 82% 18%, ${C.bg}ee 0%, ${C.bg}bb 20%, ${C.bg}66 38%, transparent 55%)`,
+        }}
+      />
       <div
         style={{
           position: "absolute",

@@ -1,12 +1,11 @@
 /**
  * Top-level orchestrator for DS-4 STILLPOINT. Thin composition layer:
  * reads store values, wires the `useGameActions` + `useNarrative` hooks
- * to the extracted organisms, and owns the two view-only effects left
- * over after the hooks absorbed the action machinery — scrolling the
- * event log and resetting the narrative seen-set on a full restart.
+ * to the extracted organisms, and owns the restart flow that resets
+ * every store alongside the narrative seen-set.
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { C } from "../lib/colors";
 import { NARRATIVES, ZONES } from "../lib/game-data";
 import { calcOH } from "../lib/game-logic";
@@ -68,11 +67,6 @@ export default function GamePage() {
   const actions = useGameActions();
   const { onChoice: onNarrativeChoice, resetSeen: resetNarrativeSeen } =
     useNarrative();
-
-  const logRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [s.log.length]);
 
   const doRestart = useCallback(() => {
     resetGame();
@@ -222,25 +216,6 @@ export default function GamePage() {
             onOpenDraw={() => setPileView("draw")}
             onOpenDiscard={() => setPileView("discard")}
           />
-
-          <div
-            ref={logRef}
-            style={{
-              maxHeight: 48,
-              overflowY: "auto",
-              padding: "4px 10px",
-              borderRadius: 4,
-              fontSize: 12,
-              fontWeight: 500,
-              color: C.muted,
-              lineHeight: 1.5,
-              flexShrink: 0,
-            }}
-          >
-            {s.log.slice(-4).map((l, i) => (
-              <div key={i}>{l}</div>
-            ))}
-          </div>
 
           {pileView === "draw" && (
             <PileOverlay

@@ -215,17 +215,9 @@ Disco Elysium-style right-side panel. Events trigger based on game state. Choice
 
 ## Known Issues / Bugs to Fix
 
-1. **Slot node contrast** — Orange/purple zone slots barely visible against Helene background. Need stronger bg opacity or outline.
-2. **Right panel hidden during narrative** — Market/dock job info inaccessible when narrative panel is open.
-3. **Logged cards row too dense** — Wall of text badges, hard to parse.
-4. **Tutorial banner arrow direction** — Points 👇 after card selected, should point 👆 toward board.
-5. **Helene bg too bright upper-right** — Moon's lit surface competes with Corporate zone. Need heavier overlay there.
-6. **Field Research draw not implemented** — `fx:s=>s` doesn't actually draw.
-7. **Deep Analysis draw not implemented** — Same.
-8. **Community Aid discard→draw not implemented** — Same.
-9. **Overhead may miscalculate** — 21M on cycle 0 with starters seems high. Audit calcOH.
-10. **Market card purchase UX** — No preview of what buying a card does to overhead.
-11. **Pull Strings tip text missing** — Was removed during an edit.
+1. **Slot node contrast** — Orange/purple zone slots can still feel faint against the Helene background even after the 87%-opacity panel + backdrop blur. Monitor with real play.
+2. **Logged cards row too dense** — Badges stack tightly. Mild; revisit once the art pass lands.
+3. **Market card purchase UX** — Per-card overhead is visible but there's no preview of the *total* overhead after buying. Useful before each sync.
 
 ## Known Pending Features
 

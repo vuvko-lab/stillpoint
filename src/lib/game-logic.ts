@@ -13,6 +13,43 @@ import { C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
 import type { Card, GameState, InfluenceKey, PendingDispatch } from "./types";
 
+/** Pick a uniformly random integer in [0, n). */
+function pickIndex(n: number): number {
+  return Math.floor(Math.random() * n);
+}
+
+/**
+ * Cycle a random hand card into the discard and draw 1 replacement.
+ * If the hand is empty, just draws 1. Used by slot effects whose
+ * reward glyph includes `["W"]` (discard → draw).
+ */
+export function cycleHand(state: GameState): GameState {
+  if (!state.hand.length) return drawN(state, 1);
+  const i = pickIndex(state.hand.length);
+  const discarded = state.hand[i];
+  return drawN(
+    {
+      ...state,
+      hand: state.hand.filter((_, j) => j !== i),
+      discard: [...state.discard, discarded],
+    },
+    1,
+  );
+}
+
+/**
+ * Permanently remove a random hand card (no discard), then draw `n`.
+ * Used by slot effects whose reward glyph includes `["X", 1]` (burn).
+ */
+export function burnHand(state: GameState, n = 1): GameState {
+  if (!state.hand.length) return drawN(state, n);
+  const i = pickIndex(state.hand.length);
+  return drawN(
+    { ...state, hand: state.hand.filter((_, j) => j !== i) },
+    n,
+  );
+}
+
 /**
  * Draw `n` cards from `state.deck` into `state.hand`, reshuffling the
  * discard (minus crew) when the deck runs dry. Returns a new state.
