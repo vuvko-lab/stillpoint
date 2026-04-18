@@ -1,13 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import {
-  C,
-  RC,
-  DEFAULT_SURFACE,
-  DEFAULT_ACCENT,
-  DEFAULT_TEXT,
-  applyPalette,
-  PALETTE_PRESETS,
-} from "./lib/colors";
+import { C, RC, PALETTE_PRESETS } from "./lib/colors";
 import {
   KEYWORDS,
   RDESC,
@@ -20,7 +12,6 @@ import {
   NARRATIVES,
 } from "./lib/game-data";
 import {
-  initState,
   calcOH,
   drawPhase,
   placeCard,
@@ -28,6 +19,12 @@ import {
   endCycle,
   buyCard,
 } from "./lib/game-logic";
+import { useGameStore } from "./stores/game-store";
+import { useUIStore } from "./stores/ui-store";
+import {
+  useSettingsStore,
+  DEFAULT_ZONE_COLORS,
+} from "./stores/settings-store";
 
 /* ═══════════════════════════════════════════════════════
    DS-4 STILLPOINT — Prototype v8
@@ -280,17 +277,6 @@ function ZonePanel({zone,state,sel,onPlace,zoneColor,onColorChange}){
     </Tip>
   );
 }
-
-// ── Default zone colors (configurable per-session) ──
-const DEFAULT_ZONE_COLORS = {
-  corp:   "#d7ac61",  // amber — money/authority
-  local:  "#47d5a6",  // green — community
-  explore:"#4077d1",  // blue — science
-  market: "#e8944a",  // orange — trade/commerce
-  connect:"#a86dd9",  // purple — hidden channels
-  shop:   "#8ba85c",  // olive — industrial
-  docks:  "#d45b5b",  // coral red — urgent work
-};
 
 const ZONE_ICONS = {
   corp:"🏛",local:"👥",explore:"🔭",market:"🏪",connect:"🤝",shop:"⚒",docks:"⚓",
@@ -815,39 +801,48 @@ function TutorialBanner({highlight,sel}){
 
 // ── Main ──
 export default function App(){
-  const[s,setS]=useState(initState);
-  const[fontFamily,setFontFamily]=useState("'Poppins', sans-serif");
-  const[fontSize,setFontSize]=useState(19);
-  const[pileView,setPileView]=useState(null);
-  const[zoneColors,setZoneColors]=useState({...DEFAULT_ZONE_COLORS});
-  const[cardAnim,setCardAnim]=useState("");
-  const[dispatchId,setDispatchId]=useState(null);
-  const[narrative,setNarrative]=useState(null);
-  const[tutHighlight,setTutHighlight]=useState(null); // {cardId,zoneId,slotIdx,text} or null
-  const[boardView,setBoardView]=useState("map");
-  const[showConfig,setShowConfig]=useState(false);
-  const[panelAnim,setPanelAnim]=useState("slide");
-  const[palette,setPalette]=useState({surface:DEFAULT_SURFACE,accent:DEFAULT_ACCENT,text:DEFAULT_TEXT});
+  const s=useGameStore(x=>x.state);
+  const setS=useGameStore(x=>x.apply);
+  const resetGame=useGameStore(x=>x.reset);
 
-  // Apply palette — mutates shared C and RC singletons so existing
-  // inline styles pick up the new colors on the next render.
-  applyPalette(palette);
+  const pileView=useUIStore(x=>x.pileView);
+  const setPileView=useUIStore(x=>x.setPileView);
+  const cardAnim=useUIStore(x=>x.cardAnim);
+  const setCardAnim=useUIStore(x=>x.setCardAnim);
+  const dispatchId=useUIStore(x=>x.dispatchId);
+  const setDispatchId=useUIStore(x=>x.setDispatchId);
+  const narrative=useUIStore(x=>x.narrative);
+  const setNarrative=useUIStore(x=>x.setNarrative);
+  const tutHighlight=useUIStore(x=>x.tutHighlight);
+  const setTutHighlight=useUIStore(x=>x.setTutHighlight);
+  const boardView=useUIStore(x=>x.boardView);
+  const setBoardView=useUIStore(x=>x.setBoardView);
+  const showConfig=useUIStore(x=>x.showConfig);
+  const setShowConfig=useUIStore(x=>x.setShowConfig);
+  const resetUI=useUIStore(x=>x.resetUI);
+
+  const fontFamily=useSettingsStore(x=>x.fontFamily);
+  const setFontFamily=useSettingsStore(x=>x.setFontFamily);
+  const fontSize=useSettingsStore(x=>x.fontSize);
+  const setFontSize=useSettingsStore(x=>x.setFontSize);
+  const palette=useSettingsStore(x=>x.palette);
+  const setPalette=useSettingsStore(x=>x.setPalette);
+  const panelAnim=useSettingsStore(x=>x.panelAnim);
+  const setPanelAnim=useSettingsStore(x=>x.setPanelAnim);
+  const zoneColors=useSettingsStore(x=>x.zoneColors);
+  const setZoneColor=useSettingsStore(x=>x.setZoneColor);
+
   const seenNarrRef=useRef(new Set());
   const logRef=useRef(null);
 
   // Full restart — resets game, tutorial, and narrative tracking
   const doRestart=useCallback(()=>{
-    setS(initState());
-    setNarrative(null);
-    setTutHighlight(null);
-    setCardAnim("");
-    setDispatchId(null);
-    setPileView(null);
-    setShowConfig(false);
+    resetGame();
+    resetUI();
     seenNarrRef.current=new Set();
-  },[]);
+  },[resetGame,resetUI]);
 
-  const onZoneColorChange=useCallback((zid,clr)=>setZoneColors(p=>({...p,[zid]:clr})),[]);
+  const onZoneColorChange=useCallback((zid,clr)=>setZoneColor(zid,clr),[setZoneColor]);
 
   // Draw phase: deal cards then trigger deal-in animation
   useEffect(()=>{
@@ -1064,7 +1059,7 @@ export default function App(){
             padding:"3px 8px",borderRadius:5,fontSize:11,fontWeight:600,fontFamily:"inherit",
             background:C.bg1,border:`1px solid ${C.bd}`,color:C.muted,cursor:"pointer"}}>
             🃏 Deck ({s.crew.length+s.deck.length+s.hand.filter(c=>c.type==="OPP").length+s.discard.filter(c=>c.type!=="CREW").length})</button>
-          <button onClick={()=>setShowConfig(p=>!p)} style={{
+          <button onClick={()=>setShowConfig(!showConfig)} style={{
             padding:"3px 8px",borderRadius:5,fontSize:11,fontWeight:600,fontFamily:"inherit",
             background:showConfig?C.pri+"20":C.bg1,border:`1px solid ${showConfig?C.pri+"55":C.bd}`,
             color:showConfig?C.pri:C.muted,cursor:"pointer"}}>⚙ Config</button>
@@ -1152,7 +1147,7 @@ export default function App(){
                         boxShadow:`0 2px 8px ${val}44`}}/>
                     <span style={{fontSize:11,color:C.muted,fontFamily:"monospace"}}>{val}</span>
                     <input id={"pal-"+k} type="color" value={val}
-                      onChange={e=>setPalette(p=>({...p,[k]:e.target.value}))}
+                      onChange={e=>setPalette({...palette,[k]:e.target.value})}
                       style={{position:"absolute",width:0,height:0,opacity:0}}/>
                   </div>
                 ))}
