@@ -1,0 +1,357 @@
+/**
+ * Settings modal: typography (font family + size), narrative panel
+ * animation style, color palette (surface/accent/text + preset buttons),
+ * and a destructive restart. Dimmed backdrop closes on click. All
+ * setters are passed in so the component doesn't touch stores directly.
+ */
+
+import { C, PALETTE_PRESETS } from "../../lib/colors";
+import type { BasePalette } from "../../lib/colors";
+import type { PanelAnim } from "../../stores/settings-store";
+
+interface ConfigPanelProps {
+  panelAnim: PanelAnim;
+  fontFamily: string;
+  fontSize: number;
+  palette: BasePalette;
+  onClose: () => void;
+  onRestart: () => void;
+  onChangeFontFamily: (v: string) => void;
+  onChangeFontSize: (v: number) => void;
+  onChangePanelAnim: (v: PanelAnim) => void;
+  onChangePalette: (p: BasePalette) => void;
+}
+
+const PANEL_ANIM_OPTIONS: readonly [PanelAnim, string][] = [
+  ["slide", "Slide"],
+  ["faderise", "Fade & Rise"],
+  ["curtain", "Curtain"],
+];
+
+export function ConfigPanel({
+  panelAnim,
+  fontFamily,
+  fontSize,
+  palette,
+  onClose,
+  onRestart,
+  onChangeFontFamily,
+  onChangeFontSize,
+  onChangePanelAnim,
+  onChangePalette,
+}: ConfigPanelProps) {
+  const paletteRows: readonly [keyof BasePalette, string][] = [
+    ["surface", "Surface"],
+    ["accent", "Accent"],
+    ["text", "Text"],
+  ];
+
+  return (
+    <>
+      <div
+        className="narr-dim"
+        onClick={onClose}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 920,
+          background: "rgba(3,2,48,0.6)",
+          cursor: "pointer",
+        }}
+      />
+      <div
+        className={`narr-${panelAnim}`}
+        style={{
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%,-50%)",
+          zIndex: 930,
+          width: 340,
+          maxHeight: "80vh",
+          overflowY: "auto",
+          background: `linear-gradient(135deg, ${C.bg1}f8, ${C.bg}f5)`,
+          backdropFilter: "blur(12px)",
+          borderRadius: 12,
+          border: `1px solid ${C.pri}33`,
+          boxShadow: `0 24px 64px ${C.bg}cc`,
+          padding: 0,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 8,
+            top: 24,
+            bottom: 24,
+            width: 2,
+            background: `linear-gradient(to bottom, transparent, ${C.pri}44, ${C.pri}, ${C.pri}44, transparent)`,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: 8,
+            top: 24,
+            bottom: 24,
+            width: 2,
+            background: `linear-gradient(to bottom, transparent, ${C.pri}44, ${C.pri}, ${C.pri}44, transparent)`,
+          }}
+        />
+
+        <div style={{ padding: "20px 28px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 16,
+            }}
+          >
+            <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+              Configuration
+            </span>
+            <button
+              onClick={onClose}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: C.muted,
+                fontSize: 16,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                padding: "2px 6px",
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: 8,
+              }}
+            >
+              Typography
+            </div>
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+                marginBottom: 8,
+              }}
+            >
+              <span style={{ fontSize: 12, color: C.dim, minWidth: 32 }}>
+                Font
+              </span>
+              <select
+                value={fontFamily}
+                onChange={(e) => onChangeFontFamily(e.target.value)}
+                style={{
+                  flex: 1,
+                  padding: "4px 8px",
+                  borderRadius: 5,
+                  fontSize: 12,
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                  background: C.bg,
+                  border: `1px solid ${C.bd}`,
+                  color: C.pri5,
+                }}
+              >
+                <option value="'Poppins', sans-serif">Poppins</option>
+                <option value="'DM Sans', sans-serif">DM Sans</option>
+                <option value="'OpenDyslexic', sans-serif">Open Dyslexic</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: C.dim, minWidth: 32 }}>
+                Size
+              </span>
+              <input
+                type="range"
+                min={16}
+                max={22}
+                value={fontSize}
+                onChange={(e) => onChangeFontSize(+e.target.value)}
+                style={{ flex: 1, accentColor: C.pri }}
+              />
+              <span
+                style={{ fontSize: 12, color: C.muted, minWidth: 28 }}
+              >{`${fontSize}px`}</span>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: 8,
+              }}
+            >
+              Panel Animation
+            </div>
+            <div style={{ display: "flex", gap: 4 }}>
+              {PANEL_ANIM_OPTIONS.map(([v, label]) => (
+                <button
+                  key={v}
+                  onClick={() => onChangePanelAnim(v)}
+                  style={{
+                    flex: 1,
+                    padding: "6px 8px",
+                    borderRadius: 5,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fontFamily: "inherit",
+                    cursor: "pointer",
+                    border: `1px solid ${panelAnim === v ? C.pri + "66" : C.bd + "44"}`,
+                    background: panelAnim === v ? C.pri + "18" : "transparent",
+                    color: panelAnim === v ? C.pri : C.muted,
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: 8,
+              }}
+            >
+              Color Palette
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                marginBottom: 10,
+              }}
+            >
+              {paletteRows.map(([k, label]) => {
+                const val = palette[k];
+                return (
+                  <div
+                    key={k}
+                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+                  >
+                    <span
+                      style={{ fontSize: 12, color: C.dim, minWidth: 50 }}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      onClick={() => {
+                        const el = document.getElementById("pal-" + k);
+                        if (el) (el as HTMLInputElement).click();
+                      }}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 5,
+                        background: val,
+                        border: `2px solid ${C.bd}`,
+                        cursor: "pointer",
+                        flexShrink: 0,
+                        boxShadow: `0 2px 8px ${val}44`,
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontSize: 11,
+                        color: C.muted,
+                        fontFamily: "monospace",
+                      }}
+                    >
+                      {val}
+                    </span>
+                    <input
+                      id={"pal-" + k}
+                      type="color"
+                      value={val}
+                      onChange={(e) =>
+                        onChangePalette({ ...palette, [k]: e.target.value })
+                      }
+                      style={{
+                        position: "absolute",
+                        width: 0,
+                        height: 0,
+                        opacity: 0,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {PALETTE_PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  onClick={() =>
+                    onChangePalette({ surface: p.s, accent: p.a, text: p.t })
+                  }
+                  style={{
+                    padding: "4px 10px",
+                    borderRadius: 5,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fontFamily: "inherit",
+                    background:
+                      palette.accent === p.a ? p.c + "18" : "transparent",
+                    border: `1px solid ${p.c}55`,
+                    color: p.c,
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ borderTop: `1px solid ${C.bd}33`, paddingTop: 12 }}>
+            <button
+              onClick={onRestart}
+              style={{
+                width: "100%",
+                padding: "8px 12px",
+                borderRadius: 6,
+                fontSize: 13,
+                fontWeight: 600,
+                fontFamily: "inherit",
+                background: C.err0 + "15",
+                border: `1px solid ${C.err1}44`,
+                color: C.err1,
+                cursor: "pointer",
+                transition: "all 0.15s",
+              }}
+            >
+              Restart Game
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

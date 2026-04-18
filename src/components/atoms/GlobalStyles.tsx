@@ -1,0 +1,73 @@
+/**
+ * Global `<style>` block: font imports, scrollbar styling, card/tutorial/
+ * narrative keyframes, and the corresponding animation classes. Reads
+ * from the mutable `C` palette singleton so palette swaps reflow the
+ * rules on the next render.
+ */
+
+import { C } from "../../lib/colors";
+
+export function GlobalStyles() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+      @import url('https://fontlibrary.org//face/opendyslexic');
+      @font-face{font-family:'OpenDyslexic';
+        src:url('https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Regular.woff2') format('woff2');
+        font-weight:400;font-display:swap;}
+      @font-face{font-family:'OpenDyslexic';
+        src:url('https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Bold.woff2') format('woff2');
+        font-weight:700;font-display:swap;}
+      *{box-sizing:border-box;margin:0;padding:0;}body{background:${C.bg};}
+      ::-webkit-scrollbar{width:4px;height:4px;}
+      ::-webkit-scrollbar-thumb{background:${C.bd};border-radius:2px;}
+      @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.85;transform:scale(1.03)}}
+      @keyframes dealIn{
+        0%{opacity:0;transform:translateY(120px) scale(0.8) rotate(-3deg)}
+        60%{opacity:1;transform:translateY(-8px) scale(1.02) rotate(0.5deg)}
+        100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}
+      }
+      @keyframes dispatchOut{
+        0%{opacity:1;transform:scale(1)}
+        30%{opacity:1;transform:scale(1.08);box-shadow:0 0 30px ${C.pri}66}
+        100%{opacity:0;transform:scale(0.7) translateY(-60px)}
+      }
+      @keyframes logReveal{
+        0%{opacity:1;transform:scale(1)}
+        25%{transform:scale(1.03);box-shadow:0 0 24px ${C.pri}44}
+        50%{opacity:1;transform:scale(1);filter:brightness(1.4)}
+        100%{opacity:0;transform:scale(0.9) translateX(80px)}
+      }
+      .card-deal{animation:dealIn 0.45s cubic-bezier(.2,.8,.3,1) backwards}
+      .card-dispatch{animation:dispatchOut 0.35s ease-in forwards;pointer-events:none}
+      .card-log{animation:logReveal 0.5s ease-in forwards;pointer-events:none}
+      @keyframes tutPulse{
+        0%,100%{box-shadow:0 0 8px var(--tut-color,#ade2ff)55}
+        50%{box-shadow:0 0 24px var(--tut-color,#ade2ff)aa,0 0 48px var(--tut-color,#ade2ff)44}
+      }
+      .tut-glow{animation:tutPulse 1.5s ease-in-out infinite;border-color:var(--tut-color,#ade2ff) !important}
+
+      @keyframes narrSlide{
+        0%{transform:translateX(100%);opacity:0.5}
+        100%{transform:translateX(0);opacity:1}
+      }
+      @keyframes narrFadeRise{
+        0%{opacity:0;transform:translateY(30px) scale(0.97)}
+        60%{opacity:1;transform:translateY(-4px) scale(1.005)}
+        100%{opacity:1;transform:translateY(0) scale(1)}
+      }
+      @keyframes narrCurtain{
+        0%{clip-path:inset(0 100% 0 0);opacity:0.8}
+        100%{clip-path:inset(0 0 0 0);opacity:1}
+      }
+      @keyframes narrDimIn{
+        0%{opacity:0}
+        100%{opacity:1}
+      }
+      .narr-slide{animation:narrSlide 0.45s cubic-bezier(.2,.8,.3,1) both}
+      .narr-faderise{animation:narrFadeRise 0.55s cubic-bezier(.2,.8,.3,1) both}
+      .narr-curtain{animation:narrCurtain 0.5s cubic-bezier(.4,0,.2,1) both}
+      .narr-dim{animation:narrDimIn 0.3s ease both}
+    `}</style>
+  );
+}

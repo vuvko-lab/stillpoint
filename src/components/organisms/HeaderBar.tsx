@@ -1,0 +1,170 @@
+/**
+ * Top status bar: station title, cycle/phase/actions readout, resource
+ * counters, and the Deck / Config buttons. Read-only projection of the
+ * game state; callbacks drive the deck overlay and config modal from
+ * the parent.
+ */
+
+import { C } from "../../lib/colors";
+import type { GameState } from "../../lib/types";
+import { Tip } from "../atoms/Tip";
+import { G } from "../atoms/G";
+import { Diamond } from "../atoms/Diamond";
+
+interface HeaderBarProps {
+  state: GameState;
+  canBuy: boolean;
+  showConfig: boolean;
+  onOpenDeck: () => void;
+  onToggleConfig: () => void;
+}
+
+export function HeaderBar({
+  state: s,
+  canBuy,
+  showConfig,
+  onOpenDeck,
+  onToggleConfig,
+}: HeaderBarProps) {
+  const deckCount =
+    s.crew.length +
+    s.deck.length +
+    s.hand.filter((c) => c.type === "OPP").length +
+    s.discard.filter((c) => c.type !== "CREW").length;
+
+  const phaseLabel =
+    s.phase === "tutorial" ? "TUTORIAL" : s.phase.toUpperCase();
+  const cycleLabel = s.cycle === 0 ? "Prep" : `Sync ${Math.ceil(s.cycle / 5)}/6`;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 6,
+        position: "relative",
+        zIndex: 910,
+      }}
+    >
+      <Tip tip="DS-4 STILLPOINT. Dock & Supply Station 4. Helene, Trojan Moon of Dione, Saturn System.">
+        <div
+          style={{
+            fontSize: 18,
+            fontWeight: 700,
+            color: C.pri,
+            letterSpacing: "-0.01em",
+          }}
+        >
+          DS-4 STILLPOINT
+        </div>
+      </Tip>
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          fontSize: 13,
+          fontWeight: 500,
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}
+      >
+        <Tip
+          tip={`Cycle ${s.cycle} of 30. Sync happens every 5 cycles (next: cycle ${Math.ceil(s.cycle / 5) * 5}). Overhead is paid at sync.`}
+        >
+          <span style={{ color: C.muted }}>
+            Cycle {s.cycle}/{s.cycle === 0 ? "—" : "30"} · {cycleLabel} ·{" "}
+            {phaseLabel}
+          </span>
+        </Tip>
+        <Tip
+          tip={`${s.actions - s.used} dispatch actions remaining this cycle out of ${s.actions} total.`}
+        >
+          <span style={{ color: C.muted }}>
+            Actions {s.actions - s.used}/{s.actions}
+          </span>
+        </Tip>
+        {canBuy && (
+          <Tip tip="Req earned from logging. Spend on market cards, dock progress, or faction influence.">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <Diamond value={s.req} size={22} />
+            </span>
+          </Tip>
+        )}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          fontSize: 13,
+          fontWeight: 600,
+          alignItems: "center",
+        }}
+      >
+        <Tip
+          tip={`Scrap: ${s.scrap}. Abundant crafting material. Source: zones, logs. Sink: Workshop, Docks.`}
+        >
+          <span>
+            <G t="S" n={s.scrap} />
+          </span>
+        </Tip>
+        <Tip
+          tip={`Parts: ${s.parts}. Refined components. Source: Workshop, Market. Sink: Docks, zone costs.`}
+        >
+          <span>
+            <G t="P" n={s.parts} />
+          </span>
+        </Tip>
+        <Tip
+          tip={`Tech: ${s.tech}. Rare. Source: Premium Stock, Explorers. Sink: faction gated slots.`}
+        >
+          <span>
+            <G t="T" n={s.tech} />
+          </span>
+        </Tip>
+        <Tip
+          tip={`Money: ${s.credits}. Pays overhead at sync. Source: Corporate, Docks. Sink: overhead, zone costs.`}
+        >
+          <span>
+            <G t="M" n={s.credits} />
+          </span>
+        </Tip>
+      </div>
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <button
+          onClick={onOpenDeck}
+          style={{
+            padding: "3px 8px",
+            borderRadius: 5,
+            fontSize: 11,
+            fontWeight: 600,
+            fontFamily: "inherit",
+            background: C.bg1,
+            border: `1px solid ${C.bd}`,
+            color: C.muted,
+            cursor: "pointer",
+          }}
+        >
+          🃏 Deck ({deckCount})
+        </button>
+        <button
+          onClick={onToggleConfig}
+          style={{
+            padding: "3px 8px",
+            borderRadius: 5,
+            fontSize: 11,
+            fontWeight: 600,
+            fontFamily: "inherit",
+            background: showConfig ? C.pri + "20" : C.bg1,
+            border: `1px solid ${showConfig ? C.pri + "55" : C.bd}`,
+            color: showConfig ? C.pri : C.muted,
+            cursor: "pointer",
+          }}
+        >
+          ⚙ Config
+        </button>
+      </div>
+    </div>
+  );
+}

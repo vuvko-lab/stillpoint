@@ -1,0 +1,299 @@
+/**
+ * Right-side sidebar: dock job progress, overhead forecast, strike
+ * indicators, the market list, Supply Requisition card, and spend-phase
+ * action buttons. Reads from game state; all mutations are delegated to
+ * the parent through callback props.
+ */
+
+import { C } from "../../lib/colors";
+import type { GameState } from "../../lib/types";
+import { Tip } from "../atoms/Tip";
+import { G } from "../atoms/G";
+import { Diamond } from "../atoms/Diamond";
+import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { SpBtn } from "../molecules/SpBtn";
+
+interface RightPanelProps {
+  state: GameState;
+  overhead: number;
+  canBuy: boolean;
+  onBuy: (id: string) => void;
+  onDock: () => void;
+  onFaction: (f: "corp" | "local" | "explorer") => void;
+}
+
+export function RightPanel({
+  state: s,
+  overhead,
+  canBuy,
+  onBuy,
+  onDock,
+  onFaction,
+}: RightPanelProps) {
+  const jobPct = Math.min(100, (s.jobProgress / s.jobTarget) * 100);
+  const daysLeft = 5 - ((s.cycle - 1) % 5);
+
+  return (
+    <div
+      style={{
+        width: 178,
+        flexShrink: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 5,
+        overflowY: "auto",
+      }}
+    >
+      <Tip
+        block
+        tip={
+          s.cycle === 0
+            ? "No active dock job during preparation cycle."
+            : `Dock Job: ${s.jobProgress}/${s.jobTarget} progress. ${daysLeft} cycles until sync deadline. Miss it = STRIKE.`
+        }
+      >
+        <div
+          style={{
+            background: C.bg1,
+            border: `1px solid ${C.bd}`,
+            borderRadius: 8,
+            padding: "8px 10px",
+            width: "100%",
+          }}
+        >
+          <div style={{ fontSize: 14, fontWeight: 700, color: C.pri5 }}>
+            ⚓ Dock Job
+          </div>
+          {s.cycle === 0 ? (
+            <div
+              style={{
+                fontSize: 11,
+                color: C.muted,
+                marginTop: 4,
+                fontStyle: "italic",
+              }}
+            >
+              Awaiting first assignment
+            </div>
+          ) : (
+            <>
+              <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>
+                {s.jobProgress}/{s.jobTarget} · {daysLeft}d left
+              </div>
+              <div
+                style={{
+                  height: 8,
+                  background: C.bg,
+                  borderRadius: 4,
+                  overflow: "hidden",
+                  marginTop: 5,
+                }}
+              >
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${jobPct}%`,
+                    borderRadius: 4,
+                    transition: "width 0.3s",
+                    background: jobPct >= 100 ? C.ok1 : C.pri,
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      </Tip>
+      <Tip
+        block
+        tip={`Overhead: ${overhead}M per sync. Paid from Money at each sync (every 5 cycles). If you can't pay, lose Corporate influence.`}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            padding: "5px 10px",
+            background: C.bg1,
+            borderRadius: 6,
+            border: `1px solid ${C.bd}`,
+          }}
+        >
+          <span style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>
+            Overhead
+          </span>
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              color: overhead > s.credits ? C.err1 : C.warn1,
+            }}
+          >
+            {overhead}
+            <G t="M" />
+            /sync
+          </span>
+        </div>
+      </Tip>
+      <Tip
+        block
+        tip={`Strikes: ${s.strikes}/3. Miss a dock job deadline or can't pay overhead with 0 Corp influence = strike. 3 strikes = fired.`}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "5px 10px",
+            width: "100%",
+            background: C.bg1,
+            borderRadius: 6,
+            border: `1px solid ${C.bd}`,
+          }}
+        >
+          <span style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>
+            Strikes
+          </span>
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              style={{
+                width: 15,
+                height: 15,
+                borderRadius: 3,
+                background: i < s.strikes ? C.err0 : C.bg,
+                border: `2px solid ${i < s.strikes ? C.err1 : C.bd}`,
+              }}
+            />
+          ))}
+        </div>
+      </Tip>
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          color: C.muted,
+          textAlign: "center",
+          letterSpacing: "0.06em",
+        }}
+      >
+        MARKET
+      </div>
+      {s.market.map((c) => {
+        const ok = canBuy && s.req >= (c.rc ?? Infinity);
+        return (
+          <Tip key={c.id} block tip={c.tip}>
+            <div
+              onClick={() => ok && onBuy(c.id)}
+              style={{
+                padding: "6px 8px",
+                background: C.bg1,
+                borderRadius: 6,
+                width: "100%",
+                border: `1px solid ${ok ? C.pri + "55" : C.bd}`,
+                cursor: ok ? "pointer" : "default",
+                opacity: ok ? 1 : 0.4,
+                transition: "all 0.15s",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 600, color: C.pri5 }}>
+                  {c.name}
+                </span>
+                <Diamond value={c.oh} size={18} />
+              </div>
+              <div style={{ fontSize: 11 }}>
+                <RenderGlyphs parts={c.disp} />
+              </div>
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: C.pri,
+                  marginTop: 2,
+                }}
+              >
+                <Diamond value={c.rc ?? 0} size={16} />
+              </div>
+            </div>
+          </Tip>
+        );
+      })}
+      {(() => {
+        const ok = canBuy && s.req >= 2 && s.reserveBought < s.reserveMax;
+        return (
+          <Tip
+            block
+            tip="Supply Requisition. Always available. 2 Req cost, adds 2M overhead. Max 2 per sync."
+          >
+            <div
+              onClick={() => ok && onBuy("reserve")}
+              style={{
+                padding: "6px 8px",
+                background: C.bg1,
+                borderRadius: 6,
+                width: "100%",
+                border: `1px dashed ${ok ? C.pri + "55" : C.bd}`,
+                cursor: ok ? "pointer" : "default",
+                opacity: ok ? 1 : 0.4,
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>
+                Supply Req.
+              </div>
+              <div style={{ fontSize: 12, color: C.pri }}>
+                <Diamond value={2} size={16} /> ({s.reserveBought}/
+                {s.reserveMax})
+              </div>
+            </div>
+          </Tip>
+        );
+      })()}
+      {canBuy && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+            marginTop: 2,
+          }}
+        >
+          <SpBtn
+            label="⚓+1 Prog"
+            cost={2}
+            ok={s.req >= 2}
+            fn={onDock}
+            tip="Spend 2 Req for +1 Dock Job Progress. Emergency push."
+          />
+          <SpBtn
+            label="🏛+1 Corp"
+            cost={3}
+            ok={s.req >= 3 && s.corpInf < 5}
+            fn={() => onFaction("corp")}
+            tip="Spend 3 Req for +1 Corporate influence. Advance toward gated slot."
+          />
+          <SpBtn
+            label="👥+1 Local"
+            cost={3}
+            ok={s.req >= 3 && s.localInf < 5}
+            fn={() => onFaction("local")}
+            tip="Spend 3 Req for +1 Local influence. Advance toward gated slot."
+          />
+          <SpBtn
+            label="🔭+1 Exp"
+            cost={3}
+            ok={s.req >= 3 && s.explorerInf < 5}
+            fn={() => onFaction("explorer")}
+            tip="Spend 3 Req for +1 Explorer influence. Advance toward gated slot."
+          />
+        </div>
+      )}
+    </div>
+  );
+}
