@@ -19,3 +19,12 @@ export function loadStory(): Story {
   }
   return new Story(compiledJson);
 }
+
+/** Knot names pulled from the Ink source. Used by the dev knot picker. */
+export function listKnots(): string[] {
+  const re = /^===\s*([A-Za-z_][A-Za-z0-9_]*)\s*===/gm;
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(storyText)) !== null) out.push(m[1]);
+  return out;
+}

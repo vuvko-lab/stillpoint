@@ -29,6 +29,7 @@ import { PileOverlay } from "../components/organisms/PileOverlay";
 import { DispatchConfirm } from "../components/organisms/DispatchConfirm";
 import { NarrativePanel } from "../components/organisms/NarrativePanel";
 import { TutorialBanner } from "../components/organisms/TutorialBanner";
+import { DevKnotPicker } from "../components/organisms/DevKnotPicker";
 
 const LIST_GROUPS: readonly (readonly string[])[] = [
   ["corp", "local", "explore"],
@@ -262,6 +263,8 @@ export default function GamePage() {
           <TutorialBanner highlight={tutHighlight} sel={s.sel} />
         </>
       )}
+
+      <DevKnotPicker onPreview={previewKnot} />
     </div>
   );
 }
