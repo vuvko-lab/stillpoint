@@ -22,26 +22,48 @@ No test or lint scripts yet — add them when the first `lib/` modules are extra
 
 ## Current State
 
-The game exists as a **single-file React prototype** (`ds4-stillpoint-prototype.jsx`) — ~1860 lines of inline-styled React with all game logic, UI, narrative, and tutorial in one file. It's playable but needs to be decomposed into a proper project structure.
-
-## Tech Stack Target
-
-- **React** + **TypeScript** (strict, no `any`)
-- **Vite** for build
-- **Tailwind CSS** for styling (replace all inline styles)
-- **shadcn/ui** + **Radix UI** for primitives
-- **Zustand** for game state (replace useState blob)
-- **Zod** for data validation
-- **Storybook** for component isolation
+**Phase 1 (scaffolding) is complete.** The project runs on Vite 6 + React 19 + TS strict, with Tailwind v4 installed and an itch.io deploy pipeline via butler. The prototype lives intact at [src/App.jsx](src/App.jsx) — ~1900 lines of inline-styled React containing all game logic, UI, narrative, and tutorial in one file. **Phase 2 (atomic decomposition) has not started.** See [Conformance Gap — Phase 2 Backlog](#conformance-gap--phase-2-backlog) below for what needs to change to match the frontend guidelines.
 
 ## Key Files
 
-- [ds4-stillpoint-prototype.jsx](ds4-stillpoint-prototype.jsx) — the working prototype; **source of truth for current behavior**
+- [src/App.jsx](src/App.jsx) — the working prototype; **source of truth for current behavior**
+- [src/main.tsx](src/main.tsx) — mounts `App` into `#root` under `StrictMode`
+- [src/index.css](src/index.css) — `@import "tailwindcss";` + minimal global reset
 - [docs/ds4-champollion-gdd.md](docs/ds4-champollion-gdd.md) — Game Design Document (26 sections); **canonical source for lore, balance, full card lists**
-- [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md) — frontend guidelines (Atomic Design); key rules are inlined below under "Frontend Architecture Rules"
+- [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md) — frontend guidelines (Atomic Design); key rules inlined below
 - `PIA12773_orig.jpg` — NASA Helene image used as board background (not yet in repo)
 
 When the GDD and the prototype conflict, ask the user which wins for the task at hand. The prototype lags the GDD in some places (e.g. only 4 market cards vs. 30 designed).
+
+## Conformance Gap — Phase 2 Backlog
+
+Audit of [src/App.jsx](src/App.jsx) against the Frontend Architecture Rules below. "Status" reflects the current codebase, not the eventual target.
+
+| Guideline | Status | Evidence / Gap |
+|---|---|---|
+| Vite + React 19 + TS strict | Compliant | `tsconfig.app.json` has `strict: true`; `npm run typecheck` passes |
+| `base: './'` for itch.io iframe | Compliant | Verified in `dist/index.html` |
+| No `any` | N/A | App is `.jsx` with no types at all; neither `any` nor typed |
+| TS throughout `src/` | **Gap** | [src/App.jsx](src/App.jsx) is JSX. Each module extracted in Phase 2 should land as `.ts`/`.tsx` with Zod-derived types |
+| Tailwind utility-first, no custom CSS | **Gap** | 227 inline `style={{…}}` blocks, 0 Tailwind classes in app code. [src/index.css](src/index.css) holds only the base reset |
+| shadcn/ui + Radix primitives | **Gap** | Tooltip, dialog, popover, overlay all hand-rolled (`Tip`, `PileOverlay`, `DispatchConfirm`, `ConfigPanel`). Replace with Radix when extracting molecules/organisms |
+| Zod schemas first, `z.infer<>` types | **Gap** | Installed but unused. Card/Zone/Slot/Narrative shapes are untyped JS literals. Define schemas in `src/lib/types.ts` before writing TS in consumers |
+| Zustand, one store per domain | **Gap** | Single `useState` blob in `App()` holds ~30 fields + 41 hook calls across the file. Split into `game-store`, `ui-store`, `settings-store` per [Architecture Plan](#architecture-plan) |
+| Atomic Design (atoms → pages) | **Gap** | 20 components inlined in one 1908-line file. All four layers mixed together. Decompose per the plan below |
+| One component per file (+ types/story/test) | **Gap** | Follows from the above. No component files exist yet |
+| Storybook for every atom/molecule | Deferred | Agreed to defer until Phase 2 starts extracting atoms |
+| TanStack Query for server state | N/A | Offline single-player game; no server state. Save/load will use `localStorage` (listed under Pending Features) |
+| Business logic lives in hooks | **Gap** | Logic is inlined into `App()` as `doSel`, `doPlace`, etc. Extract to `src/hooks/useGameActions.ts` etc. after stores land |
+
+**Recommended Phase 2 order** (each step is a separate commit; game must still run after each):
+
+1. **Extract `src/lib/types.ts`** — Zod schemas for `Card`, `Zone`, `Slot`, `Narrative`, `GameState`. Derive TS types. Still `.jsx` consumers.
+2. **Extract `src/lib/colors.ts`** — `deriveColors`, palette presets, `C/RC/FC` constants. Pure module, easiest to port first.
+3. **Extract `src/lib/game-data.ts`** — `CREW`, `OPP`, `MKT`, `ZONES`, `NARRATIVES`, `KEYWORDS` as typed constants validated against the Zod schemas at module load.
+4. **Extract `src/lib/game-logic.ts`** — `initState`, `drawPhase`, `placeCard`, `logPhase`, `endCycle`, `buyCard`, `drawN`, `calcOH`. Pure functions, no React.
+5. **Build `src/stores/` Zustand stores** — `game-store`, `ui-store`, `settings-store`. Start consuming them from App, leave the rest inline.
+6. **Atoms → Molecules → Organisms** — one PR per layer, wire to Tailwind classes and shadcn primitives as you go. Add Storybook when the first atoms land.
+7. **Thin `src/pages/GamePage.tsx`** — the eventual replacement for `App.jsx`. `main.tsx` switches to importing it; delete `App.jsx`.
 
 ## Architecture Plan
 
