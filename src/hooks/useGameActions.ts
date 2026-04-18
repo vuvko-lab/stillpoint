@@ -1,0 +1,204 @@
+/**
+ * Composition hook that owns every callback the UI fires into the game
+ * reducer, plus the two effects that drive timed state transitions:
+ *
+ *   - Draw-phase auto-deal (150ms settle → drawPhase → 600ms deal anim).
+ *   - Global Escape shortcut that clears selection, any pending optional
+ *     dispatch, and any open pile overlay.
+ *
+ * Callbacks honour the active narrative and tutorial-highlight locks
+ * from the UI store so policy lives in one place instead of being
+ * duplicated at every callsite. The page just consumes the returned
+ * bag of handlers.
+ */
+
+import { useCallback, useEffect } from "react";
+import { buyCard, drawPhase, endCycle, logPhase, placeCard } from "../lib/game-logic";
+import type { Card, GameState } from "../lib/types";
+import { useGameStore } from "../stores/game-store";
+import { useUIStore } from "../stores/ui-store";
+
+type FactionKey = "corp" | "local" | "explorer";
+type InfluenceField = "corpInf" | "localInf" | "explorerInf";
+
+export interface GameActions {
+  doSel: (c: Card) => void;
+  doPlace: (zoneId: string, slotIdx: number) => void;
+  doLog: () => void;
+  doEnd: () => void;
+  doBuy: (id: string) => void;
+  doDock: () => void;
+  doFaction: (f: FactionKey) => void;
+  doDispatchAccept: (optIdx?: number) => void;
+  doDispatchDecline: () => void;
+}
+
+export function useGameActions(): GameActions {
+  const setS = useGameStore((x) => x.apply);
+  const phase = useGameStore((x) => x.state.phase);
+  const cycle = useGameStore((x) => x.state.cycle);
+
+  const cardAnim = useUIStore((x) => x.cardAnim);
+  const setCardAnim = useUIStore((x) => x.setCardAnim);
+  const dispatchId = useUIStore((x) => x.dispatchId);
+  const setDispatchId = useUIStore((x) => x.setDispatchId);
+  const narrative = useUIStore((x) => x.narrative);
+  const tutHighlight = useUIStore((x) => x.tutHighlight);
+  const setTutHighlight = useUIStore((x) => x.setTutHighlight);
+  const setPileView = useUIStore((x) => x.setPileView);
+
+  // Draw phase: deal cards on a short delay, then flash the deal animation.
+  useEffect(() => {
+    if (phase !== "draw") return;
+    const t = setTimeout(() => {
+      setS((p) => drawPhase(p));
+      setCardAnim("deal");
+      setTimeout(() => setCardAnim(""), 600);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [phase, cycle, setS, setCardAnim]);
+
+  // Escape: unselect + cancel optional dispatch + close pile overlay.
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setS((p) => ({ ...p, sel: null, pendingDispatch: null }));
+      setPileView(null);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [setS, setPileView]);
+
+  const doSel = useCallback(
+    (c: Card) => {
+      if (narrative) return;
+      if (tutHighlight && tutHighlight.cardId && c.id !== tutHighlight.cardId)
+        return;
+      setS((p) =>
+        p.phase !== "dispatch" || p.pendingDispatch || dispatchId
+          ? p
+          : p.sel?.id === c.id
+            ? { ...p, sel: null }
+            : { ...p, sel: c },
+      );
+    },
+    [dispatchId, narrative, tutHighlight, setS],
+  );
+
+  const doPlace = useCallback(
+    (zoneId: string, slotIdx: number) => {
+      if (narrative) return;
+      if (
+        tutHighlight &&
+        (zoneId !== tutHighlight.zoneId || slotIdx !== tutHighlight.slotIdx)
+      )
+        return;
+      setS((prev) => {
+        if (!prev.sel || prev.pendingDispatch) return prev;
+        const cardId = prev.sel.id;
+        setDispatchId(cardId);
+        setTimeout(() => {
+          setS((p2) =>
+            p2.hand.find((c) => c.id === cardId)
+              ? placeCard(p2, cardId, zoneId, slotIdx)
+              : p2,
+          );
+          setDispatchId(null);
+          if (tutHighlight) setTutHighlight(null);
+        }, 300);
+        return { ...prev, sel: null };
+      });
+    },
+    [narrative, tutHighlight, setS, setDispatchId, setTutHighlight],
+  );
+
+  const doLog = useCallback(() => {
+    if (cardAnim || narrative || tutHighlight) return;
+    setCardAnim("log");
+    setTimeout(() => {
+      setS((p) => logPhase(p));
+      setCardAnim("");
+    }, 450);
+  }, [cardAnim, narrative, tutHighlight, setS, setCardAnim]);
+
+  const doEnd = useCallback(() => {
+    if (!narrative) setS((p) => endCycle(p));
+  }, [narrative, setS]);
+
+  const doBuy = useCallback((id: string) => setS((p) => buyCard(p, id)), [setS]);
+
+  const doDock = useCallback(
+    () =>
+      setS((p) =>
+        p.req >= 2
+          ? {
+              ...p,
+              req: p.req - 2,
+              jobProgress: p.jobProgress + 1,
+              log: [...p.log, "◆ 2R→+1 Progress"],
+            }
+          : p,
+      ),
+    [setS],
+  );
+
+  const doFaction = useCallback(
+    (f: FactionKey) =>
+      setS((p) => {
+        if (p.req < 3) return p;
+        const k = (f + "Inf") as InfluenceField;
+        return p[k] >= 5
+          ? p
+          : {
+              ...p,
+              req: p.req - 3,
+              [k]: p[k] + 1,
+              log: [...p.log, `◆ 3R→+1 ${f}`],
+            };
+      }),
+    [setS],
+  );
+
+  const doDispatchAccept = useCallback(
+    (optIdx?: number) =>
+      setS((p) => {
+        if (!p.pendingDispatch) return p;
+        const pd = p.pendingDispatch;
+        let t: GameState;
+        if ("options" in pd && optIdx !== undefined) {
+          t = pd.options[optIdx].fn(p);
+        } else {
+          t = pd.card.dispatchFn(p);
+        }
+        t.pendingDispatch = null;
+        t.log = [...t.log, `✓ ${pd.card.name} dispatch activated`];
+        return t;
+      }),
+    [setS],
+  );
+
+  const doDispatchDecline = useCallback(
+    () =>
+      setS((p) => ({
+        ...p,
+        pendingDispatch: null,
+        log: [
+          ...p.log,
+          `✗ ${p.pendingDispatch?.card?.name || ""} dispatch declined`,
+        ],
+      })),
+    [setS],
+  );
+
+  return {
+    doSel,
+    doPlace,
+    doLog,
+    doEnd,
+    doBuy,
+    doDock,
+    doFaction,
+    doDispatchAccept,
+    doDispatchDecline,
+  };
+}
