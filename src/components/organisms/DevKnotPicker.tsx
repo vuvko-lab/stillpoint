@@ -30,7 +30,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
         position: "fixed",
         bottom: 8,
         left: 8,
-        zIndex: 40,
+        zIndex: 1000,
         fontSize: 10,
         fontFamily: "inherit",
         background: C.bg + "e6",
@@ -41,6 +41,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
       }}
     >
       <button
+        data-testid="dev-knot-toggle"
         onClick={() => setOpen((x) => !x)}
         style={{
           width: "100%",
@@ -71,6 +72,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
           {knots.map((k) => (
             <button
               key={k}
+              data-testid={`dev-knot-${k}`}
               onClick={() => onPreview(k)}
               style={{
                 padding: "4px 10px",
