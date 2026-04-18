@@ -6,18 +6,7 @@
  */
 
 import { expect, test } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
-
-const acceptNarrative = async (page: Page, buttonText: string): Promise<void> => {
-  const btn = page.getByRole("button", { name: buttonText });
-  await btn.waitFor({ state: "visible" });
-  await btn.click();
-};
-
-const readNumber = async (loc: Locator): Promise<number> => {
-  const raw = await loc.getAttribute("data-value");
-  return raw === null ? Number.NaN : Number.parseInt(raw, 10);
-};
+import { acceptNarrative, readNumber, waitForPhase } from "./helpers";
 
 test.describe("tutorial walkthrough", () => {
   test("intro narrative renders on load", async ({ page }) => {
@@ -35,15 +24,7 @@ test.describe("tutorial walkthrough", () => {
     await page.goto("/");
     await acceptNarrative(page, /Lead the way/.source);
     // Draw-phase auto-deal settles into dispatch after ~750ms.
-    await expect
-      .poll(
-        async () =>
-          await page
-            .getByTestId("cycle-phase")
-            .getAttribute("data-phase"),
-        { timeout: 5_000 },
-      )
-      .toBe("dispatch");
+    await waitForPhase(page, "dispatch");
     // The second tutorial narrative fires once hand is dealt.
     await expect(page.getByTestId("narr-title")).toHaveAttribute(
       "data-narr-id",
@@ -108,15 +89,7 @@ test.describe("tutorial walkthrough", () => {
     await expect(logBtn).toBeVisible();
     await logBtn.click();
 
-    await expect
-      .poll(
-        async () =>
-          await page
-            .getByTestId("cycle-phase")
-            .getAttribute("data-phase"),
-        { timeout: 5_000 },
-      )
-      .toBe("spending");
+    await waitForPhase(page, "spending");
 
     // After logging, END button replaces LOG.
     await expect(page.getByTestId("end-btn")).toBeVisible();

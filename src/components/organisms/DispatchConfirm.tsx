@@ -27,6 +27,8 @@ export function DispatchConfirm({
 
   return (
     <div
+      data-testid="dispatch-modal"
+      data-dispatch-card={pending.card.id}
       style={{
         position: "fixed",
         inset: 0,
@@ -79,6 +81,7 @@ export function DispatchConfirm({
               return (
                 <button
                   key={i}
+                  data-testid={`dispatch-option-${i}`}
                   onClick={() => canDo && onAccept(i)}
                   disabled={!canDo}
                   style={{
@@ -119,6 +122,7 @@ export function DispatchConfirm({
         <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
           {!hasOptions && (
             <button
+              data-testid="dispatch-accept"
               onClick={() => onAccept()}
               style={{
                 padding: "8px 24px",
@@ -136,6 +140,7 @@ export function DispatchConfirm({
             </button>
           )}
           <button
+            data-testid="dispatch-decline"
             onClick={onDecline}
             style={{
               padding: "8px 24px",

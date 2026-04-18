@@ -184,6 +184,8 @@ export function RightPanel({
         return (
           <Tip key={c.id} block tip={c.tip}>
             <div
+              data-testid={`market-card-${c.id}`}
+              data-market-ok={ok ? "true" : "false"}
               onClick={() => ok && onBuy(c.id)}
               style={{
                 padding: "6px 8px",
@@ -233,6 +235,8 @@ export function RightPanel({
             tip="Supply Requisition. Always available. 2 Req cost, adds 2M overhead. Max 2 per sync."
           >
             <div
+              data-testid="market-card-reserve"
+              data-market-ok={ok ? "true" : "false"}
               onClick={() => ok && onBuy("reserve")}
               style={{
                 padding: "6px 8px",
