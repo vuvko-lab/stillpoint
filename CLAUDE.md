@@ -1,0 +1,282 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What This Is
+
+A solo deck-building + worker placement card game for **Gamedev.js Jam 2026** (theme: MACHINES). Set on Helene, a Trojan moon of Dione in Saturn's system. The player manages a failing supply station, dispatching crew and opportunity cards to zone slots on a board to earn resources, complete dock jobs, and survive corporate audits.
+
+## Commands
+
+**The project is not yet scaffolded.** There is no `package.json`, build, lint, or test setup. The prototype at [ds4-stillpoint-prototype.jsx](ds4-stillpoint-prototype.jsx) is a loose React file intended to be copied into a sandbox (e.g. claude.ai artifacts, CodeSandbox) to run. The first scaffolding task is to initialize a Vite React + TS project, then port the prototype into the structure described below. Once scaffolded, update this section with the real `dev`, `build`, `lint`, `test` commands.
+
+## Current State
+
+The game exists as a **single-file React prototype** (`ds4-stillpoint-prototype.jsx`) — ~1860 lines of inline-styled React with all game logic, UI, narrative, and tutorial in one file. It's playable but needs to be decomposed into a proper project structure.
+
+## Tech Stack Target
+
+- **React** + **TypeScript** (strict, no `any`)
+- **Vite** for build
+- **Tailwind CSS** for styling (replace all inline styles)
+- **shadcn/ui** + **Radix UI** for primitives
+- **Zustand** for game state (replace useState blob)
+- **Zod** for data validation
+- **Storybook** for component isolation
+
+## Key Files
+
+- [ds4-stillpoint-prototype.jsx](ds4-stillpoint-prototype.jsx) — the working prototype; **source of truth for current behavior**
+- [docs/ds4-champollion-gdd.md](docs/ds4-champollion-gdd.md) — Game Design Document (26 sections); **canonical source for lore, balance, full card lists**
+- [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md) — frontend guidelines (Atomic Design); key rules are inlined below under "Frontend Architecture Rules"
+- `PIA12773_orig.jpg` — NASA Helene image used as board background (not yet in repo)
+
+When the GDD and the prototype conflict, ask the user which wins for the task at hand. The prototype lags the GDD in some places (e.g. only 4 market cards vs. 30 designed).
+
+## Architecture Plan
+
+### Decomposition from Prototype
+
+The prototype has these logical modules that should become separate files:
+
+```
+src/
+├── lib/
+│   ├── colors.ts          # Color system: deriveColors(), palette presets, C/RC/FC constants
+│   ├── game-data.ts       # CREW, OPP, MKT arrays, ZONES, NARRATIVES, KEYWORDS
+│   ├── game-logic.ts      # initState, drawPhase, placeCard, logPhase, endCycle, buyCard, drawN, calcOH
+│   └── types.ts           # GameState, Card, Zone, Slot, Narrative, TutHighlight types (Zod schemas)
+├── stores/
+│   ├── game-store.ts      # Zustand: game state + actions (doSel, doPlace, doLog, doEnd, doBuy)
+│   ├── ui-store.ts        # Zustand: pileView, narrative, tutHighlight, boardView, showConfig
+│   └── settings-store.ts  # Zustand: fontFamily, fontSize, panelAnim, palette, zoneColors
+├── components/
+│   ├── atoms/
+│   │   ├── Diamond.tsx        # Req/overhead diamond badge
+│   │   ├── G.tsx              # Colored resource glyph (S/P/T/M)
+│   │   ├── GateHex.tsx        # Red hexagon gate indicator
+│   │   ├── Tip.tsx            # Viewport-aware delayed tooltip
+│   │   ├── KeyTip.tsx         # StS-style keyword annotation
+│   │   └── RenderGlyphs.tsx   # Dispatch/log glyph array renderer
+│   ├── molecules/
+│   │   ├── CardComp.tsx       # D:I-inspired card (168×240, peek mode, animations)
+│   │   ├── SlotNode.tsx       # Map view slot (140×40, cost|reward split)
+│   │   ├── PileBtn.tsx        # Draw/discard pile indicator button
+│   │   ├── InfTrack.tsx       # Faction influence pip track
+│   │   ├── SpBtn.tsx          # Spend-phase action button
+│   │   └── ZoneColorPicker.tsx
+│   ├── organisms/
+│   │   ├── MapBoard.tsx       # Spatial board with Helene background
+│   │   ├── ZonePanel.tsx      # List-view zone panel
+│   │   ├── HandArea.tsx       # Draw pile + peek cards + LOG/discard stack
+│   │   ├── RightPanel.tsx     # Dock job, overhead, strikes, market
+│   │   ├── NarrativePanel.tsx # Right-side story overlay
+│   │   ├── TutorialBanner.tsx # Spotlight highlight + instruction
+│   │   ├── PileOverlay.tsx    # Draw/discard/deck card viewer modal
+│   │   ├── DispatchConfirm.tsx # Optional dispatch choice modal
+│   │   └── ConfigPanel.tsx    # Settings modal
+│   └── pages/
+│       └── GamePage.tsx       # Main orchestrator
+├── hooks/
+│   ├── useGameActions.ts   # Wire game store actions with animation state
+│   ├── useNarrative.ts     # Narrative trigger logic + tutorial progression
+│   └── useAnimations.ts    # Card deal/dispatch/log animation state
+└── assets/
+    └── helene-bg.jpg       # NASA PIA12773 (darkened, tinted)
+```
+
+### State Shape (from prototype's initState)
+
+```typescript
+interface GameState {
+  cycle: number;         // 0 = tutorial prep, 1-30 = game
+  phase: "tutorial" | "draw" | "dispatch" | "spending";
+  tutStep: number;       // 0-4 = tutorial, 99 = complete
+  crew: Card[];
+  deck: Card[];
+  discard: Card[];
+  hand: Card[];
+  placed: PlacedCard[];
+  logged: Card[];
+  handSize: number;      // 5
+  actions: number;       // max per cycle
+  actionsMax: number;    // 3
+  used: number;          // actions used this cycle
+  scrap: number;
+  parts: number;
+  tech: number;
+  credits: number;       // Money
+  req: number;           // per-cycle Requisition
+  corpInf: number;       // 0-5
+  localInf: number;      // 0-5
+  explorerInf: number;   // 0-5
+  jobTarget: number;
+  jobProgress: number;
+  strikes: number;       // 0-3, game over at 3
+  market: Card[];
+  reserveBought: number;
+  reserveMax: number;
+  usedSlots: Record<string, string>;  // "zone:slotIdx" → card name
+  pendingDispatch: PendingDispatch | null;
+  sel: Card | null;
+  log: string[];
+}
+```
+
+## Frontend Architecture Rules
+
+Inlined from [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md). These rules govern how the prototype gets decomposed.
+
+### Tech stack (non-negotiable)
+
+- **React** + **TypeScript** — strict mode, no `any`
+- **Vite** — dev server and build
+- **Tailwind CSS** — utility-first; no custom CSS unless unavoidable (replaces all inline styles from the prototype)
+- **shadcn/ui** + **Radix UI** — accessible primitives
+- **Zod** — runtime validation; define shapes as Zod schemas first and derive TS types with `z.infer<>`
+- **Zustand** — client state, split by domain; TanStack Query for server state (keep the two separate)
+- **Storybook** — every atom and molecule must be viewable in isolation
+
+### Atomic Design layers
+
+Build bottom-up, never top-down. Never skip a layer (no fetches in atoms, no pages without organisms underneath).
+
+1. **Atoms** — smallest UI primitives (button, input, badge, glyph). No business logic, no API calls, no state beyond controlled props. Every atom has a Storybook story covering all variants.
+2. **Molecules** — 2–3 atoms composed into a functional unit (form field, card header, search input). Still no business logic — only composition and layout.
+3. **Organisms** — meaningful UI sections (nav bar, data table, comment thread). May hold local UI state (open/closed, selected tab). **Do not fetch data or touch global state directly.**
+4. **State (Zustand stores)** — one store per domain, flat and minimal. Derive computed values with selectors. Type shapes with Zod schemas where it matters.
+5. **Queries** — TanStack Query hooks. All API calls live in dedicated query/mutation hooks, never inside components. Validate responses with Zod — never trust the backend shape at runtime. Colocate query keys with their hooks.
+6. **Hooks (composition layer)** — where business logic lives. Custom hooks wire state + queries + logic (`useCheckout` composes cart store + payment mutation + validation). Components consume hooks, not raw stores or queries.
+7. **Pages** — thin orchestrators. Compose organisms, connect them to hooks, handle routing params and layout. If a page grows past ~100 lines, extract an organism or a hook. Pages handle loading/error/empty states via Suspense or conditionals.
+
+### Workflow rules
+
+- Start work in Storybook for atoms and molecules before wiring anything up.
+- One component per file, colocated with its types, story, and test.
+- Zustand for client state, TanStack Query for server state — never mix.
+
+## Game Mechanics Summary
+
+### Core Loop
+DRAW → DISPATCH → LOG → SPEND → END CYCLE
+
+### Two Card Types
+- **CREW** (permanent, return to hand each cycle): Voss, Chen
+- **OPP** (opportunity, drawn from deck): Starters + market purchases
+
+### Dispatch
+Select a card from hand → click a zone slot on the board. Card goes to discard. Slot effect triggers + card's dispatch bonus triggers. Uses 1 action (3 per cycle).
+
+### Zones (7)
+- 3 Factions: Corporate (amber), Locals (green), Explorers (blue) — give +1 influence
+- 3 Common: Open Market (orange), Connections (purple), Workshop (olive)
+- 1 Docks: Dock job progress (coral)
+
+### Overhead System
+Sum of OH value on ALL cards in your collection. Paid in Money at each sync (every 5 cycles). Can't pay → lose Corp influence → potential strike.
+
+### Tutorial (Cycle 0)
+Scripted Hearthstone-style guided first turn. Faction zones + Docks locked. Chen greets you, guides dispatch of Voss to Workshop. Spotlight system highlights target card + slot with dimming overlay.
+
+### Narrative System
+Disco Elysium-style right-side panel. Events trigger based on game state. Choices can modify game state. Three animation styles: Slide, Fade & Rise, Curtain.
+
+## Known Issues / Bugs to Fix
+
+1. **Slot node contrast** — Orange/purple zone slots barely visible against Helene background. Need stronger bg opacity or outline.
+2. **Right panel hidden during narrative** — Market/dock job info inaccessible when narrative panel is open.
+3. **Logged cards row too dense** — Wall of text badges, hard to parse.
+4. **Tutorial banner arrow direction** — Points 👇 after card selected, should point 👆 toward board.
+5. **Helene bg too bright upper-right** — Moon's lit surface competes with Corporate zone. Need heavier overlay there.
+6. **Field Research draw not implemented** — `fx:s=>s` doesn't actually draw.
+7. **Deep Analysis draw not implemented** — Same.
+8. **Community Aid discard→draw not implemented** — Same.
+9. **Overhead may miscalculate** — 21M on cycle 0 with starters seems high. Audit calcOH.
+10. **Market card purchase UX** — No preview of what buying a card does to overhead.
+11. **Pull Strings tip text missing** — Was removed during an edit.
+
+## Known Pending Features
+
+1. Full market deck (30 cards designed in GDD, only 4 in prototype)
+2. Crew hire system
+3. Event card system
+4. More narrative events (mid-game, end-game)
+5. Tutorial expansion (LOG/SPEND/END phases)
+6. Balance tuning
+7. Sound/music
+8. Card art (placeholder for now)
+9. Save/load (use localStorage or persistent storage)
+10. Responsive layout / mobile support
+
+## Color System
+
+Three base colors derive the entire palette via HSL math:
+- **Surface** (default `#030230`) → bg, bg1, bg2, tonal surfaces, borders
+- **Accent** (default `#ade2ff`) → pri, pri1-5, info shades, selection states
+- **Text** (default `#dcf2ff`) → muted, dim text
+
+Semantic colors (green/amber/red) stay fixed regardless of palette.
+
+Five presets: Default (indigo/ice), Amber (slate/orange), GitHub (dark/blue), Violet (purple/magenta), Terminal (dark green).
+
+## Zone Colors (configurable per-session)
+| Zone | Default Color | Hex |
+|------|--------------|-----|
+| Corporate | Amber | `#d7ac61` |
+| Locals | Green | `#47d5a6` |
+| Explorers | Blue | `#4077d1` |
+| Open Market | Orange | `#e8944a` |
+| Connections | Purple | `#a86dd9` |
+| Workshop | Olive | `#8ba85c` |
+| Docks | Coral | `#d45b5b` |
+
+## Card Layout (D:I-Inspired)
+
+Fixed 168×240px. Peek mode hides bottom 80px in hand.
+
+```
+┌──────────────────────────────┐
+│  Name                    ◇OH │
+├────┬─────────────────────────┤
+│ 🏪 │  ★ CREW  Title          │
+│ 👥 ├─────────────────────────┤
+│ ⚒  │  DISPATCH          58px │
+│ ⚓ │  +1P                    │
+│    ├─────────────────────────┤
+│    │  LOG                58px │
+│    │  +1S · ◇1              │
+└────┴─────────────────────────┘
+```
+
+## Action Icon System
+
+| Code | Icon | Color | Meaning |
+|------|------|-------|---------|
+| `["D",N]` | ■ | Green | Draw N cards |
+| `["X",N]` | ▼ | Red | Burn/remove N cards |
+| `["W"]` | ♻ | Purple | Cycle (discard→draw) |
+| `["A"]` | ★ | Green | +1 dispatch action |
+| `["V",N]` | ▶ | Coral | +N dock progress |
+
+## Animation Keyframes
+
+- `dealIn` — Card slides up + overshoot bounce (0.45s, staggered 80ms)
+- `dispatchOut` — Pulse scale + fade upward (0.35s)
+- `logReveal` — Brightness flash + slide right (0.5s)
+- `tutPulse` — Box-shadow glow pulse (1.5s infinite)
+- `narrSlide` — Panel slides from right (0.45s)
+- `narrFadeRise` — Opacity + vertical shift + bounce (0.55s)
+- `narrCurtain` — clip-path reveal left→right (0.5s)
+
+## Important Implementation Notes
+
+- Cards dispatched go to discard IMMEDIATELY (not at end of cycle)
+- Crew cards are removed from discard at start of each draw phase (they return to hand)
+- Overhead counts ALL cards everywhere (crew + deck + hand OPP + discard + logged)
+- Optional dispatch effects (Chen, Trade Negotiation) show a confirm overlay
+- Trade Negotiation has multi-choice (2 options + decline)
+- Zone slots can only be used once per cycle (`usedSlots` tracking)
+- Workshop is crew-only
+- Cycle 0: factions and docks locked
+- Game over at 3 strikes or cycle > 30
+- Sync audit every 5 cycles (skip cycle 0)
