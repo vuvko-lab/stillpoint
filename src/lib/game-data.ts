@@ -1,15 +1,45 @@
 /**
  * Static game data: keywords, cards, zones, narratives.
  *
- * Colors referenced from [colors.ts](./colors.ts) are captured at module
- * load time into these plain strings. That means the Config panel's
- * "palette preset" switch does NOT recolor this data (by design —
- * keyword/card/narrative accents are semantic rather than theming).
+ * Cards and zone slots are authored through the builders in
+ * [./card-builder.ts](./card-builder.ts), which fold the `Effect` atoms
+ * from [./effects.ts](./effects.ts) into the byte-compatible `Card` /
+ * `Slot` shapes the rest of the codebase already consumes. Colors
+ * referenced from [./colors.ts](./colors.ts) are captured at module load
+ * time into plain strings — the Config panel's palette preset switch
+ * does NOT recolor this data (accents are semantic, not theming).
  */
 
 import { C, FC, FC0, RC } from "./colors";
 import type { ResourceKey } from "./colors";
-import { burnHand, cycleHand, drawN } from "./game-logic";
+import { newCard, newSlot } from "./card-builder";
+import {
+  addActions,
+  addInf,
+  addJobProgress,
+  addMoney,
+  addParts,
+  addReq,
+  addScrap,
+  addTech,
+  burn,
+  cycle,
+  draw,
+  guard,
+  hasInf,
+  hasMoney,
+  hasParts,
+  hasScrap,
+  hasTech,
+  noop,
+  optional,
+  payMoney,
+  payParts,
+  payScrap,
+  payTech,
+  pickOne,
+  pipe,
+} from "./effects";
 import type {
   ActionIcon,
   ActionKey,
@@ -140,217 +170,148 @@ export const KEYWORDS: Record<string, Keyword> = {
 
 /** Permanent crew roster — always in hand at start of each cycle. */
 export const CREW: Card[] = [
-  {
+  newCard({
     id: "voss",
     type: "CREW",
     name: "Voss",
     title: "Chief Mechanic",
     zones: ["market", "local", "shop", "docks"],
     oh: 5,
-    disp: ["+1", ["P"]],
-    dispatchFn: (s) => ({ ...s, parts: s.parts + 1 }),
-    logE: ["+1", ["S"]],
-    logReq: 1,
-    logFn: (s) => ({ ...s, scrap: s.scrap + 1 }),
     accent: C.info1,
+    dispatch: addParts(1),
+    log: pipe(addScrap(1), addReq(1)),
     tip: "Crew. Reliable mechanic. Dispatch for Parts, Log for Scrap + Req.",
-  },
-  {
+  }),
+  newCard({
     id: "chen",
     type: "CREW",
     name: "Chen",
     title: "Maintenance Lead",
     zones: ["market", "connect", "corp", "local", "explore", "shop", "docks"],
     oh: 5,
-    disp: ["Pay 2", ["M"], "→ Draw 1"],
-    dispatchOptional: true,
-    dispatchCheck: (s) => s.credits >= 2,
-    dispatchFn: (s) => {
-      const t = { ...s, credits: s.credits - 2 };
-      // Draw 1 card from deck
-      if (!t.deck.length) {
-        t.deck = [...t.discard.filter((c) => c.type !== "CREW")].sort(
-          () => Math.random() - 0.5,
-        );
-        t.discard = t.discard.filter((c) => c.type === "CREW");
-      }
-      if (t.deck.length) {
-        const drawn = t.deck.pop();
-        if (drawn) t.hand = [...t.hand, drawn];
-      }
-      return t;
-    },
-    logE: null,
-    logReq: 2,
-    logFn: (s) => s,
     accent: C.ok1,
+    dispatch: optional(
+      guard(hasMoney(2), pipe(payMoney(2), draw(1)), { gateLabel: "2 M" }),
+    ),
+    disp: ["Pay 2", ["M"], "→ Draw 1"],
+    log: addReq(2),
     tip: "Crew. Goes anywhere. Optionally spend 2M to draw 1 card, or just Log for 2 Req.",
-  },
+  }),
 ];
+
+const volunteerStarter = (id: string): Card =>
+  newCard({
+    id,
+    type: "OPP",
+    name: "Settlement Volunteer",
+    zones: ["market", "local", "docks"],
+    oh: 1,
+    accent: C.warn1,
+    dispatch: noop(),
+    disp: ["—"],
+    log: addInf("localInf", 1),
+    tip: "Starter. No dispatch bonus. Log grants Local influence.",
+  });
+
+const automationStarter = (id: string): Card =>
+  newCard({
+    id,
+    type: "OPP",
+    name: "Station Automation",
+    zones: ["market", "connect", "docks"],
+    oh: 1,
+    accent: C.dim,
+    dispatch: noop(),
+    disp: ["—"],
+    log: addReq(1),
+    tip: "Starter. No dispatch bonus. Log for 1 Req only.",
+  });
+
+const routineStarter = (id: string): Card =>
+  newCard({
+    id,
+    type: "OPP",
+    name: "Routine Dispatch",
+    zones: ["market", "connect", "corp"],
+    oh: 1,
+    accent: C.warn1,
+    dispatch: noop(),
+    disp: ["—"],
+    log: addReq(2),
+    tip: "Starter. No dispatch bonus. Log for 2 Req — your best Req starter.",
+  });
 
 /** Starter opportunity deck. */
 export const OPP: Card[] = [
-  {
-    id: "vol1",
-    type: "OPP",
-    name: "Settlement Volunteer",
-    zones: ["market", "local", "docks"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: ["+1 Local inf"],
-    logReq: 0,
-    logFn: (s) => ({ ...s, localInf: Math.min(5, s.localInf + 1) }),
-    accent: C.warn1,
-    tip: "Starter. No dispatch bonus. Log grants Local influence.",
-  },
-  {
-    id: "vol2",
-    type: "OPP",
-    name: "Settlement Volunteer",
-    zones: ["market", "local", "docks"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: ["+1 Local inf"],
-    logReq: 0,
-    logFn: (s) => ({ ...s, localInf: Math.min(5, s.localInf + 1) }),
-    accent: C.warn1,
-    tip: "Starter. No dispatch bonus. Log grants Local influence.",
-  },
-  {
-    id: "au1",
-    type: "OPP",
-    name: "Station Automation",
-    zones: ["market", "connect", "docks"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: null,
-    logReq: 1,
-    logFn: (s) => s,
-    accent: C.dim,
-    tip: "Starter. No dispatch bonus. Log for 1 Req only.",
-  },
-  {
-    id: "au2",
-    type: "OPP",
-    name: "Station Automation",
-    zones: ["market", "connect", "docks"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: null,
-    logReq: 1,
-    logFn: (s) => s,
-    accent: C.dim,
-    tip: "Starter. No dispatch bonus. Log for 1 Req only.",
-  },
-  {
-    id: "di1",
-    type: "OPP",
-    name: "Routine Dispatch",
-    zones: ["market", "connect", "corp"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: null,
-    logReq: 2,
-    logFn: (s) => s,
-    accent: C.warn1,
-    tip: "Starter. No dispatch bonus. Log for 2 Req — your best Req starter.",
-  },
-  {
-    id: "di2",
-    type: "OPP",
-    name: "Routine Dispatch",
-    zones: ["market", "connect", "corp"],
-    oh: 1,
-    disp: ["—"],
-    dispatchFn: (s) => s,
-    logE: null,
-    logReq: 2,
-    logFn: (s) => s,
-    accent: C.warn1,
-    tip: "Starter. No dispatch bonus. Log for 2 Req — your best Req starter.",
-  },
+  volunteerStarter("vol1"),
+  volunteerStarter("vol2"),
+  automationStarter("au1"),
+  automationStarter("au2"),
+  routineStarter("di1"),
+  routineStarter("di2"),
 ];
 
 /** Market row — cards the player can buy into the reserve. */
 export const MKT: Card[] = [
-  {
+  newCard({
     id: "m_bounty",
     type: "OPP",
     name: "Posted Bounty",
     zones: ["market", "docks"],
     oh: 2,
     rc: 2,
-    disp: ["+1", ["S"]],
-    dispatchFn: (s) => ({ ...s, scrap: s.scrap + 1 }),
-    logE: null,
-    logReq: 1,
-    logFn: (s) => s,
     accent: C.warn1,
+    dispatch: addScrap(1),
+    log: addReq(1),
     tip: "Cheap. Dispatch for Scrap, Log for 1 Req. Overhead: 2M/sync.",
-  },
-  {
+  }),
+  newCard({
     id: "m_shift",
     type: "OPP",
     name: "Shift Swap",
     zones: ["connect", "corp", "docks"],
     oh: 2,
     rc: 2,
-    disp: ["+1", ["M"]],
-    dispatchFn: (s) => ({ ...s, credits: s.credits + 1 }),
-    logE: null,
-    logReq: 2,
-    logFn: (s) => s,
     accent: C.warn1,
+    dispatch: addMoney(1),
+    log: addReq(2),
     tip: "Cheap. Dispatch for Money, Log for 2 Req. Access Corp zone.",
-  },
-  {
+  }),
+  newCard({
     id: "m_supplier",
     type: "OPP",
     name: "Local Supplier",
     zones: ["local", "market", "docks"],
     oh: 2,
     rc: 2,
-    disp: ["+1", ["P"]],
-    dispatchFn: (s) => ({ ...s, parts: s.parts + 1 }),
-    logE: ["+1 Local inf"],
-    logReq: 0,
-    logFn: (s) => ({ ...s, localInf: Math.min(5, s.localInf + 1) }),
     accent: C.ok1,
+    dispatch: addParts(1),
+    log: addInf("localInf", 1),
     tip: "Cheap. Dispatch for Parts, Log for Local influence. No Req.",
-  },
-  {
+  }),
+  newCard({
     id: "m_trade",
     type: "OPP",
     name: "Trade Negotiation",
     zones: ["market", "corp", "docks"],
     oh: 3,
     rc: 3,
-    disp: ["2", ["S"], "→4", ["M"], " or 2", ["M"], "→3", ["S"]],
-    dispatchOptional: true,
-    dispatchOptions: [
+    accent: C.warn1,
+    dispatch: pickOne([
       {
         label: ["2", ["S"], " → 4", ["M"]],
-        check: (s) => s.scrap >= 2,
-        fn: (s) => ({ ...s, scrap: s.scrap - 2, credits: s.credits + 4 }),
+        check: hasScrap(2),
+        effect: pipe(payScrap(2), addMoney(4)),
       },
       {
         label: ["2", ["M"], " → 3", ["S"]],
-        check: (s) => s.credits >= 2,
-        fn: (s) => ({ ...s, credits: s.credits - 2, scrap: s.scrap + 3 }),
+        check: hasMoney(2),
+        effect: pipe(payMoney(2), addScrap(3)),
       },
-    ],
-    dispatchFn: (s) => s, // fallback, not used directly
-    logE: null,
-    logReq: 2,
-    logFn: (s) => s,
-    accent: C.warn1,
+    ]),
+    log: addReq(2),
     tip: "Choose: sell 2 Scrap for 4 Money, or buy 3 Scrap for 2 Money. Log for 2 Req.",
-  },
+  }),
 ];
 
 /** Zone layout — 3 factions, 3 commons, workshop, docks. */
@@ -365,31 +326,19 @@ export const ZONES: Zone[] = [
     color0: FC0.corp,
     tip: "Dispatch here for +1 Corporate influence. Money and authority.",
     slots: [
-      {
+      newSlot({
         name: "File Report",
-        cost: null,
-        costTxt: "Free",
-        reward: ["+2", ["M"]],
-        check: () => true,
-        pay: (s) => s,
-        fx: (s) => ({ ...s, credits: s.credits + 2 }),
+        reward: addMoney(2),
         tip: "Free action. Gain 2 Money. No cost, always available.",
-      },
-      {
+      }),
+      newSlot({
         name: "Executive Contract",
-        cost: [2, ["T"]],
-        costTxt: ["2", ["T"]],
-        reward: ["+7", ["M"], " ", ["A"]],
-        gate: "Corp ≥ 5",
-        check: (s) => s.tech >= 2 && s.corpInf >= 5,
-        pay: (s) => ({ ...s, tech: s.tech - 2 }),
-        fx: (s) => ({
-          ...s,
-          credits: s.credits + 7,
-          actions: s.actions + 1,
-        }),
+        cost: guard(hasTech(2), payTech(2), { gateLabel: "2 T" }),
+        gate: hasInf("corpInf", 5),
+        gateLabel: "Corp ≥ 5",
+        reward: pipe(addMoney(7), addActions(1)),
         tip: "Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ 5.",
-      },
+      }),
     ],
   },
   {
@@ -402,27 +351,19 @@ export const ZONES: Zone[] = [
     color0: FC0.local,
     tip: "Dispatch here for +1 Local influence. Community and scrap.",
     slots: [
-      {
+      newSlot({
         name: "Community Aid",
-        cost: null,
-        costTxt: "Free",
-        reward: ["+1", ["S"], " ", ["W"]],
-        check: () => true,
-        pay: (s) => s,
-        fx: (s) => cycleHand({ ...s, scrap: s.scrap + 1 }),
+        reward: pipe(addScrap(1), cycle()),
         tip: "Free. Gain 1 Scrap and cycle a card from hand (discard 1, draw 1).",
-      },
-      {
+      }),
+      newSlot({
         name: "Elder Council",
-        cost: [1, ["P"]],
-        costTxt: ["1", ["P"]],
-        reward: ["+3", ["S"], " ", ["R", 2]],
-        gate: "Local ≥ 5",
-        check: (s) => s.parts >= 1 && s.localInf >= 5,
-        pay: (s) => ({ ...s, parts: s.parts - 1 }),
-        fx: (s) => ({ ...s, scrap: s.scrap + 3, req: s.req + 2 }),
+        cost: guard(hasParts(1), payParts(1), { gateLabel: "1 P" }),
+        gate: hasInf("localInf", 5),
+        gateLabel: "Local ≥ 5",
+        reward: pipe(addScrap(3), addReq(2)),
         tip: "Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ 5.",
-      },
+      }),
     ],
   },
   {
@@ -435,27 +376,19 @@ export const ZONES: Zone[] = [
     color0: FC0.explore,
     tip: "Dispatch here for +1 Explorer influence. Research and card draw.",
     slots: [
-      {
+      newSlot({
         name: "Field Research",
-        cost: null,
-        costTxt: "Free",
-        reward: [["W"], " ", ["D", 1]],
-        check: () => true,
-        pay: (s) => s,
-        fx: (s) => drawN(cycleHand(s), 1),
+        reward: pipe(cycle(), draw(1)),
         tip: "Free. Cycle a card from hand (discard 1, draw 1) then draw 1 more.",
-      },
-      {
+      }),
+      newSlot({
         name: "Deep Analysis",
-        cost: [3, ["T"]],
-        costTxt: ["3", ["T"]],
-        reward: [["X", 1], " ", ["D", 2]],
-        gate: "Exp ≥ 5",
-        check: (s) => s.tech >= 3 && s.explorerInf >= 5,
-        pay: (s) => ({ ...s, tech: s.tech - 3 }),
-        fx: (s) => burnHand(s, 2),
+        cost: guard(hasTech(3), payTech(3), { gateLabel: "3 T" }),
+        gate: hasInf("explorerInf", 5),
+        gateLabel: "Exp ≥ 5",
+        reward: pipe(burn(1), draw(2)),
         tip: "Spend 3 Tech. Burn a random card from hand (removed from the game) and draw 2. Deck thinning + refill. Requires Explorer ≥ 5.",
-      },
+      }),
     ],
   },
   {
@@ -466,36 +399,23 @@ export const ZONES: Zone[] = [
     color: C.pri,
     tip: "Public economy. Anyone can walk in. Time and money.",
     slots: [
-      {
+      newSlot({
         name: "Browse",
-        cost: null,
-        costTxt: "Free",
-        reward: ["+1", ["M"], ", +1", ["P"]],
-        check: () => true,
-        pay: (s) => s,
-        fx: (s) => ({ ...s, credits: s.credits + 1, parts: s.parts + 1 }),
+        reward: pipe(addMoney(1), addParts(1)),
         tip: "Free. Gain 1 Money and 1 Part. Reliable early-game action.",
-      },
-      {
+      }),
+      newSlot({
         name: "Bargain Bin",
-        cost: [2, ["M"]],
-        costTxt: ["2", ["M"]],
-        reward: ["+3", ["S"], " ", ["R", 1]],
-        check: (s) => s.credits >= 2,
-        pay: (s) => ({ ...s, credits: s.credits - 2 }),
-        fx: (s) => ({ ...s, scrap: s.scrap + 3, req: s.req + 1 }),
+        cost: guard(hasMoney(2), payMoney(2), { gateLabel: "2 M" }),
+        reward: pipe(addScrap(3), addReq(1)),
         tip: "Spend 2 Money for 3 Scrap and 1 Req. Good Scrap source.",
-      },
-      {
+      }),
+      newSlot({
         name: "Premium Stock",
-        cost: [5, ["M"]],
-        costTxt: ["5", ["M"]],
-        reward: ["+1", ["T"], " ", ["D", 2]],
-        check: (s) => s.credits >= 5,
-        pay: (s) => ({ ...s, credits: s.credits - 5 }),
-        fx: (s) => drawN({ ...s, tech: s.tech + 1 }, 2),
+        cost: guard(hasMoney(5), payMoney(5), { gateLabel: "5 M" }),
+        reward: pipe(addTech(1), draw(2)),
         tip: "Spend 5 Money for 1 Tech and draw 2 cards. Expensive but powerful.",
-      },
+      }),
     ],
   },
   {
@@ -506,26 +426,17 @@ export const ZONES: Zone[] = [
     color: C.pri,
     tip: "Hidden economy. Favors and back channels.",
     slots: [
-      {
+      newSlot({
         name: "Ask Around",
-        cost: null,
-        costTxt: "Free",
-        reward: ["+1", ["S"], " ", ["R", 1]],
-        check: () => true,
-        pay: (s) => s,
-        fx: (s) => ({ ...s, scrap: s.scrap + 1, req: s.req + 1 }),
+        reward: pipe(addScrap(1), addReq(1)),
         tip: "Free. Gain 1 Scrap and 1 Req. Safe, flexible action.",
-      },
-      {
+      }),
+      newSlot({
         name: "Pull Strings",
-        cost: [2, ["P"]],
-        costTxt: ["2", ["P"]],
-        reward: [["D", 1], " +2", ["M"]],
-        check: (s) => s.parts >= 2,
-        pay: (s) => ({ ...s, parts: s.parts - 2 }),
-        fx: (s) => drawN({ ...s, credits: s.credits + 2 }, 1),
+        cost: guard(hasParts(2), payParts(2), { gateLabel: "2 P" }),
+        reward: pipe(draw(1), addMoney(2)),
         tip: "Spend 2 Parts. Draw 1 card to hand and gain 2 Money.",
-      },
+      }),
     ],
   },
   {
@@ -536,16 +447,12 @@ export const ZONES: Zone[] = [
     color: C.dim,
     tip: "Crew only. Convert raw materials into refined ones.",
     slots: [
-      {
+      newSlot({
         name: "Fabricate",
-        cost: [1, ["S"]],
-        costTxt: ["1", ["S"]],
-        reward: ["+1", ["P"]],
-        check: (s) => s.scrap >= 1,
-        pay: (s) => ({ ...s, scrap: s.scrap - 1 }),
-        fx: (s) => ({ ...s, parts: s.parts + 1 }),
+        cost: guard(hasScrap(1), payScrap(1), { gateLabel: "1 S" }),
+        reward: addParts(1),
         tip: "Spend 1 Scrap to gain 1 Part. Only crew cards can be dispatched here.",
-      },
+      }),
     ],
   },
   {
@@ -556,26 +463,22 @@ export const ZONES: Zone[] = [
     color: C.pri,
     tip: "Universal access. Every card can dispatch here. Your primary job.",
     slots: [
-      {
+      newSlot({
         name: "Standard Repair",
-        cost: [1, ["P"]],
-        costTxt: ["1", ["P"]],
-        reward: [["V", 1]],
-        check: (s) => s.parts >= 1,
-        pay: (s) => ({ ...s, parts: s.parts - 1 }),
-        fx: (s) => ({ ...s, jobProgress: s.jobProgress + 1 }),
+        cost: guard(hasParts(1), payParts(1), { gateLabel: "1 P" }),
+        reward: addJobProgress(1),
         tip: "Spend 1 Part for 1 Job Progress. Reliable, steady repair work.",
-      },
-      {
+      }),
+      newSlot({
         name: "Rush Job",
-        cost: [2, ["S"], " + 2", ["P"]],
-        costTxt: ["2", ["S"], "+2", ["P"]],
-        reward: [["V", 2]],
-        check: (s) => s.scrap >= 2 && s.parts >= 2,
-        pay: (s) => ({ ...s, scrap: s.scrap - 2, parts: s.parts - 2 }),
-        fx: (s) => ({ ...s, jobProgress: s.jobProgress + 2 }),
+        cost: guard(
+          (s) => s.scrap >= 2 && s.parts >= 2,
+          pipe(payScrap(2), payParts(2)),
+          { gateLabel: "2 S + 2 P" },
+        ),
+        reward: addJobProgress(2),
         tip: "Spend 2 Scrap + 2 Parts for 2 Progress. Fast but expensive.",
-      },
+      }),
     ],
   },
 ];

@@ -286,22 +286,11 @@ export function CardComp({
                   flexWrap: "wrap",
                 }}
               >
-                {card.logE && (
+                {card.logE ? (
                   <span style={{ fontSize: 11, fontWeight: 600 }}>
                     <RenderGlyphs parts={card.logE} />
                   </span>
-                )}
-                {card.logReq > 0 && (
-                  <span
-                    style={{ display: "inline-flex", alignItems: "center", gap: 3 }}
-                  >
-                    {card.logE && (
-                      <span style={{ color: C.tn3 }}>·</span>
-                    )}
-                    <Diamond value={card.logReq} size={16} />
-                  </span>
-                )}
-                {!card.logE && card.logReq === 0 && (
+                ) : (
                   <span style={{ fontSize: 11, color: C.muted }}>—</span>
                 )}
               </div>

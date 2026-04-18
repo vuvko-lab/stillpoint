@@ -38,16 +38,17 @@ export function cycleHand(state: GameState): GameState {
 }
 
 /**
- * Permanently remove a random hand card (no discard), then draw `n`.
- * Used by slot effects whose reward glyph includes `["X", 1]` (burn).
+ * Permanently remove `n` random hand cards (no discard, no draw). The
+ * `burn(n)` effect atom composes on top of this; slots that historically
+ * coupled burn-then-draw now use `pipe(burn(1), draw(2))`.
  */
-export function burnHand(state: GameState, n = 1): GameState {
-  if (!state.hand.length) return drawN(state, n);
-  const i = pickIndex(state.hand.length);
-  return drawN(
-    { ...state, hand: state.hand.filter((_, j) => j !== i) },
-    n,
-  );
+export function burnCards(state: GameState, n = 1): GameState {
+  let t: GameState = { ...state, hand: [...state.hand] };
+  for (let i = 0; i < n && t.hand.length; i++) {
+    const idx = pickIndex(t.hand.length);
+    t = { ...t, hand: t.hand.filter((_, j) => j !== idx) };
+  }
+  return t;
 }
 
 /**
@@ -217,19 +218,33 @@ export function placeCard(
   return t;
 }
 
-/** End the dispatch phase — run every hand card's `logFn`, collect Req. */
+/**
+ * Preview total Req the player would earn by logging the given cards
+ * from the current state. Runs each `logFn` on a scratch copy and reads
+ * the `req` delta — used by the HandArea header badge now that `addReq`
+ * is the only source of log-phase Req.
+ */
+export function previewLogReq(cards: Card[], s: GameState): number {
+  let t = s;
+  for (const c of cards) t = c.logFn(t);
+  return t.req - s.req;
+}
+
+/**
+ * End the dispatch phase — run every hand card's `logFn`. Req is now
+ * contributed by the `addReq(n)` atom inside each card's log Effect, so
+ * the delta is recovered from `t.req` rather than summed from a per-card
+ * field.
+ */
 export function logPhase(s: GameState): GameState {
   let t: GameState = { ...s, phase: "spending" };
-  let rq = 0;
-  for (const c of t.hand) {
-    t = c.logFn(t);
-    rq += c.logReq || 0;
-  }
-  t.req += rq;
+  const reqBefore = t.req;
+  for (const c of t.hand) t = c.logFn(t);
+  const reqDelta = t.req - reqBefore;
   t.logged = [...t.hand];
   t.hand = [];
   t.sel = null;
-  t.log = [...t.log, `✦ Log ${t.logged.length} cards → +${rq} Req`];
+  t.log = [...t.log, `✦ Log ${t.logged.length} cards → +${reqDelta} Req`];
   return t;
 }
 
@@ -298,7 +313,6 @@ export function buyCard(s: GameState, id: string): GameState {
       disp: ["+1", ["P"]],
       dispatchFn: (s2) => ({ ...s2, parts: s2.parts + 1 }),
       logE: ["+1", ["M"]],
-      logReq: 0,
       logFn: (s2) => ({ ...s2, credits: s2.credits + 1 }),
       accent: C.dim,
       tip: "Reserve card. Dispatch for Parts, Log for Money.",

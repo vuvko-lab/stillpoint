@@ -137,7 +137,6 @@ export interface Card {
   dispatchCheck?: StatePredicate;
   dispatchOptions?: DispatchOption[];
   logE: GlyphPart[] | null;
-  logReq: number;
   logFn: StateFn;
   accent: HexColor;
   tip: string;

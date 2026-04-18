@@ -7,7 +7,6 @@
 import { C } from "../../lib/colors";
 import type { Card } from "../../lib/types";
 import { Tip } from "../atoms/Tip";
-import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 
 interface LoggedRowProps {
@@ -53,7 +52,6 @@ export function LoggedRow({ logged }: LoggedRowProps) {
             }}
           >
             {c.name}
-            {c.logReq > 0 && <Diamond value={c.logReq} size={14} />}
             {c.logE && (
               <span style={{ color: C.dim }}>
                 {" · "}

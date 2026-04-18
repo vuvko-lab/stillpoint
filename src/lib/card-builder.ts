@@ -1,0 +1,169 @@
+/**
+ * Content builders that fold the `Effect` DSL in [./effects.ts](./effects.ts)
+ * into the byte-compatible `Card` and `Slot` shapes consumed by
+ * [./game-logic.ts](./game-logic.ts) and the React runtime.
+ *
+ * The builders exist so content definitions in [./game-data.ts](./game-data.ts)
+ * can stay declarative (`dispatch: addParts(1)`) while the runtime keeps
+ * its original `dispatchFn` / `logFn` closures and glyph arrays — no
+ * adapter layer elsewhere in the codebase changes.
+ */
+
+import type { HexColor } from "./colors";
+import type {
+  Card,
+  CardType,
+  DispatchOption,
+  GlyphPart,
+  Slot,
+  StateFn,
+  StatePredicate,
+} from "./types";
+import type {
+  DispatchSpec,
+  Effect,
+  GuardedEffect,
+  PickOneOption,
+} from "./effects";
+
+const identity: StateFn = (s) => s;
+const always: StatePredicate = () => true;
+
+function isOptional(
+  d: DispatchSpec,
+): d is { kind: "optional"; inner: GuardedEffect } {
+  return (d as { kind?: string }).kind === "optional";
+}
+
+function isPickOne(
+  d: DispatchSpec,
+): d is { kind: "pickOne"; options: PickOneOption[]; header?: GlyphPart[] } {
+  return (d as { kind?: string }).kind === "pickOne";
+}
+
+function joinPickOneLabels(options: PickOneOption[]): GlyphPart[] {
+  const out: GlyphPart[] = [];
+  options.forEach((opt, i) => {
+    if (i > 0) out.push(" or ");
+    out.push(...opt.label);
+  });
+  return out;
+}
+
+export interface NewCardInput {
+  id: string;
+  type: CardType;
+  name: string;
+  title?: string;
+  zones: string[];
+  oh: number;
+  rc?: number;
+  accent: HexColor;
+  dispatch: DispatchSpec;
+  log: Effect;
+  tip: string;
+  /** Override the auto-derived dispatch glyph — use for arrow-joined labels. */
+  disp?: GlyphPart[];
+  /** Override the auto-derived log glyph. `null` suppresses the badge. */
+  logE?: GlyphPart[] | null;
+}
+
+export function newCard(input: NewCardInput): Card {
+  const {
+    id,
+    type,
+    name,
+    title,
+    zones,
+    oh,
+    rc,
+    accent,
+    dispatch,
+    log,
+    tip,
+    disp: dispOverride,
+    logE: logEOverride,
+  } = input;
+
+  let dispatchFn: StateFn;
+  let disp: GlyphPart[];
+  let dispatchOptional: boolean | undefined;
+  let dispatchCheck: StatePredicate | undefined;
+  let dispatchOptions: DispatchOption[] | undefined;
+
+  if (isOptional(dispatch)) {
+    dispatchOptional = true;
+    dispatchCheck = dispatch.inner.check;
+    dispatchFn = dispatch.inner.fn;
+    disp = dispatch.inner.glyph;
+  } else if (isPickOne(dispatch)) {
+    dispatchOptional = true;
+    dispatchOptions = dispatch.options.map((o) => ({
+      label: o.label,
+      check: o.check,
+      fn: o.effect.fn,
+    }));
+    dispatchFn = identity;
+    disp = dispatch.header ?? joinPickOneLabels(dispatch.options);
+  } else {
+    dispatchFn = dispatch.fn;
+    disp = dispatch.glyph;
+  }
+
+  if (dispOverride !== undefined) disp = dispOverride;
+
+  const derivedLogE: GlyphPart[] | null = log.glyph.length ? log.glyph : null;
+  const logE = logEOverride !== undefined ? logEOverride : derivedLogE;
+
+  const card: Card = {
+    id,
+    type,
+    name,
+    zones,
+    oh,
+    disp,
+    dispatchFn,
+    logE,
+    logFn: log.fn,
+    accent,
+    tip,
+  };
+  if (title !== undefined) card.title = title;
+  if (rc !== undefined) card.rc = rc;
+  if (dispatchOptional) card.dispatchOptional = true;
+  if (dispatchCheck) card.dispatchCheck = dispatchCheck;
+  if (dispatchOptions) card.dispatchOptions = dispatchOptions;
+  return card;
+}
+
+export interface NewSlotInput {
+  name: string;
+  /** Cost atom — `guard(hasX(n), payX(n), { gateLabel })`. */
+  cost?: GuardedEffect;
+  /** Additional non-cost gate (influence floor). */
+  gate?: StatePredicate;
+  gateLabel?: string;
+  reward: Effect;
+  tip: string;
+}
+
+export function newSlot(input: NewSlotInput): Slot {
+  const { name, cost, gate, gateLabel, reward, tip } = input;
+  const costCheck = cost?.check ?? always;
+  const extraGate = gate ?? always;
+  const check: StatePredicate = (s) => costCheck(s) && extraGate(s);
+  const pay: StateFn = cost?.fn ?? identity;
+  const costTxt: string | GlyphPart[] = cost ? cost.glyph : "Free";
+  const slot: Slot = {
+    name,
+    cost: cost ?? null,
+    costTxt,
+    reward: reward.glyph,
+    check,
+    pay,
+    fx: reward.fn,
+    tip,
+  };
+  if (gateLabel) slot.gate = gateLabel;
+  return slot;
+}

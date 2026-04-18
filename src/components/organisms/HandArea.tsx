@@ -9,6 +9,7 @@
 import type { CSSProperties } from "react";
 import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
+import { previewLogReq } from "../../lib/game-logic";
 import type { GameState } from "../../lib/types";
 import type { CardAnim, TutHighlight } from "../../stores/ui-store";
 import { Tip } from "../atoms/Tip";
@@ -49,7 +50,7 @@ export function HandArea({
     zIndex: tutHighlight ? 815 : 5,
   };
 
-  const potentialLogReq = s.hand.reduce((a, c) => a + (c.logReq || 0), 0);
+  const potentialLogReq = previewLogReq(s.hand, s);
   const noActions = s.used >= s.actions;
 
   return (
