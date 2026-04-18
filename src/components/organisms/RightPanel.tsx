@@ -30,7 +30,6 @@ export function RightPanel({
   onDock,
   onFaction,
 }: RightPanelProps) {
-  const jobPct = Math.min(100, (s.jobProgress / s.jobTarget) * 100);
   const daysLeft = 5 - ((s.cycle - 1) % 5);
 
   return (
@@ -48,11 +47,14 @@ export function RightPanel({
         block
         tip={
           s.cycle === 0
-            ? "No active dock job during preparation cycle."
-            : `Dock Job: ${s.jobProgress}/${s.jobTarget} progress. ${daysLeft} cycles until sync deadline. Miss it = STRIKE.`
+            ? "No active dock jobs during preparation cycle."
+            : `Dock Jobs: complete ${s.syncJobTarget} per sync (${s.jobsCompletedThisBlock}/${s.syncJobTarget} this block, ${daysLeft} cycles left). Miss it = STRIKE.`
         }
       >
         <div
+          data-testid="jobs-summary"
+          data-jobs-done={s.jobsCompletedThisBlock}
+          data-jobs-target={s.syncJobTarget}
           style={{
             background: C.bg1,
             border: `1px solid ${C.bd}`,
@@ -62,7 +64,7 @@ export function RightPanel({
           }}
         >
           <div style={{ fontSize: 14, fontWeight: 700, color: C.pri5 }}>
-            ⚓ Dock Job
+            ⚓ Dock Jobs
           </div>
           {s.cycle === 0 ? (
             <div
@@ -78,27 +80,67 @@ export function RightPanel({
           ) : (
             <>
               <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>
-                {s.jobProgress}/{s.jobTarget} · {daysLeft}d left
+                {s.jobsCompletedThisBlock}/{s.syncJobTarget} · {daysLeft}d left
               </div>
-              <div
-                style={{
-                  height: 8,
-                  background: C.bg,
-                  borderRadius: 4,
-                  overflow: "hidden",
-                  marginTop: 5,
-                }}
-              >
+              {s.activeJobs.length === 0 ? (
                 <div
                   style={{
-                    height: "100%",
-                    width: `${jobPct}%`,
-                    borderRadius: 4,
-                    transition: "width 0.3s",
-                    background: jobPct >= 100 ? C.ok1 : C.pri,
+                    fontSize: 11,
+                    color: C.muted,
+                    marginTop: 4,
+                    fontStyle: "italic",
                   }}
-                />
-              </div>
+                >
+                  No active jobs
+                </div>
+              ) : (
+                <div
+                  style={{
+                    marginTop: 5,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 3,
+                  }}
+                >
+                  {s.activeJobs.map((job) => {
+                    const pct = Math.min(100, (job.progress / job.target) * 100);
+                    return (
+                      <div key={job.id} style={{ fontSize: 11 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            color: C.muted,
+                          }}
+                        >
+                          <span style={{ color: C.pri5 }}>{job.name}</span>
+                          <span>
+                            {job.progress}/{job.target}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            height: 4,
+                            background: C.bg,
+                            borderRadius: 2,
+                            overflow: "hidden",
+                            marginTop: 2,
+                          }}
+                        >
+                          <div
+                            style={{
+                              height: "100%",
+                              width: `${pct}%`,
+                              background: pct >= 100 ? C.ok1 : C.pri,
+                              transition: "width 0.3s",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           )}
         </div>

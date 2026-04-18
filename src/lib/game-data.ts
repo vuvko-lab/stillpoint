@@ -16,7 +16,6 @@ import { newCard, newSlot } from "./card-builder";
 import {
   addActions,
   addInf,
-  addJobProgress,
   addMoney,
   addParts,
   addReq,
@@ -462,24 +461,7 @@ export const ZONES: Zone[] = [
     type: "docks",
     color: C.pri,
     tip: "Universal access. Every card can dispatch here. Your primary job.",
-    slots: [
-      newSlot({
-        name: "Standard Repair",
-        cost: guard(hasParts(1), payParts(1), { gateLabel: "1 P" }),
-        reward: addJobProgress(1),
-        tip: "Spend 1 Part for 1 Job Progress. Reliable, steady repair work.",
-      }),
-      newSlot({
-        name: "Rush Job",
-        cost: guard(
-          (s) => s.scrap >= 2 && s.parts >= 2,
-          pipe(payScrap(2), payParts(2)),
-          { gateLabel: "2 S + 2 P" },
-        ),
-        reward: addJobProgress(2),
-        tip: "Spend 2 Scrap + 2 Parts for 2 Progress. Fast but expensive.",
-      }),
-    ],
+    slots: [],
   },
 ];
 

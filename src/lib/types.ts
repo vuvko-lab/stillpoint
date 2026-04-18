@@ -90,8 +90,12 @@ export interface GameState {
   corpInf: number;
   localInf: number;
   explorerInf: number;
-  jobTarget: number;
-  jobProgress: number;
+  jobsDeck: Job[];
+  jobsDiscard: Job[];
+  activeJobs: ActiveJob[];
+  activeJobsMax: number;
+  jobsCompletedThisBlock: number;
+  syncJobTarget: number;
   strikes: number;
   market: Card[];
   reserveBought: number;
@@ -107,6 +111,28 @@ export interface GameState {
 
 export type StateFn = (s: GameState) => GameState;
 export type StatePredicate = (s: GameState) => boolean;
+
+// ── Jobs ───────────────────────────────────────────────────────────────
+
+export interface Job {
+  id: string;
+  name: string;
+  target: number;
+  progressPerDispatch: number;
+  /** Per-dispatch cost gate, if any. */
+  costCheck?: StatePredicate;
+  costPay?: StateFn;
+  costGlyph?: GlyphPart[];
+  costLabel?: string;
+  /** Fires on completion. */
+  rewardFn: StateFn;
+  rewardGlyph: GlyphPart[];
+  tip: string;
+}
+
+export interface ActiveJob extends Job {
+  progress: number;
+}
 
 // ── Cards ──────────────────────────────────────────────────────────────
 

@@ -13,7 +13,14 @@
  */
 
 import { useCallback, useEffect } from "react";
-import { buyCard, drawPhase, endCycle, logPhase, placeCard } from "../lib/game-logic";
+import {
+  advanceActiveJob,
+  buyCard,
+  drawPhase,
+  endCycle,
+  logPhase,
+  placeCard,
+} from "../lib/game-logic";
 import type { Card, GameState } from "../lib/types";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
@@ -132,16 +139,16 @@ export function useGameActions(): GameActions {
 
   const doDock = useCallback(
     () =>
-      setS((p) =>
-        p.req >= 2
-          ? {
-              ...p,
-              req: p.req - 2,
-              jobProgress: p.jobProgress + 1,
-              log: [...p.log, "◆ 2R→+1 Progress"],
-            }
-          : p,
-      ),
+      setS((p) => {
+        if (p.req < 2 || p.activeJobs.length === 0) return p;
+        const target = p.activeJobs[0];
+        const bumped: GameState = {
+          ...p,
+          req: p.req - 2,
+          log: [...p.log, `◆ 2R→+1 ${target.name}`],
+        };
+        return advanceActiveJob(bumped, target.id, 1);
+      }),
     [setS],
   );
 

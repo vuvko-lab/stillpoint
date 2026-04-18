@@ -11,69 +11,23 @@
 
 import { C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
-import type { Card, GameState, InfluenceKey, PendingDispatch } from "./types";
+import { JOBS } from "./jobs";
+import type {
+  ActiveJob,
+  Card,
+  GameState,
+  GlyphPart,
+  InfluenceKey,
+  Job,
+  PendingDispatch,
+  Slot,
+  Zone,
+} from "./types";
 
-/** Pick a uniformly random integer in [0, n). */
-function pickIndex(n: number): number {
-  return Math.floor(Math.random() * n);
-}
-
-/**
- * Cycle a random hand card into the discard and draw 1 replacement.
- * If the hand is empty, just draws 1. Used by slot effects whose
- * reward glyph includes `["W"]` (discard → draw).
- */
-export function cycleHand(state: GameState): GameState {
-  if (!state.hand.length) return drawN(state, 1);
-  const i = pickIndex(state.hand.length);
-  const discarded = state.hand[i];
-  return drawN(
-    {
-      ...state,
-      hand: state.hand.filter((_, j) => j !== i),
-      discard: [...state.discard, discarded],
-    },
-    1,
-  );
-}
-
-/**
- * Permanently remove `n` random hand cards (no discard, no draw). The
- * `burn(n)` effect atom composes on top of this; slots that historically
- * coupled burn-then-draw now use `pipe(burn(1), draw(2))`.
- */
-export function burnCards(state: GameState, n = 1): GameState {
-  let t: GameState = { ...state, hand: [...state.hand] };
-  for (let i = 0; i < n && t.hand.length; i++) {
-    const idx = pickIndex(t.hand.length);
-    t = { ...t, hand: t.hand.filter((_, j) => j !== idx) };
-  }
-  return t;
-}
-
-/**
- * Draw `n` cards from `state.deck` into `state.hand`, reshuffling the
- * discard (minus crew) when the deck runs dry. Returns a new state.
- */
-export function drawN(state: GameState, n = 1): GameState {
-  const t: GameState = {
-    ...state,
-    deck: [...state.deck],
-    hand: [...state.hand],
-    discard: [...state.discard],
-  };
-  for (let i = 0; i < n; i++) {
-    if (!t.deck.length) {
-      t.deck = t.discard
-        .filter((c) => c.type !== "CREW")
-        .sort(() => Math.random() - 0.5);
-      t.discard = t.discard.filter((c) => c.type === "CREW");
-    }
-    const drawn = t.deck.pop();
-    if (drawn) t.hand.push(drawn);
-  }
-  return t;
-}
+// Re-export deck primitives so existing consumers don't have to change
+// import paths. Source lives in [./deck.ts](./deck.ts) to break the
+// cycle with `effects.ts`.
+export { burnCards, cycleHand, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(): GameState {
@@ -99,8 +53,12 @@ export function initState(): GameState {
     corpInf: 0,
     localInf: 0,
     explorerInf: 0,
-    jobTarget: 6,
-    jobProgress: 0,
+    jobsDeck: [...JOBS].sort(() => Math.random() - 0.5),
+    jobsDiscard: [],
+    activeJobs: [],
+    activeJobsMax: 3,
+    jobsCompletedThisBlock: 0,
+    syncJobTarget: 2,
     strikes: 0,
     market: MKT.map((c) => ({ ...c })),
     reserveBought: 0,
@@ -110,6 +68,98 @@ export function initState(): GameState {
     log: [],
     sel: null,
   };
+}
+
+/**
+ * Draw `n` jobs from `jobsDeck` into `activeJobs`. Reshuffles `jobsDiscard`
+ * back into the deck when the deck runs dry.
+ */
+export function drawJobs(s: GameState, n: number): GameState {
+  if (n <= 0) return s;
+  let deck = [...s.jobsDeck];
+  let disc = [...s.jobsDiscard];
+  const active = [...s.activeJobs];
+  for (let i = 0; i < n; i++) {
+    if (!deck.length) {
+      if (!disc.length) break;
+      deck = disc.sort(() => Math.random() - 0.5);
+      disc = [];
+    }
+    const job = deck.pop();
+    if (job) active.push({ ...job, progress: 0 });
+  }
+  return { ...s, jobsDeck: deck, jobsDiscard: disc, activeJobs: active };
+}
+
+/**
+ * Synthesize zone slots. For most zones this is the static `zone.slots`
+ * array; the Docks zone is dynamic — one slot per active job.
+ */
+export function getZoneSlots(s: GameState, zone: Zone): Slot[] {
+  if (zone.id !== "docks") return zone.slots;
+  return s.activeJobs.map((job) => jobToSlot(job));
+}
+
+function jobToSlot(job: ActiveJob): Slot {
+  const costGlyph = job.costGlyph ?? null;
+  const costTxt: string | GlyphPart[] = costGlyph ?? "Free";
+  const reward: GlyphPart[] = [
+    ...(job.progressPerDispatch === 1
+      ? ([["V"]] as GlyphPart[])
+      : ([["V", job.progressPerDispatch]] as GlyphPart[])),
+    " ",
+    `(${job.progress}/${job.target})`,
+  ];
+  const check = (s: GameState): boolean => (job.costCheck ? job.costCheck(s) : true);
+  const pay = (s: GameState): GameState => (job.costPay ? job.costPay(s) : s);
+  const fx = (s: GameState): GameState => advanceActiveJob(s, job.id, job.progressPerDispatch);
+  const name = `${job.name}`;
+  return {
+    name,
+    cost: null,
+    costTxt,
+    reward,
+    check,
+    pay,
+    fx,
+    tip: job.tip,
+  };
+}
+
+/**
+ * Advance the active job with `jobId` by `n` progress. If the new progress
+ * meets or exceeds the target, fire the reward, increment the
+ * block-completion counter, and move the job to the discard pile.
+ */
+export function advanceActiveJob(
+  s: GameState,
+  jobId: string,
+  n: number,
+): GameState {
+  const idx = s.activeJobs.findIndex((j) => j.id === jobId);
+  if (idx === -1) return s;
+  const job = s.activeJobs[idx];
+  const newProgress = job.progress + n;
+  if (newProgress < job.target) {
+    const next: ActiveJob = { ...job, progress: newProgress };
+    const activeJobs = [...s.activeJobs];
+    activeJobs[idx] = next;
+    return { ...s, activeJobs };
+  }
+  let t: GameState = {
+    ...s,
+    activeJobs: s.activeJobs.filter((_, i) => i !== idx),
+    jobsDiscard: [...s.jobsDiscard, stripActive(job)],
+    jobsCompletedThisBlock: s.jobsCompletedThisBlock + 1,
+    log: [...s.log, `✓ Dock job complete: ${job.name}`],
+  };
+  t = job.rewardFn(t);
+  return t;
+}
+
+function stripActive(j: ActiveJob): Job {
+  const { progress: _progress, ...rest } = j;
+  return rest;
 }
 
 /** Total overhead — crew + every OPP in deck/hand/discard/logged. */
@@ -180,7 +230,8 @@ export function placeCard(
   if (zoneId === "shop" && card.type !== "CREW") return t;
   const sk = `${zoneId}:${slotIdx}`;
   if (t.usedSlots[sk]) return t;
-  const sl = zone.slots[slotIdx];
+  const slots = getZoneSlots(t, zone);
+  const sl = slots[slotIdx];
   if (!sl || !sl.check(t)) return t;
   t = sl.pay(t);
   t = sl.fx(t);
@@ -254,18 +305,24 @@ export function logPhase(s: GameState): GameState {
  * state.
  */
 export function endCycle(s: GameState): GameState {
-  const t: GameState = { ...s };
+  let t: GameState = { ...s };
   for (const c of t.logged) if (c.type === "OPP") t.discard.push(c);
   if (t.cycle > 0 && t.cycle % 5 === 0) {
-    if (t.jobProgress < t.jobTarget) {
+    if (t.jobsCompletedThisBlock < t.syncJobTarget) {
       t.strikes++;
-      t.log = [...t.log, `⚠ STRIKE ${t.strikes}!`];
+      t.log = [
+        ...t.log,
+        `⚠ STRIKE ${t.strikes}! (${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs)`,
+      ];
     } else {
       t.credits += 3;
-      t.log = [...t.log, `✓ Job done! +3M`];
+      t.log = [
+        ...t.log,
+        `✓ Sync passed: ${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs done. +3M`,
+      ];
     }
-    t.jobProgress = 0;
-    t.jobTarget = Math.min(10, t.jobTarget + 1);
+    t.jobsCompletedThisBlock = 0;
+    t.syncJobTarget = Math.min(5, t.syncJobTarget + 1);
     const oh = calcOH(t);
     if (t.credits >= oh) {
       t.credits -= oh;
@@ -291,6 +348,8 @@ export function endCycle(s: GameState): GameState {
   t.sel = null;
   t.usedSlots = {};
   t.pendingDispatch = null;
+  // Refill active jobs (skip cycle 0 — docks are locked during tutorial).
+  if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
   return t;
 }
 

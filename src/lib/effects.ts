@@ -13,7 +13,7 @@
  * consumes this module.
  */
 
-import { burnCards, cycleHand, drawN } from "./game-logic";
+import { burnCards, cycleHand, drawN } from "./deck";
 import type {
   GameState,
   GlyphPart,
@@ -82,12 +82,6 @@ export const addActions = (n: number): Effect => ({
   fn: (s) => ({ ...s, actions: s.actions + n }),
   glyph: n === 1 ? [["A"]] : [["A", n]],
   tip: `${signed(n)} Action${n === 1 ? "" : "s"}`,
-});
-
-export const addJobProgress = (n: number): Effect => ({
-  fn: (s) => ({ ...s, jobProgress: s.jobProgress + n }),
-  glyph: n === 1 ? [["V"]] : [["V", n]],
-  tip: `${signed(n)} Dock Progress`,
 });
 
 // ── Influence (clamped to 5) ───────────────────────────────────────────

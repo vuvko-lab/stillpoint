@@ -7,6 +7,7 @@
 
 import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
+import { getZoneSlots } from "../../lib/game-logic";
 import type { Card, GameState, Zone } from "../../lib/types";
 import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
@@ -92,7 +93,7 @@ export function ZonePanel({
             </div>
           )}
 
-          {zone.slots.map((sl, i) => {
+          {getZoneSlots(state, zone).map((sl, i) => {
             const sk = `${zone.id}:${i}`;
             const occupied = state.usedSlots[sk];
             const ok =
