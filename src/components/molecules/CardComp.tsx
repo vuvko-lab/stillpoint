@@ -20,7 +20,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 
 export const CARD_W = 168;
 export const CARD_H = 240;
-const PEEK_HIDE = 80;
+export const PEEK_HIDE = 80;
 const BAR_H = 58;
 
 const ZONE_ICONS: Record<string, string> = {

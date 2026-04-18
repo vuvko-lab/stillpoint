@@ -1,0 +1,158 @@
+/**
+ * Modal for optional dispatch effects. Two shapes: a single accept/decline
+ * confirmation, or a multi-choice picker (e.g. Trade Negotiation). Options
+ * that fail their `check` are disabled.
+ */
+
+import { C } from "../../lib/colors";
+import type { GameState, PendingDispatch } from "../../lib/types";
+import { RenderGlyphs } from "../atoms/RenderGlyphs";
+
+interface DispatchConfirmProps {
+  pending: PendingDispatch | null;
+  state: GameState;
+  onAccept: (optIdx?: number) => void;
+  onDecline: () => void;
+}
+
+export function DispatchConfirm({
+  pending,
+  state,
+  onAccept,
+  onDecline,
+}: DispatchConfirmProps) {
+  if (!pending) return null;
+  const options = "options" in pending ? pending.options : undefined;
+  const hasOptions = !!options && options.length > 0;
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+        background: "rgba(3,2,48,0.80)",
+        backdropFilter: "blur(3px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 20,
+      }}
+    >
+      <div
+        style={{
+          background: C.bg1,
+          border: `1px solid ${C.pri}44`,
+          borderRadius: 12,
+          padding: "20px 24px",
+          maxWidth: 400,
+          width: "100%",
+          textAlign: "center",
+          boxShadow: `0 16px 48px ${C.bg}cc`,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 15,
+            fontWeight: 700,
+            color: C.pri5,
+            marginBottom: 4,
+          }}
+        >
+          {pending.card.name}
+        </div>
+        <div style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>
+          {hasOptions ? "Choose dispatch effect:" : "Activate dispatch effect?"}
+        </div>
+
+        {hasOptions && options ? (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+              marginBottom: 16,
+            }}
+          >
+            {options.map((opt, i) => {
+              const canDo = opt.check(state);
+              return (
+                <button
+                  key={i}
+                  onClick={() => canDo && onAccept(i)}
+                  disabled={!canDo}
+                  style={{
+                    padding: "10px 16px",
+                    borderRadius: 8,
+                    fontFamily: "inherit",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    cursor: canDo ? "pointer" : "default",
+                    background: canDo ? C.pri + "15" : "transparent",
+                    border: `2px solid ${canDo ? C.pri : C.bd + "44"}`,
+                    color: canDo ? C.pri5 : C.muted + "55",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  <RenderGlyphs parts={opt.label} />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: C.pri5,
+              marginBottom: 16,
+              padding: "10px 16px",
+              background: C.tn2,
+              borderRadius: 8,
+              display: "inline-block",
+            }}
+          >
+            <RenderGlyphs parts={pending.desc} />
+          </div>
+        )}
+
+        <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+          {!hasOptions && (
+            <button
+              onClick={() => onAccept()}
+              style={{
+                padding: "8px 24px",
+                borderRadius: 8,
+                fontFamily: "inherit",
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: "pointer",
+                background: C.pri + "20",
+                border: `2px solid ${C.pri}`,
+                color: C.pri,
+              }}
+            >
+              Accept
+            </button>
+          )}
+          <button
+            onClick={onDecline}
+            style={{
+              padding: "8px 24px",
+              borderRadius: 8,
+              fontFamily: "inherit",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
+              background: "transparent",
+              border: `2px solid ${C.bd}`,
+              color: C.muted,
+            }}
+          >
+            Decline
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

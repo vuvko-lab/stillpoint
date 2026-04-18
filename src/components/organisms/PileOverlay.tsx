@@ -1,0 +1,119 @@
+/**
+ * Full-screen modal for viewing any card pile (draw, discard, full deck).
+ * Click outside or the ✕ to close. Cards are rendered at full size with
+ * no interactions attached.
+ */
+
+import { C } from "../../lib/colors";
+import type { HexColor } from "../../lib/colors";
+import type { Card } from "../../lib/types";
+import { CardComp } from "../molecules/CardComp";
+
+interface PileOverlayProps {
+  title: string;
+  cards: Card[];
+  onClose: () => void;
+  zoneColors?: Record<string, HexColor>;
+}
+
+export function PileOverlay({
+  title,
+  cards,
+  onClose,
+  zoneColors = {},
+}: PileOverlayProps) {
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+        background: "rgba(3,2,48,0.88)",
+        backdropFilter: "blur(4px)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 20,
+        cursor: "pointer",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: C.bg1,
+          border: `1px solid ${C.bd}`,
+          borderRadius: 12,
+          padding: "16px 20px",
+          maxWidth: 960,
+          width: "100%",
+          maxHeight: "85vh",
+          display: "flex",
+          flexDirection: "column",
+          cursor: "default",
+          boxShadow: `0 16px 48px ${C.bg}cc`,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: 12,
+          }}
+        >
+          <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+            {title} ({cards.length})
+          </span>
+          <button
+            onClick={onClose}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: C.muted,
+              fontSize: 18,
+              cursor: "pointer",
+              fontFamily: "inherit",
+              padding: "4px 8px",
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        <div style={{ overflowY: "auto", flex: 1 }}>
+          {cards.length === 0 ? (
+            <div
+              style={{
+                color: C.muted,
+                fontSize: 14,
+                textAlign: "center",
+                padding: 24,
+              }}
+            >
+              Empty
+            </div>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 10,
+                justifyContent: "center",
+                padding: "4px 0",
+              }}
+            >
+              {cards.map((c, i) => (
+                <CardComp
+                  key={c.id + "-pile-" + i}
+                  card={c}
+                  zoneColors={zoneColors}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

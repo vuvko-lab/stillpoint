@@ -1,0 +1,236 @@
+/**
+ * List-view zone panel. Renders a vertical list of slots for one zone; the
+ * left rail shows an influence pip track for faction zones. Each slot row
+ * is clickable when a valid card is selected and the slot is unused and
+ * unlocked.
+ */
+
+import { C } from "../../lib/colors";
+import type { HexColor } from "../../lib/colors";
+import type { Card, GameState, Zone } from "../../lib/types";
+import { Tip } from "../atoms/Tip";
+import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { InfTrack } from "../molecules/InfTrack";
+import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+
+interface ZonePanelProps {
+  zone: Zone;
+  state: GameState;
+  sel: Card | null;
+  onPlace: (zoneId: string, slotIdx: number) => void;
+  zoneColor: HexColor | string | undefined;
+  onColorChange: (zoneId: string, color: HexColor) => void;
+}
+
+export function ZonePanel({
+  zone,
+  state,
+  sel,
+  onPlace,
+  zoneColor,
+  onColorChange,
+}: ZonePanelProps) {
+  const locked =
+    state.cycle === 0 && (zone.type === "faction" || zone.id === "docks");
+  const canAccess =
+    !locked && !!sel && (zone.id === "docks" || sel.zones.includes(zone.id));
+  const workshopBlocked = zone.id === "shop" && !!sel && sel.type !== "CREW";
+  const dimmed = locked || (!!sel && !canAccess) || workshopBlocked;
+  const isFaction = zone.type === "faction";
+  const zc = zoneColor || "#888";
+  const zcBg = zc + "12";
+  const zcBorder =
+    canAccess && !workshopBlocked
+      ? zc + "88"
+      : dimmed
+        ? C.err0 + "22"
+        : zc + "44";
+
+  const infValue = isFaction && zone.fk ? state[zone.fk] : 0;
+
+  return (
+    <Tip block>
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          background: zcBg,
+          borderLeft: `3px solid ${zc}`,
+          border: `1px solid ${zcBorder}`,
+          borderLeftWidth: 3,
+          borderLeftColor: zc,
+          borderRadius: 8,
+          opacity: dimmed ? 0.3 : 1,
+          transition: "all 0.2s",
+          overflow: "hidden",
+        }}
+      >
+        {isFaction && (
+          <InfTrack value={infValue} color={zc} color0={zc} label={zone.name} />
+        )}
+        <div style={{ flex: 1, padding: "10px 12px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              marginBottom: 2,
+            }}
+          >
+            <span style={{ fontSize: 15, fontWeight: 700, color: zc }}>
+              {zone.icon} {zone.name}
+            </span>
+            <ZoneColorPicker
+              zoneId={zone.id}
+              currentColor={zc}
+              onChange={onColorChange}
+            />
+          </div>
+          {isFaction && (
+            <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
+              +1 influence
+            </div>
+          )}
+
+          {zone.slots.map((sl, i) => {
+            const sk = `${zone.id}:${i}`;
+            const occupied = state.usedSlots[sk];
+            const ok =
+              canAccess &&
+              !workshopBlocked &&
+              !occupied &&
+              sl.check(state) &&
+              state.used < state.actions;
+            const gated = !!sl.gate && !sl.check(state);
+
+            if (occupied) {
+              return (
+                <Tip
+                  key={i}
+                  block
+                  tip={`${sl.name}: dispatched ${occupied} this cycle.`}
+                >
+                  <div
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: 6,
+                      marginBottom: 4,
+                      width: "100%",
+                      background: zc + "18",
+                      border: `1px solid ${zc}44`,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span
+                        style={{ fontSize: 13, fontWeight: 600, color: zc }}
+                      >
+                        {sl.name}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 700,
+                          color: zc,
+                          background: zc + "22",
+                          padding: "1px 8px",
+                          borderRadius: 10,
+                        }}
+                      >
+                        ✓ {occupied}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 12, opacity: 0.3, color: C.bd }}>
+                      {sl.costTxt ? (
+                        <RenderGlyphs
+                          parts={
+                            Array.isArray(sl.costTxt) ? sl.costTxt : ["Free"]
+                          }
+                        />
+                      ) : (
+                        "Free"
+                      )}
+                      <span> → </span>
+                      <RenderGlyphs parts={sl.reward} />
+                    </div>
+                  </div>
+                </Tip>
+              );
+            }
+
+            return (
+              <Tip key={i} block tip={sl.tip}>
+                <div
+                  onClick={() => ok && onPlace(zone.id, i)}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 6,
+                    marginBottom: 4,
+                    width: "100%",
+                    cursor: ok ? "pointer" : "default",
+                    background: ok ? zc + "15" : C.tn1,
+                    border: `1px solid ${ok ? zc + "55" : gated ? C.err0 + "33" : C.tn3 + "55"}`,
+                    opacity: ok || !canAccess ? 1 : 0.3,
+                    transition: "all 0.15s",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: ok ? C.pri5 : gated ? C.muted : C.pri5,
+                      }}
+                    >
+                      {sl.name}
+                    </span>
+                    {sl.gate && (
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 600,
+                          color: C.err1,
+                          background: C.err0 + "22",
+                          padding: "1px 6px",
+                          borderRadius: 10,
+                        }}
+                      >
+                        {sl.gate}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12, color: C.muted }}>
+                    {sl.costTxt ? (
+                      <RenderGlyphs
+                        parts={
+                          Array.isArray(sl.costTxt) ? sl.costTxt : ["Free"]
+                        }
+                      />
+                    ) : (
+                      "Free"
+                    )}
+                    <span> → </span>
+                    <span style={{ color: ok ? C.ok1 : C.muted }}>
+                      <RenderGlyphs parts={sl.reward} />
+                    </span>
+                  </div>
+                </div>
+              </Tip>
+            );
+          })}
+        </div>
+      </div>
+    </Tip>
+  );
+}
