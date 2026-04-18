@@ -39,14 +39,7 @@ import {
   pickOne,
   pipe,
 } from "./effects";
-import type {
-  ActionIcon,
-  ActionKey,
-  Card,
-  Keyword,
-  Narrative,
-  Zone,
-} from "./types";
+import type { ActionIcon, ActionKey, Card, Keyword, Zone } from "./types";
 
 /** Short resource-letter tooltips shown by the `G` atom. */
 export const RDESC: Partial<Record<ResourceKey, string>> = {
@@ -460,149 +453,8 @@ export const ZONES: Zone[] = [
     icon: "⚓",
     type: "docks",
     color: C.pri,
-    tip: "Universal access. Every card can dispatch here. Your primary job.",
+    tip: "Universal access. Every card can dispatch here. Jobs are drawn from the deck each cycle — dispatch onto one to advance it, complete it to claim its reward.",
     slots: [],
-  },
-];
-
-/** Scripted tutorial + early sync narratives. */
-export const NARRATIVES: Narrative[] = [
-  // ── Tutorial: Cycle 0 ──
-  {
-    id: "tut_intro",
-    trigger: (s) => s.tutStep === 0 && s.phase === "tutorial",
-    speaker: "CHEN",
-    speakerColor: C.ok1,
-    title: "Transfer Orders",
-    paras: [
-      "A woman in a worn maintenance jumpsuit meets you at the airlock. She doesn't smile, but there's something steady in the way she looks at you.",
-      "\u201CYou're the new station manager. I'm Chen, maintenance lead. Welcome to DS-4 Stillpoint.\u201D",
-      "She gestures at the dim corridor. \u201CYour corporate permissions are still being configured in the system, so faction channels are locked for now. Don't worry about that yet.\u201D",
-      "\u201CThe next supply sync is coming up. We have one cycle to get ready \u2014 review the station, see what we're working with. I'll walk you through it.\u201D",
-    ],
-    choices: [
-      {
-        text: "\u201CLead the way.\u201D",
-        effect: (s) => ({
-          ...s,
-          tutStep: 1,
-          phase: "draw",
-          cycle: 0,
-          log: [...s.log, "\u25C6 Tutorial: Cycle 0 \u2014 Preparation"],
-        }),
-      },
-    ],
-  },
-  {
-    id: "tut_dispatch",
-    trigger: (s) =>
-      s.tutStep === 1 && s.phase === "dispatch" && s.used === 0,
-    speaker: "CHEN",
-    speakerColor: C.ok1,
-    title: "Dispatch",
-    paras: [
-      "\u201CThis is the dispatch phase. You've got your hand \u2014 crew and opportunity cards. Each card can be sent to a zone slot on the board. That's one action.\u201D",
-      "She taps the board display. \u201CFaction zones are locked until your permissions come through. But the Workshop, Market, and Connections are open.\u201D",
-      "A stocky man in grease-stained overalls leans in through the doorway.",
-      "\u201CVoss, chief mechanic. Nothing urgent on the docks right now. I could head to the Workshop \u2014 turn some of this scrap into usable parts.\u201D",
-    ],
-    choices: [
-      {
-        text: "Dispatch Voss to the Workshop.",
-        effect: (s) => ({
-          ...s,
-          tutStep: 2,
-          log: [
-            ...s.log,
-            "\u25C6 Select Voss, then click the Workshop slot.",
-          ],
-        }),
-      },
-    ],
-  },
-  {
-    id: "tut_voss_done",
-    trigger: (s) => s.tutStep === 3 && s.phase === "dispatch",
-    speaker: "VOSS",
-    speakerColor: C.info1,
-    title: "Workshop Report",
-    paras: [
-      "Voss wipes his hands on a rag and reports back.",
-      "\u201CRan 1 Scrap through the fabricator. Got 1 Part out of it \u2014 that's the Workshop slot. But I know these machines. Always manage to pull a spare Part from somewhere.\u201D",
-      "He taps his temple. \u201CThat's my dispatch bonus: +1 Part, on top of whatever the slot gives. Keep that in mind when you're deciding who goes where.\u201D",
-      "\u201CYou've still got actions left this cycle. Dispatch more cards, or hit LOG when you're ready to wrap up.\u201D",
-    ],
-    choices: [
-      { text: "Got it. Let me continue.", effect: (s) => ({ ...s, tutStep: 4 }) },
-    ],
-  },
-  {
-    id: "tut_sync",
-    trigger: (s) =>
-      s.tutStep === 4 &&
-      s.cycle === 1 &&
-      s.phase === "dispatch" &&
-      s.used === 0,
-    speaker: "CHEN",
-    speakerColor: C.ok1,
-    title: "Supply Sync",
-    paras: [
-      "The station hums as the docking clamps engage. Through the viewport, you can see the supply shuttle latching onto the ring \u2014 automated, efficient, impersonal.",
-      "\u201CFirst sync delivery,\u201D Chen says, checking her datapad. \u201CSupplies restocked. Corporate's watching now. From here on, every five cycles they'll audit us.\u201D",
-      "\u201CDock jobs need to be done on time. Overhead needs to be paid. Miss either, and we get a strike. Three strikes...\u201D She doesn't finish the sentence.",
-      "\u201CYou're cleared for all station zones now. Factions, docks, everything. Let's get to work.\u201D",
-    ],
-    choices: [
-      {
-        text: "Time to prove ourselves.",
-        effect: (s) => ({
-          ...s,
-          tutStep: 99,
-          log: [
-            ...s.log,
-            "\u25C6 Tutorial complete. Full station access unlocked.",
-          ],
-        }),
-      },
-    ],
-  },
-
-  // ── Game narratives (post-tutorial) ──
-  {
-    id: "sync1_pass",
-    trigger: (s) =>
-      s.tutStep >= 99 &&
-      s.cycle === 6 &&
-      s.phase === "dispatch" &&
-      s.used === 0 &&
-      s.strikes === 0,
-    speaker: "CORPORATE RELAY",
-    speakerColor: FC.corp,
-    title: "Sync Report: Satisfactory",
-    paras: [
-      "The comms dish crackles with a burst transmission from DS-3 Coptic at the transit L1.",
-      "\u201CStation DS-4: Sync 1 audit received. Overhead current. Dock maintenance on schedule. Continue operations.\u201D",
-      "Voss tosses a wrench into his toolbox. \u2018Another glowing review.\u2019",
-    ],
-    choices: [{ text: "Continue operations." }],
-  },
-  {
-    id: "sync1_fail",
-    trigger: (s) =>
-      s.tutStep >= 99 &&
-      s.cycle === 6 &&
-      s.phase === "dispatch" &&
-      s.used === 0 &&
-      s.strikes > 0,
-    speaker: "CORPORATE RELAY",
-    speakerColor: C.err1,
-    title: "Sync Report: Deficiency Notice",
-    paras: [
-      "The relay signal is flagged priority. Never a good sign.",
-      "\u201CDS-4: Sync 1 audit flagged. Performance below acceptable threshold. Strike recorded.\u201D",
-      "Chen pulls up the next cycle's manifest without a word.",
-    ],
-    choices: [{ text: "We'll do better." }],
   },
 ];
 

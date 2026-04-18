@@ -7,7 +7,7 @@
 
 import { useCallback } from "react";
 import { C } from "../lib/colors";
-import { NARRATIVES, ZONES } from "../lib/game-data";
+import { ZONES } from "../lib/game-data";
 import { calcOH } from "../lib/game-logic";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
@@ -65,8 +65,11 @@ export default function GamePage() {
   const setZoneColor = useSettingsStore((x) => x.setZoneColor);
 
   const actions = useGameActions();
-  const { onChoice: onNarrativeChoice, resetSeen: resetNarrativeSeen } =
-    useNarrative();
+  const {
+    onChoice: onNarrativeChoice,
+    resetSeen: resetNarrativeSeen,
+    previewKnot,
+  } = useNarrative();
 
   const doRestart = useCallback(() => {
     resetGame();
@@ -78,15 +81,9 @@ export default function GamePage() {
     (v: typeof panelAnim) => {
       setPanelAnim(v);
       setNarrative(null);
-      setTimeout(
-        () =>
-          setNarrative(
-            NARRATIVES.find((n) => n.id === "tut_intro") ?? NARRATIVES[0],
-          ),
-        50,
-      );
+      setTimeout(() => previewKnot("tut_intro"), 50);
     },
-    [setPanelAnim, setNarrative],
+    [setPanelAnim, setNarrative, previewKnot],
   );
 
   const overhead = calcOH(s);
