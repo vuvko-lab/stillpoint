@@ -53,8 +53,8 @@ export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending";
 
 export interface PlacedCard {
   card: Card;
-  zone: string;
-  slotIdx: number;
+  zoneId: string;
+  slot: string;
 }
 
 export interface PendingDispatchBase {

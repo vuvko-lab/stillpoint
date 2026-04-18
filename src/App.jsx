@@ -1,9 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
   C,
-  FC,
   RC,
-  RNAMES,
   DEFAULT_SURFACE,
   DEFAULT_ACCENT,
   DEFAULT_TEXT,
@@ -21,7 +19,15 @@ import {
   ZONES,
   NARRATIVES,
 } from "./lib/game-data";
-import { drawN } from "./lib/game-logic";
+import {
+  initState,
+  calcOH,
+  drawPhase,
+  placeCard,
+  logPhase,
+  endCycle,
+  buyCard,
+} from "./lib/game-logic";
 
 /* ═══════════════════════════════════════════════════════
    DS-4 STILLPOINT — Prototype v8
@@ -172,135 +178,6 @@ function DescribeGlyphs({prefix,parts}){
     {prefix&&<span style={{color:C.muted,fontSize:11,fontWeight:600}}>{prefix}</span>}
     {frags}
   </span>;
-}
-
-// ── State ──
-function initState() {
-  return {
-    cycle:0,phase:"tutorial",tutStep:0,
-    crew:CREW.map(c=>({...c})),deck:[...OPP].sort(()=>Math.random()-0.5),
-    discard:[],hand:[],placed:[],logged:[],handSize:5,
-    actions:3,actionsMax:3,used:0,
-    scrap:4,parts:2,tech:0,credits:5,req:0,
-    corpInf:0,localInf:0,explorerInf:0,
-    jobTarget:6,jobProgress:0,strikes:0,
-    market:MKT.map(c=>({...c})),reserveBought:0,reserveMax:2,
-    usedSlots:{},pendingDispatch:null,log:[],sel:null,
-  };
-}
-
-function calcOH(s){
-  let t=0;
-  for(const c of s.crew)t+=c.oh;
-  for(const c of s.deck)t+=c.oh;
-  for(const c of s.discard)t+=c.oh;
-  // Hand opportunity cards (crew already counted above)
-  for(const c of s.hand)if(c.type==="OPP")t+=c.oh;
-  // Placed OPP already in discard; logged OPP not yet
-  for(const c of s.logged)if(c.type==="OPP")t+=c.oh;
-  return t;
-}
-
-function drawPhase(s){
-  let t={...s,hand:[],phase:"dispatch"};
-  // Remove crew cards from discard (they return to hand automatically)
-  const crewIds=new Set(t.crew.map(c=>c.id));
-  t.discard=t.discard.filter(c=>!crewIds.has(c.id));
-  // Create fresh crew for hand
-  const cr=t.crew.map(c=>({...c}));const n=t.handSize-cr.length;let drawn=[];
-  for(let i=0;i<n;i++){
-    // When reshuffling, crew won't be in discard (already removed above)
-    if(!t.deck.length){t.deck=[...t.discard].sort(()=>Math.random()-0.5);t.discard=[];}
-    if(t.deck.length)drawn.push(t.deck.pop());
-  }
-  t.hand=[...cr,...drawn];t.used=0;t.req=0;t.placed=[];t.logged=[];t.sel=null;
-  t.actions=t.actionsMax;t.usedSlots={};t.pendingDispatch=null;return t;
-}
-
-function placeCard(s,cardId,zoneId,slotIdx){
-  let t={...s};const ci=t.hand.findIndex(c=>c.id===cardId);
-  if(ci===-1||t.used>=t.actions)return t;
-  const card=t.hand[ci],zone=ZONES.find(z=>z.id===zoneId);
-  if(!zone)return t;
-  // Cycle 0: factions and docks unavailable
-  if(t.cycle===0&&(zone.type==="faction"||zone.id==="docks"))return t;
-  if(zoneId!=="docks"&&!card.zones.includes(zoneId))return t;
-  if(zoneId==="shop"&&card.type!=="CREW")return t;
-  const sk=`${zoneId}:${slotIdx}`;if(t.usedSlots[sk])return t;
-  const sl=zone.slots[slotIdx];if(!sl||!sl.check(t))return t;
-  // Pay slot cost and grant slot reward
-  t=sl.pay(t);t=sl.fx(t);
-  // Faction influence
-  if(zone.type==="faction"&&zone.fk)t[zone.fk]=Math.min(5,t[zone.fk]+1);
-  // Remove card from hand
-  t.hand=t.hand.filter((_,i)=>i!==ci);
-  // ALL cards go to discard (crew returns at next draw phase)
-  t.discard=[...t.discard,card];
-  t.placed=[...t.placed,{card,zoneId,slot:sl.name}];
-  t.usedSlots={...t.usedSlots,[sk]:card.name};t.used++;t.sel=null;
-  t.log=[...t.log,`→ ${card.name} · ${zone.name}: ${sl.name}`];
-  // Tutorial: detect Voss → Workshop
-  if(t.tutStep===2&&card.id==="voss"&&zoneId==="shop") t.tutStep=3;
-  // Card's dispatch effect: optional or immediate
-  if(card.dispatchOptional){
-    if(card.dispatchOptions){
-      // Multi-choice: show options that pass their check
-      const validOpts=card.dispatchOptions.filter(o=>o.check(t));
-      if(validOpts.length>0) t.pendingDispatch={card,desc:card.disp,options:card.dispatchOptions};
-    } else {
-      const canActivate = card.dispatchCheck ? card.dispatchCheck(t) : true;
-      if(canActivate) t.pendingDispatch={card,desc:card.disp};
-    }
-  } else {
-    t=card.dispatchFn(t);
-  }
-  return t;
-}
-
-function logPhase(s){
-  let t={...s,phase:"spending"};let rq=0;
-  for(const c of t.hand){t=c.logFn(t);rq+=c.logReq||0;}
-  t.req+=rq;t.logged=[...t.hand];t.hand=[];t.sel=null;
-  t.log=[...t.log,`✦ Log ${t.logged.length} cards → +${rq} Req`];return t;
-}
-
-function endCycle(s){
-  let t={...s};
-  for(const c of t.logged)if(c.type==="OPP")t.discard.push(c);
-  // Skip sync audit on cycle 0 (tutorial prep cycle)
-  if(t.cycle>0&&t.cycle%5===0){
-    if(t.jobProgress<t.jobTarget){t.strikes++;t.log=[...t.log,`⚠ STRIKE ${t.strikes}!`];}
-    else{t.credits+=3;t.log=[...t.log,`✓ Job done! +3M`];}
-    t.jobProgress=0;t.jobTarget=Math.min(10,t.jobTarget+1);
-    const oh=calcOH(t);
-    if(t.credits>=oh){t.credits-=oh;t.log=[...t.log,`💰 Paid ${oh}M overhead`];}
-    else{const d=oh-t.credits;t.credits=0;const loss=Math.ceil(d/2);
-      t.corpInf=Math.max(0,t.corpInf-loss);
-      t.log=[...t.log,`⚠ Overhead ${oh}M, short ${d}M! -${loss} Corp`];
-      if(t.corpInf<=0&&d>0){t.strikes++;t.log=[...t.log,`⚠ STRIKE (unpaid debt)!`];}
-    }t.reserveBought=0;
-  }
-  t.cycle++;t.phase="draw";t.placed=[];t.logged=[];t.req=0;t.sel=null;t.usedSlots={};t.pendingDispatch=null;return t;
-}
-
-function buyCard(s,id){
-  let t={...s};
-  if(id==="reserve"){
-    if(t.req<2||t.reserveBought>=t.reserveMax)return t;
-    t.req-=2;t.reserveBought++;
-    t.discard.push({id:`res${Date.now()}`,type:"OPP",name:"Supply Req.",
-      zones:["market","connect","docks"],oh:2,disp:["+1",["P"]],
-      dispatchFn:s2=>({...s2,parts:s2.parts+1}),logE:["+1",["M"]],logReq:0,
-      logFn:s2=>({...s2,credits:s2.credits+1}),accent:C.dim,
-      tip:"Reserve card. Dispatch for Parts, Log for Money."});
-    t.log=[...t.log,`⊕ Supply Req. (2R)`];
-  }else{
-    const i=t.market.findIndex(c=>c.id===id);if(i===-1)return t;
-    const c=t.market[i];if(t.req<c.rc)return t;
-    t.req-=c.rc;t.discard.push({...c,id:`${c.id}_${Date.now()}`});
-    t.market=t.market.filter((_,j)=>j!==i);
-    t.log=[...t.log,`⊕ ${c.name} (${c.rc}R)`];
-  }return t;
 }
 
 // ── Influence Track ──
