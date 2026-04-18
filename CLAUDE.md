@@ -8,7 +8,17 @@ A solo deck-building + worker placement card game for **Gamedev.js Jam 2026** (t
 
 ## Commands
 
-**The project is not yet scaffolded.** There is no `package.json`, build, lint, or test setup. The prototype at [ds4-stillpoint-prototype.jsx](ds4-stillpoint-prototype.jsx) is a loose React file intended to be copied into a sandbox (e.g. claude.ai artifacts, CodeSandbox) to run. The first scaffolding task is to initialize a Vite React + TS project, then port the prototype into the structure described below. Once scaffolded, update this section with the real `dev`, `build`, `lint`, `test` commands.
+```sh
+npm install
+npm run dev          # Vite dev server at http://localhost:5173
+npm run build        # tsc -b && vite build — emits dist/ with relative asset paths (itch.io-ready)
+npm run preview      # serve dist/ locally to sanity-check the production build
+npm run typecheck    # tsc -b --noEmit
+npm run pack:itch    # zip dist/ into ds4-stillpoint-web.zip for manual itch upload
+npm run deploy:itch  # build + butler push dist/ to ITCH_TARGET:ITCH_CHANNEL (needs .env)
+```
+
+No test or lint scripts yet — add them when the first `lib/` modules are extracted in Phase 2. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
 
 ## Current State
 
