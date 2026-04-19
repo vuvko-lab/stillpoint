@@ -1,7 +1,10 @@
 /**
- * Card primitive (D:I-inspired, fixed 168×240). Three vertical bands:
- * header (name + overhead diamond), dispatch effect, log effect. Peek
- * mode tucks the bottom 80px below the hand; hover raises it.
+ * Card primitive (200×280, full-bleed procedural art background).
+ *
+ * Two vertical layers: the procedural art via `CardArt` sits absolute
+ * inset:5px; the content (name bar, badge row, dispatch bar, log bar)
+ * floats above with gradient panels + backdrop blur for readability.
+ * Peek mode tucks the bottom 80px below the hand; hover raises it.
  *
  * `anim` selects the playback animation class:
  *   - "deal" — card slides up from below (new hand)
@@ -9,19 +12,20 @@
  *   - "log" — brightness flash on log phase
  */
 
-import { useState } from "react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { HexColor } from "../../lib/colors";
-import type { Card } from "../../lib/types";
+import type { Card, GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { CardArt } from "../atoms/CardArt";
 
-export const CARD_W = 168;
-export const CARD_H = 240;
+export const CARD_W = 200;
+export const CARD_H = 280;
 export const PEEK_HIDE = 80;
-const BAR_H = 58;
+
+const COST_TINT = "#e8944a22";
 
 const ZONE_ICONS: Record<string, string> = {
   corp: "🏛",
@@ -34,6 +38,13 @@ const ZONE_ICONS: Record<string, string> = {
 };
 
 export type CardAnim = "" | "deal" | "dispatch" | "log";
+
+/** Split a dispatch glyph array on "=>" into (cost, reward). */
+function splitOnArrow(parts: GlyphPart[]): { cost: GlyphPart[]; reward: GlyphPart[] } {
+  const i = parts.findIndex((p) => typeof p === "string" && p.trim() === "=>");
+  if (i < 0) return { cost: [], reward: parts };
+  return { cost: parts.slice(0, i), reward: parts.slice(i + 1) };
+}
 
 interface CardCompProps {
   card: Card;
@@ -82,12 +93,11 @@ export function CardComp({
   const rootStyle: CSSProperties = {
     width: CARD_W,
     height: CARD_H,
-    display: "flex",
-    flexDirection: "column",
+    position: "relative",
     background: C.bg2,
     overflow: "hidden",
     border: `2px solid ${selected ? C.pri : hov && peek ? C.pri + "88" : tutGlow ? C.pri : C.bd + "88"}`,
-    borderRadius: 10,
+    borderRadius: 12,
     boxShadow: selected
       ? `0 0 24px ${C.pri}44`
       : hov && peek
@@ -100,9 +110,11 @@ export function CardComp({
     animationDelay: animDelay ? `${animDelay}s` : "0s",
     opacity: disabled ? 0.5 : 1,
     zIndex: tutGlow ? 820 : selected ? 20 : hov ? 10 : 1,
-    position: "relative",
     ["--tut-color" as keyof CSSProperties]: C.pri,
   } as CSSProperties;
+
+  const { cost: dispCost, reward: dispReward } = splitOnArrow(card.disp);
+  const hasCost = dispCost.length > 0;
 
   return (
     <Tip tip={peek ? undefined : card.tip} style={{ flexShrink: 0 }}>
@@ -115,41 +127,112 @@ export function CardComp({
         onClick={() => !disabled && onSelect && onSelect(card)}
         style={rootStyle}
       >
+        {/* Layer 0: procedural art */}
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: 6,
-            padding: "8px 8px 0 10px",
-            flexShrink: 0,
+            position: "absolute",
+            inset: 5,
+            overflow: "hidden",
+            borderRadius: 8,
+            pointerEvents: "none",
           }}
         >
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <CardArt card={card} palette={C} zoneColors={zoneColors} />
+        </div>
+
+        {/* Layer 1: content */}
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {/* Name bar */}
+          <div
+            style={{
+              padding: "8px 10px 12px",
+              background: `linear-gradient(180deg, ${C.bg}f0 0%, ${C.bg}cc 50%, ${C.bg}88 80%, transparent 100%)`,
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: 6,
+              flexShrink: 0,
+            }}
+          >
             <div
               style={{
-                fontSize: 15,
+                flex: 1,
+                fontSize: 16,
                 fontWeight: 700,
                 color: C.pri5,
                 lineHeight: 1.15,
+                textShadow: `0 1px 6px ${C.bg}, 0 0 12px ${C.bg}`,
+                minWidth: 0,
               }}
             >
               {card.name}
             </div>
+            <Diamond value={card.oh} size={22} />
           </div>
-          <Diamond value={card.oh} size={22} />
-        </div>
 
-        <div style={{ display: "flex", flex: 1, marginTop: 3, minHeight: 0 }}>
+          {/* Badge + zone strip row */}
           <div
             style={{
-              width: 24,
+              padding: "0 10px 6px",
+              background: `linear-gradient(180deg, ${C.bg}77 0%, transparent 100%)`,
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
               flexShrink: 0,
+              minHeight: 20,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                color: isCrew ? card.accent : C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                background: isCrew ? card.accent + "22" : C.bd + "33",
+                padding: "1px 5px",
+                borderRadius: 3,
+                whiteSpace: "nowrap",
+                textShadow: `0 0 6px ${C.bg}`,
+              }}
+            >
+              {isCrew ? "★ CREW" : "OPP"}
+            </span>
+            {isCrew && card.title && (
+              <span
+                style={{
+                  fontSize: 11,
+                  color: C.pri5,
+                  lineHeight: 1.1,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  textShadow: `0 0 6px ${C.bg}`,
+                }}
+              >
+                {card.title}
+              </span>
+            )}
+          </div>
+
+          {/* Zone icons (left strip) */}
+          <div
+            style={{
+              position: "absolute",
+              left: 8,
+              top: 66,
               display: "flex",
               flexDirection: "column",
-              alignItems: "center",
-              gap: 2,
-              padding: "2px 0 4px 3px",
+              gap: 3,
+              zIndex: 2,
             }}
           >
             {zones.map((z) => {
@@ -159,15 +242,15 @@ export function CardComp({
                 <Tip key={z} tip={`Zone: ${z}`}>
                   <div
                     style={{
-                      width: 18,
-                      height: 18,
+                      width: 20,
+                      height: 20,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: 3,
-                      fontSize: 10,
-                      background: zc + "22",
-                      border: `1px solid ${zc}55`,
+                      fontSize: 11,
+                      background: zc + "44",
+                      border: `1px solid ${zc}77`,
                       color: zc,
                       lineHeight: 1,
                     }}
@@ -178,126 +261,136 @@ export function CardComp({
               );
             })}
           </div>
+
+          {/* Open art zone (middle) — spacer */}
+          <div style={{ flex: 1, minHeight: 0 }} />
+
+          {/* Dispatch bar */}
           <div
             style={{
-              flex: 1,
+              background: C.tn2 + "cc",
+              backdropFilter: "blur(6px)",
+              borderTop: `1px solid ${C.tn3}55`,
+              padding: "5px 8px",
               display: "flex",
-              flexDirection: "column",
-              minWidth: 0,
+              alignItems: "center",
+              gap: 6,
+              flexShrink: 0,
+              minHeight: 30,
             }}
           >
-            <div
+            <span
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "0 6px 4px 2px",
-                flexWrap: "wrap",
+                fontSize: 10,
+                fontWeight: 700,
+                color: C.pri,
+                letterSpacing: "0.08em",
+                opacity: 0.85,
+                flexShrink: 0,
               }}
             >
-              <span
-                style={{
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: isCrew ? card.accent : C.muted,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  background: isCrew ? card.accent + "18" : C.bd + "22",
-                  padding: "1px 5px",
-                  borderRadius: 3,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {isCrew ? "★ CREW" : "OPP"}
-              </span>
-              {card.title && (
-                <span
-                  style={{
-                    fontSize: 10,
-                    color: C.muted,
-                    lineHeight: 1.1,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {card.title}
-                </span>
-              )}
-            </div>
-            <div
-              style={{
-                background: C.tn2,
-                padding: "5px 7px",
-                borderTop: `1px solid ${C.tn3}55`,
-                height: BAR_H,
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-start",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: C.pri,
-                  letterSpacing: "0.08em",
-                  marginBottom: 1,
-                  opacity: 0.8,
-                  flexShrink: 0,
-                }}
-              >
-                DISPATCH
-              </div>
-              <div
-                style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}
-              >
-                <RenderGlyphs parts={card.disp} />
-              </div>
-            </div>
-            <div
-              style={{
-                background: C.tn0,
-                padding: "5px 7px",
-                borderTop: `1px solid ${C.tn3}33`,
-                borderRadius: "0 0 8px 0",
-                height: BAR_H,
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-start",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: C.muted,
-                  letterSpacing: "0.08em",
-                  marginBottom: 1,
-                  opacity: 0.7,
-                }}
-              >
-                LOG
-              </div>
+              DISP
+            </span>
+            {hasCost ? (
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 4,
+                  gap: 6,
+                  flex: 1,
+                  minWidth: 0,
                   flexWrap: "wrap",
                 }}
               >
-                {card.logE ? (
-                  <span style={{ fontSize: 11, fontWeight: 600 }}>
-                    <RenderGlyphs parts={card.logE} />
-                  </span>
-                ) : (
-                  <span style={{ fontSize: 11, color: C.muted }}>—</span>
-                )}
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 3,
+                    background: COST_TINT,
+                    padding: "1px 5px",
+                    borderRadius: 3,
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                >
+                  <RenderGlyphs parts={dispCost} size="19px" />
+                </span>
+                <span style={{ color: C.muted, fontSize: "0.85em" }}>▸</span>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 3,
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                >
+                  <RenderGlyphs parts={dispReward} size="19px" />
+                </span>
               </div>
-            </div>
+            ) : (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  flexWrap: "wrap",
+                }}
+              >
+                <RenderGlyphs parts={dispReward} size="19px" />
+              </span>
+            )}
+          </div>
+
+          {/* Log bar */}
+          <div
+            style={{
+              background: C.tn0 + "dd",
+              backdropFilter: "blur(6px)",
+              borderTop: `1px solid ${C.tn3}33`,
+              padding: "5px 8px",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              flexShrink: 0,
+              minHeight: 30,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                color: C.muted,
+                letterSpacing: "0.08em",
+                opacity: 0.75,
+                flexShrink: 0,
+              }}
+            >
+              LOG
+            </span>
+            {card.logE ? (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  flexWrap: "wrap",
+                }}
+              >
+                <RenderGlyphs parts={card.logE} size="19px" />
+              </span>
+            ) : (
+              <span style={{ fontSize: 11, color: C.muted }}>—</span>
+            )}
           </div>
         </div>
       </div>
