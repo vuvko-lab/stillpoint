@@ -13,16 +13,16 @@ export function GlobalStyles() {
     <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
       @font-face{font-family:'OpenDyslexic';
-        src:url('/fonts/OpenDyslexic-Regular.otf') format('opentype');
+        src:url('fonts/OpenDyslexic-Regular.otf') format('opentype');
         font-weight:400;font-style:normal;font-display:swap;}
       @font-face{font-family:'OpenDyslexic';
-        src:url('/fonts/OpenDyslexic-Italic.otf') format('opentype');
+        src:url('fonts/OpenDyslexic-Italic.otf') format('opentype');
         font-weight:400;font-style:italic;font-display:swap;}
       @font-face{font-family:'OpenDyslexic';
-        src:url('/fonts/OpenDyslexic-Bold.otf') format('opentype');
+        src:url('fonts/OpenDyslexic-Bold.otf') format('opentype');
         font-weight:700;font-style:normal;font-display:swap;}
       @font-face{font-family:'OpenDyslexic';
-        src:url('/fonts/OpenDyslexic-BoldItalic.otf') format('opentype');
+        src:url('fonts/OpenDyslexic-BoldItalic.otf') format('opentype');
         font-weight:700;font-style:italic;font-display:swap;}
       *{box-sizing:border-box;margin:0;padding:0;}body{background:${C.bg};}
       ::-webkit-scrollbar{width:4px;height:4px;}
