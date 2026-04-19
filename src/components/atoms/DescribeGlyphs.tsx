@@ -1,71 +1,65 @@
 /**
  * Verbose glyph renderer for hover popovers — each glyph is annotated
- * with its full label (e.g. "+1S [Scrap]") so first-time players can
- * decode the iconography without chasing tooltips.
+ * with its full label ("⚙ [Parts]") so first-time players can decode the
+ * iconography without chasing tooltips.
  */
 
-import { ACT_ICONS, RNAME_FULL } from "../../lib/game-data";
-import type { GlyphPart } from "../../lib/types";
-import {
-  usePalette,
-  useResourceColors,
-} from "../../stores/settings-store";
-import { Diamond } from "./Diamond";
 import type { ReactNode } from "react";
+import { ACTION_ICONS, RESOURCE_ICONS } from "./icons";
+import type { GlyphPart } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 
 interface DescribeGlyphsProps {
   prefix?: string;
   parts: GlyphPart[] | null | undefined;
+  iconSize?: number;
 }
 
-export function DescribeGlyphs({ prefix, parts }: DescribeGlyphsProps) {
+export function DescribeGlyphs({
+  prefix,
+  parts,
+  iconSize = 14,
+}: DescribeGlyphsProps) {
   const C = usePalette();
-  const RC = useResourceColors();
   if (!parts || !parts.length) return null;
 
   const frags: ReactNode[] = [];
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     if (Array.isArray(p)) {
-      if (p[0] === "R" && p.length >= 2) {
-        frags.push(
-          <span key={i}>
-            <Diamond value={p[1]} size={14} />{" "}
-            <span style={{ color: C.muted, fontSize: 11 }}>[Req]</span>
-          </span>,
-        );
-      } else {
-        const icon = ACT_ICONS[p[0] as keyof typeof ACT_ICONS];
-        if (icon) {
-          const n = p.length >= 2 ? (p[1] as number) : 1;
-          frags.push(
-            <span key={i} style={{ color: icon.color, fontWeight: 700 }}>
-              {icon.icon}
-              {n > 1 && n}{" "}
-              <span style={{ color: C.muted, fontSize: 11 }}>[{icon.label}]</span>
-            </span>,
-          );
-        } else {
-          const name = (RNAME_FULL as Record<string, string>)[p[0]];
-          const color = (RC as Record<string, string>)[p[0]];
-          if (name) {
-            frags.push(
-              <span key={i}>
-                <span style={{ fontWeight: 700, color }}>{p[0]}</span>{" "}
-                <span style={{ color: C.muted, fontSize: 11 }}>[{name}]</span>
-              </span>,
-            );
-          }
-        }
-      }
+      const code = p[0] as string;
+      const n = p.length >= 2 ? (p[1] as number) : undefined;
+      const reg = RESOURCE_ICONS[code] ?? ACTION_ICONS[code];
+      if (!reg) continue;
+      const { comp: Ic, color, name } = reg;
+      frags.push(
+        <span
+          key={i}
+          style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
+        >
+          {n !== undefined && n > 1 && (
+            <span style={{ fontWeight: 700, color }}>{n}</span>
+          )}
+          <Ic color={color} size={`${iconSize}px`} />
+          <span style={{ color: C.muted, fontSize: 11 }}>[{name}]</span>
+        </span>,
+      );
     } else if (typeof p === "string") {
       const trimmed = p.trim();
-      if (trimmed && trimmed !== "," && trimmed !== "or")
+      if (!trimmed || trimmed === "," || trimmed === "or") continue;
+      if (trimmed === "=>") {
         frags.push(
-          <span key={i} style={{ color: C.pri5, fontWeight: 600 }}>
-            {p}
+          <span key={i} style={{ color: C.muted, fontSize: 12 }}>
+            ▸
           </span>,
         );
+        continue;
+      }
+      frags.push(
+        <span key={i} style={{ color: C.pri5, fontWeight: 600 }}>
+          {p}
+        </span>,
+      );
     }
   }
   if (!frags.length) return null;
@@ -75,7 +69,7 @@ export function DescribeGlyphs({ prefix, parts }: DescribeGlyphsProps) {
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 3,
+        gap: 4,
         flexWrap: "wrap",
       }}
     >

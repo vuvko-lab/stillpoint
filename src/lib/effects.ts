@@ -17,6 +17,7 @@ import { burnCards, cycleHand, drawN } from "./deck";
 import type {
   GameState,
   GlyphPart,
+  GlyphTag,
   InfluenceKey,
   StateFn,
   StatePredicate,
@@ -46,41 +47,45 @@ export type DispatchSpec =
 
 const signed = (n: number): string => (n >= 0 ? `+${n}` : `${n}`);
 
+/** Icon-first glyph tuple: just the icon when n===1, icon+number when n>1. */
+const qty = (code: GlyphTag, n: number): GlyphPart[] =>
+  n === 1 ? [[code]] : [[code, n]];
+
 // ── Resource add atoms ─────────────────────────────────────────────────
 
 export const addScrap = (n: number): Effect => ({
   fn: (s) => ({ ...s, scrap: s.scrap + n }),
-  glyph: [signed(n), ["S"]],
+  glyph: qty("S", n),
   tip: `${signed(n)} Scrap`,
 });
 
 export const addParts = (n: number): Effect => ({
   fn: (s) => ({ ...s, parts: s.parts + n }),
-  glyph: [signed(n), ["P"]],
+  glyph: qty("P", n),
   tip: `${signed(n)} Parts`,
 });
 
 export const addTech = (n: number): Effect => ({
   fn: (s) => ({ ...s, tech: s.tech + n }),
-  glyph: [signed(n), ["T"]],
+  glyph: qty("T", n),
   tip: `${signed(n)} Tech`,
 });
 
 export const addMoney = (n: number): Effect => ({
   fn: (s) => ({ ...s, credits: s.credits + n }),
-  glyph: [signed(n), ["M"]],
+  glyph: qty("M", n),
   tip: `${signed(n)} Money`,
 });
 
 export const addReq = (n: number): Effect => ({
   fn: (s) => ({ ...s, req: s.req + n }),
-  glyph: [["R", n]],
+  glyph: qty("R", n),
   tip: `${signed(n)} Req`,
 });
 
 export const addActions = (n: number): Effect => ({
   fn: (s) => ({ ...s, actions: s.actions + n }),
-  glyph: n === 1 ? [["A"]] : [["A", n]],
+  glyph: qty("A", n),
   tip: `${signed(n)} Action${n === 1 ? "" : "s"}`,
 });
 
@@ -108,7 +113,7 @@ export const addInf = (key: InfluenceKey, n = 1): Effect => ({
 
 export const draw = (n = 1): Effect => ({
   fn: (s) => drawN(s, n),
-  glyph: [["D", n]],
+  glyph: qty("D", n),
   tip: `Draw ${n}`,
 });
 
@@ -120,7 +125,7 @@ export const cycle = (): Effect => ({
 
 export const burn = (n = 1): Effect => ({
   fn: (s) => burnCards(s, n),
-  glyph: [["X", n]],
+  glyph: qty("X", n),
   tip: `Burn ${n}`,
 });
 
@@ -130,25 +135,25 @@ export const burn = (n = 1): Effect => ({
 
 export const payScrap = (n: number): Effect => ({
   fn: (s) => ({ ...s, scrap: s.scrap - n }),
-  glyph: [`${n}`, ["S"]],
+  glyph: qty("S", n),
   tip: `-${n} Scrap`,
 });
 
 export const payParts = (n: number): Effect => ({
   fn: (s) => ({ ...s, parts: s.parts - n }),
-  glyph: [`${n}`, ["P"]],
+  glyph: qty("P", n),
   tip: `-${n} Parts`,
 });
 
 export const payTech = (n: number): Effect => ({
   fn: (s) => ({ ...s, tech: s.tech - n }),
-  glyph: [`${n}`, ["T"]],
+  glyph: qty("T", n),
   tip: `-${n} Tech`,
 });
 
 export const payMoney = (n: number): Effect => ({
   fn: (s) => ({ ...s, credits: s.credits - n }),
-  glyph: [`${n}`, ["M"]],
+  glyph: qty("M", n),
   tip: `-${n} Money`,
 });
 

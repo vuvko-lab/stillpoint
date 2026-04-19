@@ -39,7 +39,7 @@ import {
   pickOne,
   pipe,
 } from "./effects";
-import type { ActionIcon, ActionKey, Card, Keyword, Zone } from "./types";
+import type { Card, Keyword, Zone } from "./types";
 
 /** Short resource-letter tooltips shown by the `G` atom. */
 export const RDESC: Partial<Record<ResourceKey, string>> = {
@@ -55,40 +55,6 @@ export const RNAME_FULL: Partial<Record<ResourceKey, string>> = {
   P: "Parts",
   T: "Tech",
   M: "Money",
-};
-
-/** Action-icon map keyed by the `ActionKey` used inside glyph tuples. */
-export const ACT_ICONS: Record<ActionKey, ActionIcon> = {
-  D: {
-    icon: "■",
-    color: C.ok1,
-    label: "Draw",
-    desc: "Draw cards from draw pile into your hand.",
-  },
-  X: {
-    icon: "▼",
-    color: C.err1,
-    label: "Burn",
-    desc: "Remove a card from your deck permanently. Thins your deck.",
-  },
-  W: {
-    icon: "♻",
-    color: "#a86dd9",
-    label: "Cycle",
-    desc: "Discard a card then draw a replacement. Filters your hand.",
-  },
-  A: {
-    icon: "★",
-    color: C.ok1,
-    label: "+Action",
-    desc: "Gain an extra dispatch action this cycle.",
-  },
-  V: {
-    icon: "▶",
-    color: "#d45b5b",
-    label: "Progress",
-    desc: "Dock job progress. Reach the target before sync to avoid a strike.",
-  },
 };
 
 /** Keyword tooltips used by the `KeyTip` atom. */
@@ -185,7 +151,7 @@ export const CREW: Card[] = [
     dispatch: optional(
       guard(hasMoney(2), pipe(payMoney(2), draw(1)), { gateLabel: "2 M" }),
     ),
-    disp: ["Pay 2", ["M"], "→ Draw 1"],
+    disp: [["M", 2], "=>", ["D"]],
     log: addReq(2),
     tip: "Crew. Goes anywhere. Optionally spend 2M to draw 1 card, or just Log for 2 Req.",
   }),
@@ -291,12 +257,12 @@ export const MKT: Card[] = [
     accent: C.warn1,
     dispatch: pickOne([
       {
-        label: ["2", ["S"], " → 4", ["M"]],
+        label: [["S", 2], "=>", ["M", 4]],
         check: hasScrap(2),
         effect: pipe(payScrap(2), addMoney(4)),
       },
       {
-        label: ["2", ["M"], " → 3", ["S"]],
+        label: [["M", 2], "=>", ["S", 3]],
         check: hasMoney(2),
         effect: pipe(payMoney(2), addScrap(3)),
       },

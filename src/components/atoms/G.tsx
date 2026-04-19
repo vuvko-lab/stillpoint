@@ -1,37 +1,36 @@
 /**
- * Colored resource letter. `t` selects the resource key (S/P/T/M/R/…),
- * `n` is an optional quantity. Requisition renders as a Diamond; every
- * other resource is a bare colored letter with a tooltip.
+ * Inline resource glyph. `t` selects the resource key (S/P/T/M/R),
+ * `n` is an optional quantity. Renders the resource's SVG icon tinted
+ * to the live palette's semantic color, optionally followed by the
+ * number — Requisition is a special-cased Diamond-style icon.
  */
 
-import { RDESC } from "../../lib/game-data";
-import {
-  usePalette,
-  useResourceColors,
-} from "../../stores/settings-store";
+import { RESOURCE_ICONS } from "./icons";
+import { useResourceColors } from "../../stores/settings-store";
 import { Tip } from "./Tip";
-import { Diamond } from "./Diamond";
 
 interface GProps {
   t: string;
   n?: number;
+  size?: string | number;
 }
 
-export function G({ t, n }: GProps) {
-  const C = usePalette();
+export function G({ t, n, size = "1.1em" }: GProps) {
   const RC = useResourceColors();
-  if (t === "R")
-    return (
-      <Tip tip="Requisition — Per-cycle currency from zone slots and logging. Spend on market cards.">
-        <Diamond value={n !== undefined ? n : "?"} size={16} />
-      </Tip>
-    );
-  const color = (RC as Record<string, string>)[t] ?? C.pri5;
+  const reg = RESOURCE_ICONS[t];
+  if (!reg) return null;
+  const Ic = reg.comp;
+  const color = (RC as Record<string, string>)[t] ?? reg.color;
+  const tipText = `${reg.name} — ${reg.desc}`;
   return (
-    <Tip tip={(RDESC as Record<string, string>)[t] || t}>
-      <span style={{ fontWeight: 700, color }}>
-        {n !== undefined && n}
-        {t}
+    <Tip tip={tipText}>
+      <span
+        style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
+      >
+        <Ic color={color} size={size} />
+        {n !== undefined && (
+          <span style={{ fontWeight: 700, color }}>{n}</span>
+        )}
       </span>
     </Tip>
   );

@@ -15,7 +15,7 @@ import type { HexColor, ResourceKey } from "./colors";
 // ── Glyphs ─────────────────────────────────────────────────────────────
 // Tokens rendered inside card/slot dispatch and log descriptions.
 
-export type ActionKey = "D" | "X" | "W" | "A" | "V";
+export type ActionKey = "D" | "X" | "Z" | "W" | "A" | "V";
 
 /** Tag usable in a glyph tuple: a resource, an action, or "R" (Requisition). */
 export type GlyphTag = ResourceKey | ActionKey | "R";
@@ -31,14 +31,6 @@ export type GlyphPart =
   | string
   | readonly [GlyphTag]
   | readonly [GlyphTag, number];
-
-/** An action icon entry used by the `ACT_ICONS` map. */
-export interface ActionIcon {
-  icon: string;
-  color: HexColor;
-  label: string;
-  desc: string;
-}
 
 /** A keyword tooltip definition. */
 export interface Keyword {

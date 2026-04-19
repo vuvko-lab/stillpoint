@@ -1,24 +1,23 @@
 /**
- * Render a `GlyphPart[]` as a stream of colored glyphs. String parts
- * pass through as plain text. Array parts map to:
+ * Render a `GlyphPart[]` as a stream of inline icons + optional counts.
  *
- *   - `["R", n]` → Requisition diamond
- *   - `[ActionKey]` / `[ActionKey, n]` → action icon (with count)
- *   - `[ResourceKey]` → colored letter via the G atom
+ * Icon-first format: a bare `["P"]` renders just the Parts icon; `["P", 2]`
+ * renders the icon followed by a bold "2" in the icon's color. Strings pass
+ * through as plain text, except `"=>"` which renders as a muted chevron —
+ * the standard cost→reward separator.
  */
 
-import { ACT_ICONS } from "../../lib/game-data";
+import { ACTION_ICONS, RESOURCE_ICONS } from "./icons";
 import type { GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "./Tip";
-import { Diamond } from "./Diamond";
-import { G } from "./G";
 
 interface RenderGlyphsProps {
   parts: GlyphPart[] | null | undefined;
+  size?: string | number;
 }
 
-export function RenderGlyphs({ parts }: RenderGlyphsProps) {
+export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
   const C = usePalette();
   if (!parts || !parts.length)
     return <span style={{ color: C.muted }}>—</span>;
@@ -27,49 +26,45 @@ export function RenderGlyphs({ parts }: RenderGlyphsProps) {
     <>
       {parts.map((p, i) => {
         if (Array.isArray(p)) {
-          if (p.length >= 2 && p[0] === "R")
-            return (
-              <Tip
-                key={i}
-                tip="Requisition — Per-cycle currency. Spend on market cards, dock progress, or faction influence."
-              >
-                <Diamond value={p[1]} size={16} />
-              </Tip>
-            );
-          const icon = ACT_ICONS[p[0] as keyof typeof ACT_ICONS];
-          if (p.length >= 2 && icon) {
-            const n = p[1] as number;
-            const tipText = `${icon.label}${n > 1 ? " " + n : ""} — ${icon.desc}`;
+          const code = p[0] as string;
+          const n = p.length >= 2 ? (p[1] as number) : undefined;
+          const reg = RESOURCE_ICONS[code] ?? ACTION_ICONS[code];
+          if (reg) {
+            const Ic = reg.comp;
+            const showN = n !== undefined && n > 1;
+            const tipText = `${reg.name}${showN ? ` ${n}` : ""} — ${reg.desc}`;
             return (
               <Tip key={i} tip={tipText}>
                 <span
                   style={{
-                    fontWeight: 700,
-                    color: icon.color,
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 1,
                   }}
                 >
-                  <span style={{ fontSize: "1.1em" }}>{icon.icon}</span>
-                  {n > 1 && <span>{n}</span>}
+                  <Ic color={reg.color} size={size} />
+                  {showN && (
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: reg.color,
+                        fontSize: "0.9em",
+                      }}
+                    >
+                      {n}
+                    </span>
+                  )}
                 </span>
               </Tip>
             );
           }
-          if (p.length === 1 && icon) {
-            return (
-              <Tip key={i} tip={`${icon.label} — ${icon.desc}`}>
-                <span
-                  style={{ fontWeight: 700, color: icon.color, fontSize: "1.1em" }}
-                >
-                  {icon.icon}
-                </span>
-              </Tip>
-            );
-          }
-          return <G key={i} t={p[0]} />;
         }
+        if (typeof p === "string" && p.trim() === "=>")
+          return (
+            <span key={i} style={{ color: C.muted, fontSize: "0.85em" }}>
+              ▸
+            </span>
+          );
         return (
           <span key={i} style={{ color: C.pri5 }}>
             {p}
