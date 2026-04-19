@@ -1,22 +1,24 @@
 /**
- * Narrative state machine driven by an Ink story. Scans
+ * Narrative state machine driven by a Loreline script. Scans
  * [../narrative/triggers.ts](../narrative/triggers.ts) on every game-state
- * change, jumps the `Story` to the first unseen matching knot, drains its
- * output into a `Narrative` DTO, and posts it to the UI store. Choice
- * picks drain remaining output, fire tagged `# effect:` / `# ui:`
- * handlers, and close the panel.
+ * change, starts a fresh `Loreline.play` at the matching beat, buffers its
+ * dialogue output, and surfaces a `Narrative` DTO to the UI store at the
+ * first choice point. Choice picks resume the paused interpreter — which
+ * then executes the chosen branch's host-function calls (effects + ui) and
+ * runs to `-> .`.
  *
  * The `Narrative` / `NarrativeChoice` DTOs are the contract with
  * [../components/organisms/NarrativePanel.tsx](../components/organisms/NarrativePanel.tsx),
- * which is agnostic to the story source.
+ * which is source-agnostic.
  */
 
 import { useCallback, useEffect, useRef } from "react";
-import type { Story } from "inkjs/engine/Story";
-import { loadStory } from "../lib/ink-runtime";
+import { Loreline, type Interpreter, type Script } from "loreline";
+import { loadScript } from "../lib/loreline-runtime";
+import type { HexColor } from "../lib/colors";
 import type { Narrative, NarrativeChoice } from "../lib/types";
-import { narrativeEffects } from "../narrative/effects";
-import { narrativeUiEffects } from "../narrative/ui-effects";
+import { buildNarrativeEffects } from "../narrative/effects";
+import { buildNarrativeUiEffects } from "../narrative/ui-effects";
 import { NARRATIVE_TRIGGERS } from "../narrative/triggers";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
@@ -27,156 +29,117 @@ export interface NarrativeActions {
   previewKnot: (knot: string) => void;
 }
 
-interface PendingChoice {
-  knotId: string;
-  inkIdx: number;
-  effectTags: string[];
-  uiTags: string[];
+interface Buffer {
+  title: string;
+  speaker?: string;
+  speakerColor?: HexColor;
+  paras: string[];
 }
 
-const HEADER_TAGS = new Set(["speaker", "speakerColor", "title"]);
-
-interface ParsedKnot {
-  narrative: Narrative;
-  choiceTags: PendingChoice[];
-}
-
-function parseTag(tag: string): { key: string; value: string } | null {
-  const colon = tag.indexOf(":");
-  if (colon === -1) return null;
-  return {
-    key: tag.slice(0, colon).trim(),
-    value: tag.slice(colon + 1).trim(),
-  };
-}
-
-function advanceToKnot(story: Story, knot: string): ParsedKnot {
-  story.ChoosePathString(knot);
-
-  const paras: string[] = [];
-  let speaker: string | undefined;
-  let speakerColor: string | undefined;
-  let title = "";
-
-  while (story.canContinue) {
-    story.Continue();
-    const line = (story.currentText ?? "").trim();
-    const tags = story.currentTags ?? [];
-    for (const raw of tags) {
-      const parsed = parseTag(raw);
-      if (!parsed) continue;
-      const { key, value } = parsed;
-      if (!HEADER_TAGS.has(key)) continue;
-      if (key === "speaker") speaker = value;
-      else if (key === "speakerColor") speakerColor = value;
-      else if (key === "title") title = value;
-    }
-    if (line.length) paras.push(line);
-  }
-
-  const inkChoices = story.currentChoices ?? [];
-  const choices: NarrativeChoice[] = [];
-  const choiceTags: PendingChoice[] = [];
-  inkChoices.forEach((ch, i) => {
-    choices.push({ text: ch.text ?? "" });
-    choiceTags.push({ knotId: knot, inkIdx: i, effectTags: [], uiTags: [] });
-  });
-
-  const narrative: Narrative = {
-    id: knot,
-    trigger: () => false, // unused — triggers live in NARRATIVE_TRIGGERS now
-    title,
-    paras,
-    choices,
-  };
-  if (speaker) narrative.speaker = speaker;
-  if (speakerColor)
-    narrative.speakerColor = speakerColor as Narrative["speakerColor"];
-
-  return { narrative, choiceTags };
+function freshBuffer(): Buffer {
+  return { title: "", paras: [] };
 }
 
 export function useNarrative(): NarrativeActions {
   const state = useGameStore((x) => x.state);
-  const setS = useGameStore((x) => x.apply);
+  const apply = useGameStore((x) => x.apply);
   const narrative = useUIStore((x) => x.narrative);
   const setNarrative = useUIStore((x) => x.setNarrative);
   const setTutHighlight = useUIStore((x) => x.setTutHighlight);
 
-  const storyRef = useRef<Story | null>(null);
+  const scriptRef = useRef<Script | null>(null);
   const seenRef = useRef<Set<string>>(new Set());
-  const pendingChoicesRef = useRef<PendingChoice[]>([]);
+  const bufferRef = useRef<Buffer>(freshBuffer());
+  const selectRef = useRef<((i: number) => void) | null>(null);
+  const activeBeatRef = useRef<string | null>(null);
 
-  const getStory = useCallback((): Story => {
-    if (!storyRef.current) storyRef.current = loadStory();
-    return storyRef.current;
+  const getScript = useCallback((): Script => {
+    if (!scriptRef.current) scriptRef.current = loadScript();
+    return scriptRef.current;
   }, []);
+
+  const fireBeat = useCallback(
+    (beat: string) => {
+      bufferRef.current = freshBuffer();
+      selectRef.current = null;
+      activeBeatRef.current = beat;
+
+      const functions: Record<string, (...args: unknown[]) => unknown> = {
+        title: (...args: unknown[]) => {
+          bufferRef.current.title = String(args[0] ?? "");
+        },
+        ...buildNarrativeEffects(apply),
+        ...buildNarrativeUiEffects({ setTutHighlight }),
+      };
+
+      Loreline.play(
+        getScript(),
+        (interp: Interpreter, character, text, _tags, cb) => {
+          if (character && !bufferRef.current.speaker) {
+            const name = interp.getCharacterField(character, "name");
+            const color = interp.getCharacterField(character, "color");
+            if (typeof name === "string") bufferRef.current.speaker = name;
+            if (typeof color === "string")
+              bufferRef.current.speakerColor = color as HexColor;
+          }
+          if (text.length) bufferRef.current.paras.push(text);
+          cb();
+        },
+        (_interp, options, cb) => {
+          selectRef.current = cb;
+          const buf = bufferRef.current;
+          const narr: Narrative = {
+            id: beat,
+            trigger: () => false,
+            title: buf.title,
+            paras: [...buf.paras],
+            choices: options.map((o) => ({ text: o.text })),
+          };
+          if (buf.speaker) narr.speaker = buf.speaker;
+          if (buf.speakerColor) narr.speakerColor = buf.speakerColor;
+          setNarrative(narr);
+        },
+        () => {
+          // Beat ran to completion — typically after a choice resumes.
+          selectRef.current = null;
+          activeBeatRef.current = null;
+        },
+        beat,
+        { functions },
+      );
+    },
+    [apply, getScript, setNarrative, setTutHighlight],
+  );
 
   useEffect(() => {
     if (narrative) return;
     for (const t of NARRATIVE_TRIGGERS) {
       if (seenRef.current.has(t.knot)) continue;
       if (!t.trigger(state)) continue;
-      const story = getStory();
-      const { narrative: narr, choiceTags } = advanceToKnot(story, t.knot);
-      pendingChoicesRef.current = choiceTags;
-      setNarrative(narr);
       seenRef.current.add(t.knot);
+      fireBeat(t.knot);
       break;
     }
-  }, [state, narrative, setNarrative, getStory]);
+  }, [state, narrative, fireBeat]);
 
   const onChoice = useCallback(
-    (narr: Narrative, _choice: NarrativeChoice, idx: number) => {
-      const story = getStory();
-      const pending = pendingChoicesRef.current[idx];
-      if (pending) {
-        story.ChooseChoiceIndex(pending.inkIdx);
-        const effectTags: string[] = [];
-        const uiTags: string[] = [];
-        while (story.canContinue) {
-          story.Continue();
-          const tags = story.currentTags ?? [];
-          for (const raw of tags) {
-            const parsed = parseTag(raw);
-            if (!parsed) continue;
-            if (parsed.key === "effect") effectTags.push(parsed.value);
-            else if (parsed.key === "ui") uiTags.push(parsed.value);
-          }
-        }
-        for (const name of effectTags) {
-          const fn = narrativeEffects[name];
-          if (fn) setS(fn);
-          else console.warn(`[narrative] Unknown # effect: ${name}`);
-        }
-        for (const name of uiTags) {
-          const fn = narrativeUiEffects[name];
-          if (fn) fn({ setTutHighlight });
-          else console.warn(`[narrative] Unknown # ui: ${name}`);
-        }
-      }
-      pendingChoicesRef.current = [];
+    (_narr: Narrative, _choice: NarrativeChoice, idx: number) => {
+      const sel = selectRef.current;
+      selectRef.current = null;
       setNarrative(null);
-      void narr;
+      if (sel) sel(idx);
     },
-    [getStory, setS, setNarrative, setTutHighlight],
+    [setNarrative],
   );
 
   const resetSeen = useCallback(() => {
     seenRef.current = new Set();
-    storyRef.current = loadStory();
-    pendingChoicesRef.current = [];
+    selectRef.current = null;
+    activeBeatRef.current = null;
+    bufferRef.current = freshBuffer();
   }, []);
 
-  const previewKnot = useCallback(
-    (knot: string) => {
-      const story = getStory();
-      const { narrative: narr, choiceTags } = advanceToKnot(story, knot);
-      pendingChoicesRef.current = choiceTags;
-      setNarrative(narr);
-    },
-    [getStory, setNarrative],
-  );
+  const previewKnot = useCallback((beat: string) => fireBeat(beat), [fireBeat]);
 
   return { onChoice, resetSeen, previewKnot };
 }

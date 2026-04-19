@@ -1,14 +1,14 @@
 /**
- * Dev-only floating panel listing every Ink knot. Clicking one calls
+ * Dev-only floating panel listing every Loreline beat. Clicking one calls
  * `previewKnot` on [../../hooks/useNarrative.ts](../../hooks/useNarrative.ts)
  * to render the narrative without waiting for its trigger predicate —
- * handy while iterating on [../../narrative/story.ink](../../narrative/story.ink).
+ * handy while iterating on [../../narrative/story.lor](../../narrative/story.lor).
  *
  * Tree-shaken out of production builds via `import.meta.env.DEV`.
  */
 
 import { useMemo, useState } from "react";
-import { listKnots } from "../../lib/ink-runtime";
+import { listBeats } from "../../lib/loreline-runtime";
 import { usePalette } from "../../stores/settings-store";
 
 interface DevKnotPickerProps {
@@ -23,7 +23,7 @@ export function DevKnotPicker({ onPreview }: DevKnotPickerProps) {
 function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
   const C = usePalette();
   const [open, setOpen] = useState(false);
-  const knots = useMemo(() => listKnots(), []);
+  const knots = useMemo(() => listBeats(), []);
 
   return (
     <div
