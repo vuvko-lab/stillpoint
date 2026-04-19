@@ -12,13 +12,18 @@ export function GlobalStyles() {
   return (
     <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
-      @import url('https://fontlibrary.org//face/opendyslexic');
       @font-face{font-family:'OpenDyslexic';
-        src:url('https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Regular.woff2') format('woff2');
-        font-weight:400;font-display:swap;}
+        src:url('/fonts/OpenDyslexic-Regular.otf') format('opentype');
+        font-weight:400;font-style:normal;font-display:swap;}
       @font-face{font-family:'OpenDyslexic';
-        src:url('https://cdn.jsdelivr.net/gh/antijingoist/opendyslexic@master/compiled/OpenDyslexic-Bold.woff2') format('woff2');
-        font-weight:700;font-display:swap;}
+        src:url('/fonts/OpenDyslexic-Italic.otf') format('opentype');
+        font-weight:400;font-style:italic;font-display:swap;}
+      @font-face{font-family:'OpenDyslexic';
+        src:url('/fonts/OpenDyslexic-Bold.otf') format('opentype');
+        font-weight:700;font-style:normal;font-display:swap;}
+      @font-face{font-family:'OpenDyslexic';
+        src:url('/fonts/OpenDyslexic-BoldItalic.otf') format('opentype');
+        font-weight:700;font-style:italic;font-display:swap;}
       *{box-sizing:border-box;margin:0;padding:0;}body{background:${C.bg};}
       ::-webkit-scrollbar{width:4px;height:4px;}
       ::-webkit-scrollbar-thumb{background:${C.bd};border-radius:2px;}
