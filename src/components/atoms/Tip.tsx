@@ -8,7 +8,7 @@
 
 import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 
 interface TipProps {
   tip?: string;
@@ -24,6 +24,7 @@ interface TipPos {
 }
 
 export function Tip({ tip, children, style = {}, block = false }: TipProps) {
+  const C = usePalette();
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState<TipPos>({ x: 0, y: 0, flip: false });
   const timerRef = useRef<number | null>(null);

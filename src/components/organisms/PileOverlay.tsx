@@ -4,9 +4,9 @@
  * no interactions attached.
  */
 
-import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
 import type { Card } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { CardComp } from "../molecules/CardComp";
 
 interface PileOverlayProps {
@@ -22,6 +22,7 @@ export function PileOverlay({
   onClose,
   zoneColors = {},
 }: PileOverlayProps) {
+  const C = usePalette();
   return (
     <div
       onClick={onClose}

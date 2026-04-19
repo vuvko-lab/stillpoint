@@ -6,12 +6,11 @@
  */
 
 import { useCallback } from "react";
-import { C } from "../lib/colors";
 import { ZONES } from "../lib/game-data";
 import { calcOH } from "../lib/game-logic";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
-import { useSettingsStore } from "../stores/settings-store";
+import { usePalette, useSettingsStore } from "../stores/settings-store";
 import { useGameActions } from "../hooks/useGameActions";
 import { useNarrative } from "../hooks/useNarrative";
 
@@ -58,8 +57,9 @@ export default function GamePage() {
   const setFontFamily = useSettingsStore((x) => x.setFontFamily);
   const fontSize = useSettingsStore((x) => x.fontSize);
   const setFontSize = useSettingsStore((x) => x.setFontSize);
-  const palette = useSettingsStore((x) => x.palette);
-  const setPalette = useSettingsStore((x) => x.setPalette);
+  const paletteConfig = useSettingsStore((x) => x.paletteConfig);
+  const setPalettePreset = useSettingsStore((x) => x.setPalettePreset);
+  const setPaletteCustom = useSettingsStore((x) => x.setPaletteCustom);
   const panelAnim = useSettingsStore((x) => x.panelAnim);
   const setPanelAnim = useSettingsStore((x) => x.setPanelAnim);
   const zoneColors = useSettingsStore((x) => x.zoneColors);
@@ -87,6 +87,7 @@ export default function GamePage() {
     [setPanelAnim, setNarrative, previewKnot],
   );
 
+  const C = usePalette();
   const overhead = calcOH(s);
   const canBuy = s.phase === "spending";
   const gameOver = s.strikes >= 3 || s.cycle > 30;
@@ -121,13 +122,14 @@ export default function GamePage() {
           panelAnim={panelAnim}
           fontFamily={fontFamily}
           fontSize={fontSize}
-          palette={palette}
+          paletteConfig={paletteConfig}
           onClose={() => setShowConfig(false)}
           onRestart={doRestart}
           onChangeFontFamily={setFontFamily}
           onChangeFontSize={setFontSize}
           onChangePanelAnim={onChangePanelAnim}
-          onChangePalette={setPalette}
+          onChangePalettePreset={setPalettePreset}
+          onChangePaletteCustom={setPaletteCustom}
         />
       )}
 

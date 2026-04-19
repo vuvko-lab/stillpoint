@@ -4,8 +4,8 @@
  * rotated outer square.
  */
 
-import { C } from "../../lib/colors";
 import type { ReactNode } from "react";
+import { usePalette } from "../../stores/settings-store";
 
 interface DiamondProps {
   value: ReactNode;
@@ -17,9 +17,10 @@ interface DiamondProps {
 export function Diamond({
   value,
   size = 20,
-  bg = C.info0,
+  bg,
   color = "#fff",
 }: DiamondProps) {
+  const C = usePalette();
   return (
     <span
       style={{
@@ -31,7 +32,7 @@ export function Diamond({
         fontSize: size * 0.55,
         fontWeight: 700,
         color,
-        background: bg,
+        background: bg ?? C.info0,
         transform: "rotate(45deg)",
         borderRadius: 3,
         lineHeight: 1,

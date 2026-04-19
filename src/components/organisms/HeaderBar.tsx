@@ -5,8 +5,8 @@
  * the parent.
  */
 
-import { C } from "../../lib/colors";
 import type { GameState } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
@@ -26,6 +26,7 @@ export function HeaderBar({
   onOpenDeck,
   onToggleConfig,
 }: HeaderBarProps) {
+  const C = usePalette();
   const deckCount =
     s.crew.length +
     s.deck.length +

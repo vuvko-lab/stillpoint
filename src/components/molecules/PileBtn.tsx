@@ -4,7 +4,7 @@
  * longer affects layout.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 
 interface PileBtnProps {
@@ -17,6 +17,7 @@ interface PileBtnProps {
 }
 
 export function PileBtn({ count, label, icon, onClick, tip }: PileBtnProps) {
+  const C = usePalette();
   return (
     <Tip tip={tip}>
       <div

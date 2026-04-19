@@ -4,8 +4,8 @@
  * that fail their `check` are disabled.
  */
 
-import { C } from "../../lib/colors";
 import type { GameState, PendingDispatch } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 
 interface DispatchConfirmProps {
@@ -21,6 +21,7 @@ export function DispatchConfirm({
   onAccept,
   onDecline,
 }: DispatchConfirmProps) {
+  const C = usePalette();
   if (!pending) return null;
   const options = "options" in pending ? pending.options : undefined;
   const hasOptions = !!options && options.length > 0;

@@ -5,8 +5,8 @@
  * player to pick the highlighted card, then to click the glowing slot.
  */
 
-import { C } from "../../lib/colors";
 import type { Card } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
 
 interface TutorialBannerProps {
@@ -15,6 +15,7 @@ interface TutorialBannerProps {
 }
 
 export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
+  const C = usePalette();
   if (!highlight) return null;
 
   const hasCard = !!highlight.cardId;

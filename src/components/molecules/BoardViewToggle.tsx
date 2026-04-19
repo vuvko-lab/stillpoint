@@ -3,7 +3,7 @@
  * Two buttons in a pill; the active side gets an accent tint.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import type { BoardView } from "../../stores/ui-store";
 
 interface BoardViewToggleProps {
@@ -17,6 +17,7 @@ const OPTIONS: readonly [BoardView, string][] = [
 ];
 
 export function BoardViewToggle({ value, onChange }: BoardViewToggleProps) {
+  const C = usePalette();
   return (
     <div
       style={{

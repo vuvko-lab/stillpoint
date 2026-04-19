@@ -7,9 +7,9 @@
  *   - `[ResourceKey]` → colored letter via the G atom
  */
 
-import { C } from "../../lib/colors";
 import { ACT_ICONS } from "../../lib/game-data";
 import type { GlyphPart } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "./Tip";
 import { Diamond } from "./Diamond";
 import { G } from "./G";
@@ -19,6 +19,7 @@ interface RenderGlyphsProps {
 }
 
 export function RenderGlyphs({ parts }: RenderGlyphsProps) {
+  const C = usePalette();
   if (!parts || !parts.length)
     return <span style={{ color: C.muted }}>—</span>;
 

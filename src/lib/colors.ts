@@ -1,24 +1,37 @@
 /**
- * Color system: HSL math, derived palette, semantic overrides, presets.
+ * Color system: hand-picked preset palettes + HSL derivation for custom
+ * user-picked colors. Consumers that need a live palette read it from the
+ * settings store via `usePalette()`; [./game-data.ts](./game-data.ts) reads
+ * `DEFAULT_PALETTE` at module-init time to bake card/zone identity colors
+ * (those are semantic per-card, not theming, and must not shift with the
+ * user's palette choice).
  *
- * Extracted from the single-file prototype. `C` and `RC` are intentionally
- * mutable singletons: the prototype's inline `style={{ color: C.pri }}`
- * references rely on the same object reference being updated in place when
- * the palette changes. Phase 3+ will replace inline styles with Tailwind
- * classes / CSS variables; at that point the mutation pattern can be
- * replaced with a store-driven approach.
+ * The rules:
+ *   - Presets are exact hex — NOT run through derivation. HSL round-tripping
+ *     loses the hand-picked values (bg1, pri1, etc.).
+ *   - `deriveColors` only runs for fully custom {surface, accent, text}.
+ *   - Semantic colors (ok/warn/err) are constant across all palettes.
+ *   - Faction colors (Corp amber, Local green, Explorer blue) are identity
+ *     constants; per-zone color overrides live in the settings store.
  */
 
 export type HexColor = string;
 export type HslTuple = readonly [number, number, number];
 
-export interface BasePalette {
-  surface: HexColor;
-  accent: HexColor;
-  text: HexColor;
-}
+/** Semantic colors — never themed, never derived. */
+const SEMANTIC = {
+  ok0: "#22946e",
+  ok1: "#47d5a6",
+  ok2: "#9ae8ce",
+  warn0: "#a87a2a",
+  warn1: "#d7ac61",
+  warn2: "#ecd7b2",
+  err0: "#9c2121",
+  err1: "#d94a4a",
+  err2: "#eb9e9e",
+} as const;
 
-export interface DerivedColors {
+export interface ColorPalette {
   bg: HexColor;
   bg1: HexColor;
   bg2: HexColor;
@@ -47,23 +60,184 @@ export interface DerivedColors {
   info2: HexColor;
 }
 
-export interface FactionColors {
-  corp: HexColor;
-  local: HexColor;
-  explore: HexColor;
-}
+/** Hand-picked presets. Every value is exact — no derivation, no HSL math. */
+const PALETTE_DEFAULT: ColorPalette = {
+  bg: "#030230",
+  bg1: "#1d1e44",
+  bg2: "#373659",
+  bd: "#514f6f",
+  muted: "#6c6a86",
+  dim: "#88869d",
+  tn0: "#111a42",
+  tn1: "#2b2f55",
+  tn2: "#434569",
+  tn3: "#5c5d7d",
+  pri: "#ade2ff",
+  pri1: "#b7e5ff",
+  pri3: "#caecff",
+  pri5: "#dcf2ff",
+  info0: "#21498a",
+  info1: "#4077d1",
+  info2: "#92b2e5",
+  ...SEMANTIC,
+};
+
+const PALETTE_AMBER: ColorPalette = {
+  bg: "#0a0f1a",
+  bg1: "#1a1c28",
+  bg2: "#2c2a36",
+  bd: "#4a4639",
+  muted: "#7a7060",
+  dim: "#9e9080",
+  tn0: "#0e1220",
+  tn1: "#1e2030",
+  tn2: "#332e3a",
+  tn3: "#4a4440",
+  pri: "#ff9f43",
+  pri1: "#ffb060",
+  pri3: "#ffc888",
+  pri5: "#f5e6d3",
+  info0: "#8a5a21",
+  info1: "#d18a40",
+  info2: "#e5b882",
+  ...SEMANTIC,
+};
+
+const PALETTE_GITHUB: ColorPalette = {
+  bg: "#0d1117",
+  bg1: "#161b22",
+  bg2: "#21262d",
+  bd: "#30363d",
+  muted: "#6e7681",
+  dim: "#8b949e",
+  tn0: "#0f1318",
+  tn1: "#181d24",
+  tn2: "#272c33",
+  tn3: "#363b42",
+  pri: "#58a6ff",
+  pri1: "#6cb3ff",
+  pri3: "#8ec6ff",
+  pri5: "#c9d1d9",
+  info0: "#1a4a8a",
+  info1: "#388bfd",
+  info2: "#79b8ff",
+  ...SEMANTIC,
+};
+
+const PALETTE_VIOLET: ColorPalette = {
+  bg: "#1a0a2e",
+  bg1: "#261540",
+  bg2: "#352252",
+  bd: "#503d6a",
+  muted: "#7a6690",
+  dim: "#9a88ad",
+  tn0: "#1e0e34",
+  tn1: "#2a1a46",
+  tn2: "#3c2a5a",
+  tn3: "#523f70",
+  pri: "#bf5af2",
+  pri1: "#c96ef5",
+  pri3: "#d990f8",
+  pri5: "#e5d4f7",
+  info0: "#6a2aaa",
+  info1: "#9444dd",
+  info2: "#b880ee",
+  ...SEMANTIC,
+};
+
+const PALETTE_TERMINAL: ColorPalette = {
+  bg: "#0f1a0f",
+  bg1: "#1a261a",
+  bg2: "#253225",
+  bd: "#3a4a3a",
+  muted: "#5a7a5a",
+  dim: "#7a9a7a",
+  tn0: "#121e12",
+  tn1: "#1e2e1e",
+  tn2: "#2e402e",
+  tn3: "#405540",
+  pri: "#4ade80",
+  pri1: "#5ee892",
+  pri3: "#88f0b0",
+  pri5: "#d1fae5",
+  info0: "#1a6a3a",
+  info1: "#2aaa5a",
+  info2: "#70d090",
+  ...SEMANTIC,
+};
+
+export const PRESETS = {
+  default: PALETTE_DEFAULT,
+  amber: PALETTE_AMBER,
+  github: PALETTE_GITHUB,
+  violet: PALETTE_VIOLET,
+  terminal: PALETTE_TERMINAL,
+} as const;
+
+export type PresetName = keyof typeof PRESETS;
+
+export const PRESET_LABELS: Record<PresetName, string> = {
+  default: "Default",
+  amber: "Amber",
+  github: "GitHub",
+  violet: "Violet",
+  terminal: "Terminal",
+};
+
+export type PaletteConfig =
+  | { type: "preset"; name: PresetName }
+  | {
+      type: "custom";
+      surface: HexColor;
+      accent: HexColor;
+      text: HexColor;
+    };
+
+export const DEFAULT_PALETTE = PRESETS.default;
+export const DEFAULT_SURFACE: HexColor = PRESETS.default.bg;
+export const DEFAULT_ACCENT: HexColor = PRESETS.default.pri;
+export const DEFAULT_TEXT: HexColor = PRESETS.default.pri5;
+
+/** Faction identity — NEVER tracks the palette. */
+export const FC = {
+  corp: "#d7ac61",
+  local: "#47d5a6",
+  explore: "#4077d1",
+} as const;
+
+/** Faction identity, darker step (for slot gates / borders). */
+export const FC0 = {
+  corp: "#a87a2a",
+  local: "#22946e",
+  explore: "#21498a",
+} as const;
 
 export type ResourceKey = "S" | "P" | "T" | "M" | "R";
 export type ResourceColors = Record<ResourceKey, HexColor>;
 export type ResourceNames = Record<ResourceKey, string>;
 
-export interface PalettePreset {
-  label: string;
-  s: HexColor;
-  a: HexColor;
-  t: HexColor;
-  c: HexColor;
+/**
+ * Resource colors partially track the palette: Scrap / Money use semantic
+ * green / amber, Tech / Req follow the accent, Parts uses the preset's
+ * hand-picked info blue.
+ */
+export function getResourceColors(p: ColorPalette): ResourceColors {
+  return {
+    S: p.ok1,
+    P: p.info1,
+    T: p.pri,
+    M: p.warn1,
+    R: p.pri,
+  };
 }
+
+export const RNAMES: ResourceNames = {
+  S: "Scrap",
+  P: "Parts",
+  T: "Tech",
+  M: "Money",
+  R: "Req",
+};
 
 export function hexToHsl(hex: HexColor): HslTuple {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -112,11 +286,12 @@ export function mixHex(a: HexColor, b: HexColor, t: number): HexColor {
   return `#${toH(ra + (rb - ra) * t)}${toH(ga + (gb - ga) * t)}${toH(ba + (bb - ba) * t)}`;
 }
 
+/** Derive a full palette from three base colors. Only used for custom. */
 export function deriveColors(
   surface: HexColor,
   accent: HexColor,
   text: HexColor,
-): DerivedColors {
+): ColorPalette {
   const [sh, ss, sl] = hexToHsl(surface);
   const [ah, as, al] = hexToHsl(accent);
   const [th, ts, tl] = hexToHsl(text);
@@ -135,100 +310,14 @@ export function deriveColors(
     pri1: hslToHex(ah, as * 0.9, al + 5),
     pri3: hslToHex(ah, as * 0.7, al + 12),
     pri5: hslToHex(ah, as * 0.4, al + 20),
-    ok0: "#22946e",
-    ok1: "#47d5a6",
-    ok2: "#9ae8ce",
-    warn0: "#a87a2a",
-    warn1: "#d7ac61",
-    warn2: "#ecd7b2",
-    err0: "#9c2121",
-    err1: "#d94a4a",
-    err2: "#eb9e9e",
     info0: hslToHex(ah, as * 0.8, al - 15),
     info1: hslToHex(ah, as * 0.9, al - 5),
     info2: hslToHex(ah, as * 0.5, al + 15),
+    ...SEMANTIC,
   };
 }
 
-export const DEFAULT_SURFACE: HexColor = "#030230";
-export const DEFAULT_ACCENT: HexColor = "#ade2ff";
-export const DEFAULT_TEXT: HexColor = "#dcf2ff";
-
-// Semantic colors are fixed (never derived from accent). Applied both
-// at module init and on every palette change inside applyPalette.
-function overrideSemantic(target: DerivedColors): void {
-  target.ok0 = "#22946e";
-  target.ok1 = "#47d5a6";
-  target.ok2 = "#9ae8ce";
-  target.warn0 = "#a87a2a";
-  target.warn1 = "#d7ac61";
-  target.warn2 = "#ecd7b2";
-  target.err0 = "#9c2121";
-  target.err1 = "#d94a4a";
-  target.err2 = "#eb9e9e";
-  target.info0 = "#21498a";
-  target.info1 = "#4077d1";
-  target.info2 = "#92b2e5";
+export function resolvePalette(config: PaletteConfig): ColorPalette {
+  if (config.type === "preset") return PRESETS[config.name];
+  return deriveColors(config.surface, config.accent, config.text);
 }
-
-export const C: DerivedColors = deriveColors(
-  DEFAULT_SURFACE,
-  DEFAULT_ACCENT,
-  DEFAULT_TEXT,
-);
-overrideSemantic(C);
-
-export const FC: FactionColors = {
-  corp: C.warn1,
-  local: C.ok1,
-  explore: C.info1,
-};
-
-export const FC0: FactionColors = {
-  corp: C.warn0,
-  local: C.ok0,
-  explore: C.info0,
-};
-
-export const RC: ResourceColors = {
-  S: "#47d5a6",
-  P: "#4077d1",
-  T: C.pri,
-  M: "#d7ac61",
-  R: C.pri,
-};
-
-export const RNAMES: ResourceNames = {
-  S: "Scrap",
-  P: "Parts",
-  T: "Tech",
-  M: "Money",
-  R: "Req",
-};
-
-/**
- * Re-derives colors from a new base palette and mutates the shared `C` and
- * `RC` singletons in place, so components reading those objects pick up the
- * new values on the next render without a re-import.
- */
-export function applyPalette(palette: BasePalette): void {
-  const derived = deriveColors(palette.surface, palette.accent, palette.text);
-  Object.assign(C, derived);
-  overrideSemantic(C);
-  RC.T = C.pri;
-  RC.R = C.pri;
-}
-
-export const PALETTE_PRESETS: readonly PalettePreset[] = [
-  {
-    label: "Default",
-    s: DEFAULT_SURFACE,
-    a: DEFAULT_ACCENT,
-    t: DEFAULT_TEXT,
-    c: DEFAULT_ACCENT,
-  },
-  { label: "Amber", s: "#0a0f1a", a: "#ff9f43", t: "#f5e6d3", c: "#ff9f43" },
-  { label: "GitHub", s: "#0d1117", a: "#58a6ff", t: "#c9d1d9", c: "#58a6ff" },
-  { label: "Violet", s: "#1a0a2e", a: "#bf5af2", t: "#e5d4f7", c: "#bf5af2" },
-  { label: "Terminal", s: "#0f1a0f", a: "#4ade80", t: "#d1fae5", c: "#4ade80" },
-];

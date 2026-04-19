@@ -4,7 +4,7 @@
  * gate string (e.g. "Corp 3") for the hover tooltip.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "./Tip";
 
 interface GateHexProps {
@@ -12,6 +12,7 @@ interface GateHexProps {
 }
 
 export function GateHex({ gate }: GateHexProps) {
+  const C = usePalette();
   const num = gate ? gate.match(/\d+/)?.[0] || "?" : "?";
   const faction = gate ? gate.split(/\s/)[0] : "";
   return (

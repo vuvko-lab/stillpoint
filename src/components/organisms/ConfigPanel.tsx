@@ -5,21 +5,41 @@
  * setters are passed in so the component doesn't touch stores directly.
  */
 
-import { C, PALETTE_PRESETS } from "../../lib/colors";
-import type { BasePalette } from "../../lib/colors";
+import { PRESET_LABELS, PRESETS } from "../../lib/colors";
+import type {
+  HexColor,
+  PaletteConfig,
+  PresetName,
+} from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import type { PanelAnim } from "../../stores/settings-store";
 
 interface ConfigPanelProps {
   panelAnim: PanelAnim;
   fontFamily: string;
   fontSize: number;
-  palette: BasePalette;
+  paletteConfig: PaletteConfig;
   onClose: () => void;
   onRestart: () => void;
   onChangeFontFamily: (v: string) => void;
   onChangeFontSize: (v: number) => void;
   onChangePanelAnim: (v: PanelAnim) => void;
-  onChangePalette: (p: BasePalette) => void;
+  onChangePalettePreset: (name: PresetName) => void;
+  onChangePaletteCustom: (
+    surface: HexColor,
+    accent: HexColor,
+    text: HexColor,
+  ) => void;
+}
+
+type CustomBase = { surface: HexColor; accent: HexColor; text: HexColor };
+
+function currentCustomBase(config: PaletteConfig): CustomBase {
+  if (config.type === "custom") {
+    return { surface: config.surface, accent: config.accent, text: config.text };
+  }
+  const p = PRESETS[config.name];
+  return { surface: p.bg, accent: p.pri, text: p.pri5 };
 }
 
 const PANEL_ANIM_OPTIONS: readonly [PanelAnim, string][] = [
@@ -32,19 +52,26 @@ export function ConfigPanel({
   panelAnim,
   fontFamily,
   fontSize,
-  palette,
+  paletteConfig,
   onClose,
   onRestart,
   onChangeFontFamily,
   onChangeFontSize,
   onChangePanelAnim,
-  onChangePalette,
+  onChangePalettePreset,
+  onChangePaletteCustom,
 }: ConfigPanelProps) {
-  const paletteRows: readonly [keyof BasePalette, string][] = [
+  const C = usePalette();
+  const base = currentCustomBase(paletteConfig);
+  const paletteRows: readonly [keyof CustomBase, string][] = [
     ["surface", "Surface"],
     ["accent", "Accent"],
     ["text", "Text"],
   ];
+  const setBaseField = (k: keyof CustomBase, v: HexColor) => {
+    const next = { ...base, [k]: v };
+    onChangePaletteCustom(next.surface, next.accent, next.text);
+  };
 
   return (
     <>
@@ -249,7 +276,7 @@ export function ConfigPanel({
               }}
             >
               {paletteRows.map(([k, label]) => {
-                const val = palette[k];
+                const val = base[k];
                 return (
                   <div
                     key={k}
@@ -289,9 +316,7 @@ export function ConfigPanel({
                       id={"pal-" + k}
                       type="color"
                       value={val}
-                      onChange={(e) =>
-                        onChangePalette({ ...palette, [k]: e.target.value })
-                      }
+                      onChange={(e) => setBaseField(k, e.target.value)}
                       style={{
                         position: "absolute",
                         width: 0,
@@ -304,29 +329,32 @@ export function ConfigPanel({
               })}
             </div>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-              {PALETTE_PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  onClick={() =>
-                    onChangePalette({ surface: p.s, accent: p.a, text: p.t })
-                  }
-                  style={{
-                    padding: "4px 10px",
-                    borderRadius: 5,
-                    fontSize: 11,
-                    fontWeight: 600,
-                    fontFamily: "inherit",
-                    background:
-                      palette.accent === p.a ? p.c + "18" : "transparent",
-                    border: `1px solid ${p.c}55`,
-                    color: p.c,
-                    cursor: "pointer",
-                    transition: "all 0.15s",
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
+              {(Object.keys(PRESETS) as PresetName[]).map((name) => {
+                const preset = PRESETS[name];
+                const active =
+                  paletteConfig.type === "preset" &&
+                  paletteConfig.name === name;
+                return (
+                  <button
+                    key={name}
+                    onClick={() => onChangePalettePreset(name)}
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: 5,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fontFamily: "inherit",
+                      background: active ? preset.pri + "18" : "transparent",
+                      border: `1px solid ${preset.pri}55`,
+                      color: preset.pri,
+                      cursor: "pointer",
+                      transition: "all 0.15s",
+                    }}
+                  >
+                    {PRESET_LABELS[name]}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

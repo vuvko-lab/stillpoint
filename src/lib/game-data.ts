@@ -10,7 +10,7 @@
  * does NOT recolor this data (accents are semantic, not theming).
  */
 
-import { C, FC, FC0, RC } from "./colors";
+import { DEFAULT_PALETTE as C, FC, FC0 } from "./colors";
 import type { ResourceKey } from "./colors";
 import { newCard, newSlot } from "./card-builder";
 import {
@@ -458,5 +458,3 @@ export const ZONES: Zone[] = [
   },
 ];
 
-/** Resource-letter descriptions for the `G` atom's tooltip. */
-export { RC };

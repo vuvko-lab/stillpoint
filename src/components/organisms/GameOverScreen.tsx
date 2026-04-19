@@ -4,7 +4,7 @@
  * parent to run the full restart.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 
 interface GameOverScreenProps {
   terminated: boolean;
@@ -12,6 +12,7 @@ interface GameOverScreenProps {
 }
 
 export function GameOverScreen({ terminated, onRestart }: GameOverScreenProps) {
+  const C = usePalette();
   return (
     <div
       style={{

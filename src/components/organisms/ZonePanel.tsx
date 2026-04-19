@@ -5,10 +5,10 @@
  * unlocked.
  */
 
-import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
 import { getZoneSlots } from "../../lib/game-logic";
 import type { Card, GameState, Zone } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
@@ -31,6 +31,7 @@ export function ZonePanel({
   zoneColor,
   onColorChange,
 }: ZonePanelProps) {
+  const C = usePalette();
   const locked =
     state.cycle === 0 && (zone.type === "faction" || zone.id === "docks");
   const canAccess =

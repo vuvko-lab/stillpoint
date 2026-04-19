@@ -5,8 +5,8 @@
  * blocks board interactions while the panel is open.
  */
 
-import { C } from "../../lib/colors";
 import type { Narrative, NarrativeChoice } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import type { PanelAnim } from "../../stores/settings-store";
 
 interface NarrativePanelProps {
@@ -20,6 +20,7 @@ export function NarrativePanel({
   onChoice,
   animStyle = "slide",
 }: NarrativePanelProps) {
+  const C = usePalette();
   if (!narrative) return null;
 
   const animClass =

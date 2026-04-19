@@ -1,18 +1,23 @@
 /**
  * Per-session settings: font family/size, palette, narrative panel animation,
- * per-zone accent colors. `setPalette` calls `applyPalette` so the shared
- * `C`/`RC` color singletons in [../lib/colors.ts](../lib/colors.ts) are
- * mutated in place before the re-render paints.
+ * per-zone accent colors. Palette flows through the store as a resolved
+ * `ColorPalette` — components subscribe via `usePalette()` and re-render
+ * when the user switches presets or picks a custom color.
  */
 
 import { create } from "zustand";
 import {
-  DEFAULT_ACCENT,
-  DEFAULT_SURFACE,
-  DEFAULT_TEXT,
-  applyPalette,
+  PRESETS,
+  getResourceColors,
+  resolvePalette,
 } from "../lib/colors";
-import type { BasePalette, HexColor } from "../lib/colors";
+import type {
+  ColorPalette,
+  HexColor,
+  PaletteConfig,
+  PresetName,
+  ResourceColors,
+} from "../lib/colors";
 
 export type PanelAnim = "slide" | "faderise" | "curtain";
 
@@ -27,16 +32,25 @@ export const DEFAULT_ZONE_COLORS: Record<string, HexColor> = {
   docks: "#d45b5b",
 };
 
+const DEFAULT_CONFIG: PaletteConfig = { type: "preset", name: "default" };
+
 interface SettingsStore {
   fontFamily: string;
   fontSize: number;
-  palette: BasePalette;
+  paletteConfig: PaletteConfig;
+  palette: ColorPalette;
   panelAnim: PanelAnim;
   zoneColors: Record<string, HexColor>;
 
   setFontFamily: (v: string) => void;
   setFontSize: (v: number) => void;
-  setPalette: (p: BasePalette) => void;
+  setPalette: (config: PaletteConfig) => void;
+  setPalettePreset: (name: PresetName) => void;
+  setPaletteCustom: (
+    surface: HexColor,
+    accent: HexColor,
+    text: HexColor,
+  ) => void;
   setPanelAnim: (v: PanelAnim) => void;
   setZoneColor: (id: string, color: HexColor) => void;
 }
@@ -44,21 +58,33 @@ interface SettingsStore {
 export const useSettingsStore = create<SettingsStore>((set) => ({
   fontFamily: "'Poppins', sans-serif",
   fontSize: 19,
-  palette: {
-    surface: DEFAULT_SURFACE,
-    accent: DEFAULT_ACCENT,
-    text: DEFAULT_TEXT,
-  },
+  paletteConfig: DEFAULT_CONFIG,
+  palette: PRESETS.default,
   panelAnim: "slide",
   zoneColors: { ...DEFAULT_ZONE_COLORS },
 
   setFontFamily: (v) => set({ fontFamily: v }),
   setFontSize: (v) => set({ fontSize: v }),
-  setPalette: (p) => {
-    applyPalette(p);
-    set({ palette: p });
+  setPalette: (config) =>
+    set({ paletteConfig: config, palette: resolvePalette(config) }),
+  setPalettePreset: (name) =>
+    set({
+      paletteConfig: { type: "preset", name },
+      palette: PRESETS[name],
+    }),
+  setPaletteCustom: (surface, accent, text) => {
+    const config: PaletteConfig = { type: "custom", surface, accent, text };
+    set({ paletteConfig: config, palette: resolvePalette(config) });
   },
   setPanelAnim: (v) => set({ panelAnim: v }),
   setZoneColor: (id, color) =>
     set((s) => ({ zoneColors: { ...s.zoneColors, [id]: color } })),
 }));
+
+/** Selector: current resolved palette. */
+export const usePalette = (): ColorPalette =>
+  useSettingsStore((s) => s.palette);
+
+/** Selector: resource-letter colors derived from the current palette. */
+export const useResourceColors = (): ResourceColors =>
+  getResourceColors(useSettingsStore((s) => s.palette));

@@ -7,10 +7,10 @@
  */
 
 import type { CSSProperties } from "react";
-import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
 import { previewLogReq } from "../../lib/game-logic";
 import type { GameState } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import type { CardAnim, TutHighlight } from "../../stores/ui-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
@@ -43,6 +43,7 @@ export function HandArea({
   onOpenDraw,
   onOpenDiscard,
 }: HandAreaProps) {
+  const C = usePalette();
   const rootStyle: CSSProperties = {
     flexShrink: 0,
     overflow: "visible",

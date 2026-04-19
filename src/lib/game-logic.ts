@@ -9,7 +9,7 @@
  * `setState(transition(state, …))`.
  */
 
-import { C } from "./colors";
+import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
 import { JOBS } from "./jobs";
 import type {

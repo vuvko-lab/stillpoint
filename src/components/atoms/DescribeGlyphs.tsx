@@ -4,9 +4,12 @@
  * decode the iconography without chasing tooltips.
  */
 
-import { C, RC } from "../../lib/colors";
 import { ACT_ICONS, RNAME_FULL } from "../../lib/game-data";
 import type { GlyphPart } from "../../lib/types";
+import {
+  usePalette,
+  useResourceColors,
+} from "../../stores/settings-store";
 import { Diamond } from "./Diamond";
 import type { ReactNode } from "react";
 
@@ -16,6 +19,8 @@ interface DescribeGlyphsProps {
 }
 
 export function DescribeGlyphs({ prefix, parts }: DescribeGlyphsProps) {
+  const C = usePalette();
+  const RC = useResourceColors();
   if (!parts || !parts.length) return null;
 
   const frags: ReactNode[] = [];

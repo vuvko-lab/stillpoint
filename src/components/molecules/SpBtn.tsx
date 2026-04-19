@@ -3,7 +3,7 @@
  * Disabled when `ok` is false; otherwise triggers `fn`.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 
@@ -16,6 +16,7 @@ interface SpBtnProps {
 }
 
 export function SpBtn({ label, cost, ok, fn, tip }: SpBtnProps) {
+  const C = usePalette();
   return (
     <Tip tip={tip}>
       <button

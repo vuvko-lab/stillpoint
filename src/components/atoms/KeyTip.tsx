@@ -6,8 +6,8 @@
 
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { C } from "../../lib/colors";
 import { KEYWORDS } from "../../lib/game-data";
+import { usePalette } from "../../stores/settings-store";
 
 interface KeyTipProps {
   k: string;
@@ -21,6 +21,7 @@ interface KeyTipPos {
 }
 
 export function KeyTip({ k, children }: KeyTipProps) {
+  const C = usePalette();
   const kw = KEYWORDS[k];
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState<KeyTipPos>({ x: 0, y: 0, flip: false });

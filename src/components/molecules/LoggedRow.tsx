@@ -4,8 +4,8 @@
  * Renders nothing when the logged list is empty.
  */
 
-import { C } from "../../lib/colors";
 import type { Card } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 
@@ -14,6 +14,7 @@ interface LoggedRowProps {
 }
 
 export function LoggedRow({ logged }: LoggedRowProps) {
+  const C = usePalette();
   if (logged.length === 0) return null;
   return (
     <div

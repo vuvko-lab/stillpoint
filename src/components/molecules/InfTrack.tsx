@@ -3,7 +3,7 @@
  * faction influence counter advances from 0 to 5.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 
 interface InfTrackProps {
@@ -14,6 +14,7 @@ interface InfTrackProps {
 }
 
 export function InfTrack({ value, color, color0, label }: InfTrackProps) {
+  const C = usePalette();
   return (
     <Tip tip={`${label}: ${value}/5 influence. Reach 5 to unlock gated slot.`}>
       <div

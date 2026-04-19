@@ -5,11 +5,11 @@
  * raise the targeted zone above the dim overlay.
  */
 
-import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
 import type { Card, GameState } from "../../lib/types";
 import { ZONES } from "../../lib/game-data";
 import { getZoneSlots } from "../../lib/game-logic";
+import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
 import { HELENE_BG } from "../../assets/helene-bg";
 import { SlotNode } from "../molecules/SlotNode";
@@ -49,6 +49,7 @@ export function MapBoard({
   onColorChange,
   tutHighlight,
 }: MapBoardProps) {
+  const C = usePalette();
   return (
     <div
       style={{

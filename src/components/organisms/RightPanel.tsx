@@ -5,8 +5,8 @@
  * the parent through callback props.
  */
 
-import { C } from "../../lib/colors";
 import type { GameState } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
@@ -30,6 +30,7 @@ export function RightPanel({
   onDock,
   onFaction,
 }: RightPanelProps) {
+  const C = usePalette();
   const daysLeft = 5 - ((s.cycle - 1) % 5);
 
   return (

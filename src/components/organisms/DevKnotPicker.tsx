@@ -8,8 +8,8 @@
  */
 
 import { useMemo, useState } from "react";
-import { C } from "../../lib/colors";
 import { listKnots } from "../../lib/ink-runtime";
+import { usePalette } from "../../stores/settings-store";
 
 interface DevKnotPickerProps {
   onPreview: (knot: string) => void;
@@ -21,6 +21,7 @@ export function DevKnotPicker({ onPreview }: DevKnotPickerProps) {
 }
 
 function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
+  const C = usePalette();
   const [open, setOpen] = useState(false);
   const knots = useMemo(() => listKnots(), []);
 

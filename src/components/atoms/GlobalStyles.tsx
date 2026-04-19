@@ -1,13 +1,14 @@
 /**
  * Global `<style>` block: font imports, scrollbar styling, card/tutorial/
- * narrative keyframes, and the corresponding animation classes. Reads
- * from the mutable `C` palette singleton so palette swaps reflow the
- * rules on the next render.
+ * narrative keyframes, and the corresponding animation classes. Subscribes
+ * to the current palette via `usePalette()` so the rules reflow on the
+ * next render after the user switches preset.
  */
 
-import { C } from "../../lib/colors";
+import { usePalette } from "../../stores/settings-store";
 
 export function GlobalStyles() {
+  const C = usePalette();
   return (
     <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');

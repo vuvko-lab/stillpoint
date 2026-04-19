@@ -11,9 +11,9 @@
 
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { C } from "../../lib/colors";
 import type { HexColor } from "../../lib/colors";
 import type { Card } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
@@ -58,6 +58,7 @@ export function CardComp({
   animDelay = 0,
   tutGlow = false,
 }: CardCompProps) {
+  const C = usePalette();
   const isCrew = card.type === "CREW";
   const zones = [...card.zones];
   if (!zones.includes("docks")) zones.push("docks");

@@ -7,8 +7,8 @@
 
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { C } from "../../lib/colors";
 import type { Card, GameState, Slot, Zone } from "../../lib/types";
+import { usePalette } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
@@ -36,6 +36,7 @@ export function SlotNode({
   onPlace,
   tutTarget = false,
 }: SlotNodeProps) {
+  const C = usePalette();
   const [expanded, setExpanded] = useState(false);
   const sk = `${zone.id}:${slotIdx}`;
   const occupied = state.usedSlots[sk];
