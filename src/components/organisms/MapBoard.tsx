@@ -1,8 +1,10 @@
 /**
- * Spatial board view — the Helene backdrop with zones positioned by
- * percentage. Each zone shows a color-coded label, optional faction pip
- * strip, a color picker, and a row of slot nodes. Tutorial highlights
- * raise the targeted zone above the dim overlay.
+ * Spatial board view — blueprint-style topographic render of Helene with
+ * zones positioned by percentage. A repeating-linear-gradient grid + four
+ * corner L-brackets frame the board as a technical drawing; the contour
+ * PNG (pre-rendered from the raw NASA JPG) supplies the elevation lines.
+ * Zone labels sit above the overlays; tutorial highlights raise their
+ * target above the frame chrome.
  */
 
 import type { HexColor } from "../../lib/colors";
@@ -11,10 +13,83 @@ import { ZONES } from "../../lib/game-data";
 import { getZoneSlots } from "../../lib/game-logic";
 import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
-import { HELENE_BG } from "../../assets/helene-bg";
+import heleneContour from "../../assets/images/helene-contour.png";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
+
+const FRAME_COLOR = "rgba(80, 160, 230, 0.3)";
+const GRID_MINOR = "rgba(60, 130, 200, 0.08)";
+const GRID_MAJOR = "rgba(60, 130, 200, 0.05)";
+const GRID_BG = `
+  repeating-linear-gradient(0deg, ${GRID_MINOR} 0 1px, transparent 1px 40px),
+  repeating-linear-gradient(90deg, ${GRID_MINOR} 0 1px, transparent 1px 40px),
+  repeating-linear-gradient(0deg, ${GRID_MAJOR} 0 1px, transparent 1px 200px),
+  repeating-linear-gradient(90deg, ${GRID_MAJOR} 0 1px, transparent 1px 200px)
+`;
+
+const CORNER_SIZE = 14;
+const CORNER_WIDTH = 1.5;
+const CORNER_INSET = 6;
+
+function Corner({
+  position,
+}: {
+  position: "tl" | "tr" | "bl" | "br";
+}) {
+  const base = {
+    position: "absolute" as const,
+    width: CORNER_SIZE,
+    height: CORNER_SIZE,
+    borderColor: FRAME_COLOR,
+    borderStyle: "solid",
+    pointerEvents: "none" as const,
+    zIndex: 3,
+  };
+  if (position === "tl")
+    return (
+      <div
+        style={{
+          ...base,
+          top: CORNER_INSET,
+          left: CORNER_INSET,
+          borderWidth: `${CORNER_WIDTH}px 0 0 ${CORNER_WIDTH}px`,
+        }}
+      />
+    );
+  if (position === "tr")
+    return (
+      <div
+        style={{
+          ...base,
+          top: CORNER_INSET,
+          right: CORNER_INSET,
+          borderWidth: `${CORNER_WIDTH}px ${CORNER_WIDTH}px 0 0`,
+        }}
+      />
+    );
+  if (position === "bl")
+    return (
+      <div
+        style={{
+          ...base,
+          bottom: CORNER_INSET,
+          left: CORNER_INSET,
+          borderWidth: `0 0 ${CORNER_WIDTH}px ${CORNER_WIDTH}px`,
+        }}
+      />
+    );
+  return (
+    <div
+      style={{
+        ...base,
+        bottom: CORNER_INSET,
+        right: CORNER_INSET,
+        borderWidth: `0 ${CORNER_WIDTH}px ${CORNER_WIDTH}px 0`,
+      }}
+    />
+  );
+}
 
 interface ZonePos {
   x: number;
@@ -57,9 +132,8 @@ export function MapBoard({
         position: "relative",
         borderRadius: 10,
         overflow: "hidden",
-        backgroundImage: `url(${HELENE_BG})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
+        background: "#070e1c",
+        border: `1px solid ${FRAME_COLOR}`,
         minHeight: 0,
       }}
     >
@@ -67,28 +141,24 @@ export function MapBoard({
         style={{
           position: "absolute",
           inset: 0,
-          background: `linear-gradient(135deg, ${C.bg}dd 0%, ${C.bg}aa 30%, ${C.bg}99 60%, ${C.bg}bb 100%)`,
-          mixBlendMode: "normal",
-        }}
-      />
-      {/* Asymmetric darken over Helene's lit upper-right surface so the
-          Corporate zone labels/slots stay legible. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(circle at 82% 18%, ${C.bg}ee 0%, ${C.bg}bb 20%, ${C.bg}66 38%, transparent 55%)`,
+          backgroundImage: `url(${heleneContour})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          pointerEvents: "none",
         }}
       />
       <div
         style={{
           position: "absolute",
           inset: 0,
-          opacity: 0.04,
-          backgroundImage: `radial-gradient(${C.pri} 1px, transparent 1px)`,
-          backgroundSize: "32px 32px",
+          background: GRID_BG,
+          pointerEvents: "none",
         }}
       />
+      <Corner position="tl" />
+      <Corner position="tr" />
+      <Corner position="bl" />
+      <Corner position="br" />
 
       {ZONES.map((zone) => {
         const pos = ZONE_POS[zone.id];
