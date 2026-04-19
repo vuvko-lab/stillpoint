@@ -5,13 +5,24 @@
  * the parent through callback props.
  */
 
-import type { GameState } from "../../lib/types";
+import type { GameState, GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
+
+const COST_TINT = "#e8944a22";
+
+function splitOnArrow(parts: GlyphPart[]): {
+  cost: GlyphPart[];
+  reward: GlyphPart[];
+} {
+  const i = parts.findIndex((p) => typeof p === "string" && p.trim() === "=>");
+  if (i < 0) return { cost: [], reward: parts };
+  return { cost: parts.slice(0, i), reward: parts.slice(i + 1) };
+}
 
 interface RightPanelProps {
   state: GameState;
@@ -36,7 +47,7 @@ export function RightPanel({
   return (
     <div
       style={{
-        width: 178,
+        width: 267,
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
@@ -224,6 +235,9 @@ export function RightPanel({
       </div>
       {s.market.map((c) => {
         const ok = canBuy && s.req >= (c.rc ?? Infinity);
+        const isCrew = c.type === "CREW";
+        const { cost: dispCost, reward: dispReward } = splitOnArrow(c.disp);
+        const hasCost = dispCost.length > 0;
         return (
           <Tip key={c.id} block tip={c.tip}>
             <div
@@ -231,40 +245,175 @@ export function RightPanel({
               data-market-ok={ok ? "true" : "false"}
               onClick={() => ok && onBuy(c.id)}
               style={{
-                padding: "6px 8px",
-                background: C.bg1,
-                borderRadius: 6,
+                background: C.bg2,
+                borderRadius: 8,
                 width: "100%",
+                overflow: "hidden",
                 border: `1px solid ${ok ? C.pri + "55" : C.bd}`,
+                boxShadow: `0 2px 8px ${C.bg}66`,
                 cursor: ok ? "pointer" : "default",
-                opacity: ok ? 1 : 0.4,
+                opacity: ok ? 1 : 0.45,
                 transition: "all 0.15s",
               }}
             >
+              {/* Name + OH */}
               <div
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  padding: "6px 8px 3px",
                 }}
               >
-                <span style={{ fontSize: 13, fontWeight: 600, color: C.pri5 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: C.pri5 }}>
                   {c.name}
                 </span>
-                <Diamond value={c.oh} size={18} />
+                <Diamond value={c.oh} size={20} />
               </div>
-              <div style={{ fontSize: 11 }}>
-                <RenderGlyphs parts={c.disp} />
-              </div>
+              {/* Badge + RC */}
               <div
                 style={{
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: C.pri,
-                  marginTop: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0 8px 4px",
                 }}
               >
-                <Diamond value={c.rc ?? 0} size={16} />
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    padding: "1px 5px",
+                    borderRadius: 3,
+                    background: isCrew ? c.accent + "33" : C.warn1 + "22",
+                    color: isCrew ? c.accent : C.warn1,
+                    border: `1px solid ${isCrew ? c.accent + "55" : C.warn1 + "33"}`,
+                  }}
+                >
+                  {isCrew ? "★ CREW" : "OPP"}
+                </span>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 3,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: C.pri,
+                  }}
+                >
+                  <Diamond value={c.rc ?? 0} size={14} />
+                </span>
+              </div>
+              {/* Dispatch bar */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "stretch",
+                  background: C.tn2 + "cc",
+                  minHeight: 30,
+                  borderTop: `1px solid ${C.tn3}44`,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 800,
+                    color: C.pri,
+                    letterSpacing: "0.06em",
+                    padding: "0 0 0 8px",
+                    display: "flex",
+                    alignItems: "center",
+                    opacity: 0.85,
+                  }}
+                >
+                  DISP
+                </div>
+                {hasCost && (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 2,
+                      padding: "3px 6px",
+                      marginLeft: 6,
+                      background: COST_TINT,
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    <RenderGlyphs parts={dispCost} size="16px" />
+                  </div>
+                )}
+                {hasCost && (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: "0 3px",
+                      color: C.muted,
+                      fontSize: 11,
+                    }}
+                  >
+                    ▸
+                  </div>
+                )}
+                <div
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                    padding: hasCost ? "3px 6px 3px 0" : "3px 8px 3px 6px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <RenderGlyphs parts={dispReward} size="16px" />
+                </div>
+              </div>
+              {/* Log bar */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                  background: C.tn0 + "dd",
+                  borderTop: `1px solid ${C.tn3}33`,
+                  padding: "3px 8px",
+                  minHeight: 26,
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 9,
+                    fontWeight: 800,
+                    color: C.muted,
+                    letterSpacing: "0.06em",
+                    opacity: 0.85,
+                  }}
+                >
+                  LOG
+                </span>
+                {c.logE ? (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 2,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <RenderGlyphs parts={c.logE} size="16px" />
+                  </span>
+                ) : (
+                  <span style={{ fontSize: 11, color: C.muted }}>—</span>
+                )}
               </div>
             </div>
           </Tip>
