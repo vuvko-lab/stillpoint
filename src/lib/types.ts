@@ -73,6 +73,13 @@ export interface GameState {
   cycle: number;
   phase: GamePhase;
   tutStep: number;
+  /**
+   * Canonical list of every card the player owns — the union of crew +
+   * all starters + every market card purchased. Only mutated on buy /
+   * burn, not on pile transitions, so `calcOH` can read a single list
+   * instead of walking every pile and deduping.
+   */
+  collection: Card[];
   crew: Card[];
   deck: Card[];
   discard: Card[];
@@ -154,10 +161,11 @@ export interface Card {
   title?: string;
   /** Zone ids this card may be dispatched to; docks accepts anything. */
   zones: string[];
-  /** Overhead — maintenance cost paid in Money at each sync. */
-  oh: number;
-  /** Reserve cost for market cards (undefined for starters/crew). */
-  rc?: number;
+  /**
+   * Requisition cost. Paid in Req to acquire a market card, and paid
+   * in Money at each sync as the card's overhead contribution.
+   */
+  rc: number;
   disp: GlyphPart[];
   dispatchFn: StateFn;
   dispatchOptional?: boolean;

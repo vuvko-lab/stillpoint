@@ -56,8 +56,8 @@ export interface NewCardInput {
   name: string;
   title?: string;
   zones: string[];
-  oh: number;
-  rc?: number;
+  /** Requisition cost — market buy price in Req, sync overhead in Money. */
+  rc: number;
   accent: HexColor;
   dispatch: DispatchSpec;
   log: Effect;
@@ -75,7 +75,6 @@ export function newCard(input: NewCardInput): Card {
     name,
     title,
     zones,
-    oh,
     rc,
     accent,
     dispatch,
@@ -120,7 +119,7 @@ export function newCard(input: NewCardInput): Card {
     type,
     name,
     zones,
-    oh,
+    rc,
     disp,
     dispatchFn,
     logE,
@@ -129,7 +128,6 @@ export function newCard(input: NewCardInput): Card {
     tip,
   };
   if (title !== undefined) card.title = title;
-  if (rc !== undefined) card.rc = rc;
   if (dispatchOptional) card.dispatchOptional = true;
   if (dispatchCheck) card.dispatchCheck = dispatchCheck;
   if (dispatchOptions) card.dispatchOptions = dispatchOptions;

@@ -234,7 +234,7 @@ export function RightPanel({
         MARKET
       </div>
       {s.market.map((c) => {
-        const ok = canBuy && s.req >= (c.rc ?? Infinity);
+        const ok = canBuy && s.req >= c.rc;
         const isCrew = c.type === "CREW";
         const { cost: dispCost, reward: dispReward } = splitOnArrow(c.disp);
         const hasCost = dispCost.length > 0;
@@ -256,7 +256,7 @@ export function RightPanel({
                 transition: "all 0.15s",
               }}
             >
-              {/* Name + OH */}
+              {/* Name + Requisition cost */}
               <div
                 style={{
                   display: "flex",
@@ -268,17 +268,12 @@ export function RightPanel({
                 <span style={{ fontSize: 13, fontWeight: 700, color: C.pri5 }}>
                   {c.name}
                 </span>
-                <Diamond value={c.oh} size={20} />
+                <Tip tip={`Requisition cost: ${c.rc} (Req to buy / Money per sync)`}>
+                  <Diamond value={c.rc} size={20} />
+                </Tip>
               </div>
-              {/* Badge + RC */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "0 8px 4px",
-                }}
-              >
+              {/* Badge */}
+              <div style={{ padding: "0 8px 4px" }}>
                 <span
                   style={{
                     fontSize: 9,
@@ -293,18 +288,6 @@ export function RightPanel({
                 >
                   {isCrew ? "★ CREW" : "OPP"}
                 </span>
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 3,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: C.pri,
-                  }}
-                >
-                  <Diamond value={c.rc ?? 0} size={14} />
-                </span>
               </div>
               {/* Dispatch bar */}
               <div
@@ -312,53 +295,67 @@ export function RightPanel({
                   display: "flex",
                   alignItems: "stretch",
                   background: C.tn2 + "cc",
-                  minHeight: 30,
+                  minHeight: 32,
                   borderTop: `1px solid ${C.tn3}44`,
                 }}
               >
                 <div
                   style={{
                     fontSize: 9,
-                    fontWeight: 800,
-                    color: C.pri,
-                    letterSpacing: "0.06em",
-                    padding: "0 0 0 8px",
+                    fontWeight: 700,
+                    color: C.muted,
+                    letterSpacing: "0.05em",
+                    padding: "4px 0 4px 8px",
                     display: "flex",
                     alignItems: "center",
-                    opacity: 0.85,
                   }}
                 >
                   DISP
                 </div>
                 {hasCost && (
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 2,
-                      padding: "3px 6px",
-                      marginLeft: 6,
-                      background: COST_TINT,
-                      fontSize: 12,
-                      fontWeight: 700,
-                    }}
-                  >
-                    <RenderGlyphs parts={dispCost} size="16px" />
-                  </div>
-                )}
-                {hasCost && (
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: "0 3px",
-                      color: C.muted,
-                      fontSize: 11,
-                    }}
-                  >
-                    ▸
-                  </div>
+                  <>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 2,
+                        padding: "4px 5px",
+                        marginLeft: 5,
+                        background: COST_TINT,
+                        borderRadius: "3px 0 0 3px",
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      <RenderGlyphs parts={dispCost} size="19px" />
+                    </div>
+                    <div
+                      style={{
+                        width: 18,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: `linear-gradient(to right, #e8944a18, transparent)`,
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 10 14"
+                        width="8"
+                        height="12"
+                        style={{ display: "block" }}
+                      >
+                        <path
+                          d="M2 1 L8 7 L2 13"
+                          fill="none"
+                          stroke={C.dim}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
+                  </>
                 )}
                 <div
                   style={{
@@ -366,13 +363,13 @@ export function RightPanel({
                     display: "flex",
                     alignItems: "center",
                     gap: 2,
-                    padding: hasCost ? "3px 6px 3px 0" : "3px 8px 3px 6px",
+                    padding: hasCost ? "4px 6px 4px 0" : "4px 6px 4px 5px",
                     fontSize: 12,
                     fontWeight: 700,
                     flexWrap: "wrap",
                   }}
                 >
-                  <RenderGlyphs parts={dispReward} size="16px" />
+                  <RenderGlyphs parts={dispReward} size="19px" />
                 </div>
               </div>
               {/* Log bar */}
@@ -380,37 +377,26 @@ export function RightPanel({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 4,
+                  gap: 3,
                   background: C.tn0 + "dd",
-                  borderTop: `1px solid ${C.tn3}33`,
-                  padding: "3px 8px",
-                  minHeight: 26,
+                  padding: "4px 8px",
+                  fontSize: 12,
+                  fontWeight: 700,
                 }}
               >
                 <span
                   style={{
                     fontSize: 9,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     color: C.muted,
-                    letterSpacing: "0.06em",
-                    opacity: 0.85,
+                    letterSpacing: "0.05em",
+                    marginRight: 2,
                   }}
                 >
                   LOG
                 </span>
                 {c.logE ? (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 2,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <RenderGlyphs parts={c.logE} size="16px" />
-                  </span>
+                  <RenderGlyphs parts={c.logE} size="19px" />
                 ) : (
                   <span style={{ fontSize: 11, color: C.muted }}>—</span>
                 )}

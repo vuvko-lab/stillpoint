@@ -56,7 +56,7 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
   const rng = seededRand(seed);
   const primaryZone = card.zones[0] ?? "market";
   const zc = zoneColors[primaryZone] ?? "#888";
-  const oh = Math.max(1, card.oh || 1);
+  const oh = Math.max(1, card.rc || 1);
   const isCrew = card.type === "CREW";
   const W = ART_W;
   const H = ART_H;

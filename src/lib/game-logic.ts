@@ -35,6 +35,7 @@ export function initState(): GameState {
     cycle: 0,
     phase: "tutorial",
     tutStep: 0,
+    collection: [...CREW, ...OPP].map((c) => ({ ...c })),
     crew: CREW.map((c) => ({ ...c })),
     deck: [...OPP].sort(() => Math.random() - 0.5),
     discard: [],
@@ -162,15 +163,9 @@ function stripActive(j: ActiveJob): Job {
   return rest;
 }
 
-/** Total overhead — crew + every OPP in deck/hand/discard/logged. */
+/** Total overhead — sum of Requisition cost across every owned card. */
 export function calcOH(s: GameState): number {
-  let t = 0;
-  for (const c of s.crew) t += c.oh;
-  for (const c of s.deck) t += c.oh;
-  for (const c of s.discard) t += c.oh;
-  for (const c of s.hand) if (c.type === "OPP") t += c.oh;
-  for (const c of s.logged) if (c.type === "OPP") t += c.oh;
-  return t;
+  return s.collection.reduce((t, c) => t + c.rc, 0);
 }
 
 /**
@@ -363,27 +358,31 @@ export function buyCard(s: GameState, id: string): GameState {
     if (t.req < 2 || t.reserveBought >= t.reserveMax) return t;
     t.req -= 2;
     t.reserveBought++;
-    t.discard.push({
+    const reserveCard: Card = {
       id: `res${Date.now()}`,
       type: "OPP",
       name: "Supply Req.",
       zones: ["market", "connect", "docks"],
-      oh: 2,
+      rc: 2,
       disp: ["+1", ["P"]],
       dispatchFn: (s2) => ({ ...s2, parts: s2.parts + 1 }),
       logE: ["+1", ["M"]],
       logFn: (s2) => ({ ...s2, credits: s2.credits + 1 }),
       accent: C.dim,
       tip: "Reserve card. Dispatch for Parts, Log for Money.",
-    });
+    };
+    t.discard.push(reserveCard);
+    t.collection = [...t.collection, reserveCard];
     t.log = [...t.log, `⊕ Supply Req. (2R)`];
   } else {
     const i = t.market.findIndex((c) => c.id === id);
     if (i === -1) return t;
     const c = t.market[i];
-    if (c.rc === undefined || t.req < c.rc) return t;
+    if (t.req < c.rc) return t;
     t.req -= c.rc;
-    t.discard.push({ ...c, id: `${c.id}_${Date.now()}` });
+    const bought: Card = { ...c, id: `${c.id}_${Date.now()}` };
+    t.discard.push(bought);
+    t.collection = [...t.collection, bought];
     t.market = t.market.filter((_, j) => j !== i);
     t.log = [...t.log, `⊕ ${c.name} (${c.rc}R)`];
   }

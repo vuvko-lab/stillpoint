@@ -175,7 +175,7 @@ export function CardComp({
             >
               {card.name}
             </div>
-            <Diamond value={card.oh} size={22} />
+            <Diamond value={card.rc} size={22} />
           </div>
 
           {/* Badge + zone strip row */}
