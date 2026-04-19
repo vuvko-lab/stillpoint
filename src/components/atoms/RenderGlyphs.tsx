@@ -7,7 +7,13 @@
  * the standard cost→reward separator.
  */
 
-import { ACTION_ICONS, RESOURCE_ICONS } from "./icons";
+import {
+  ACTION_ICONS,
+  FACTION_META,
+  IconInfluence,
+  RESOURCE_ICONS,
+  type FactionKey,
+} from "./icons";
 import type { GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "./Tip";
@@ -17,10 +23,26 @@ interface RenderGlyphsProps {
   size?: string | number;
 }
 
+/** Parse a 2-char influence code like "corp+" → {faction, mode}. */
+function parseInf(
+  code: string,
+): { faction: FactionKey; mode: "gain" | "spend" } | null {
+  if (!code.endsWith("+") && !code.endsWith("-")) return null;
+  const faction = code.slice(0, -1) as FactionKey;
+  if (!(faction in FACTION_META)) return null;
+  return { faction, mode: code.endsWith("+") ? "gain" : "spend" };
+}
+
 export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
   const C = usePalette();
   if (!parts || !parts.length)
     return <span style={{ color: C.muted }}>—</span>;
+  const pxSize =
+    typeof size === "number"
+      ? size
+      : size.endsWith("em")
+        ? Math.round(parseFloat(size) * 16)
+        : parseInt(size, 10) || 18;
 
   return (
     <>
@@ -28,6 +50,29 @@ export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
         if (Array.isArray(p)) {
           const code = p[0] as string;
           const n = p.length >= 2 ? (p[1] as number) : undefined;
+          const inf = parseInf(code);
+          if (inf) {
+            const meta = FACTION_META[inf.faction];
+            const tipText = `${inf.mode === "gain" ? "Gain" : "Spend"} ${meta.name} influence — ${meta.desc}`;
+            return (
+              <Tip key={i} tip={tipText}>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  <IconInfluence
+                    faction={inf.faction}
+                    color={meta.color}
+                    mode={inf.mode}
+                    size={pxSize}
+                  />
+                </span>
+              </Tip>
+            );
+          }
           const reg = RESOURCE_ICONS[code] ?? ACTION_ICONS[code];
           if (reg) {
             const Ic = reg.comp;

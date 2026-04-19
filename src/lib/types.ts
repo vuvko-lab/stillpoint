@@ -17,8 +17,17 @@ import type { HexColor, ResourceKey } from "./colors";
 
 export type ActionKey = "D" | "X" | "Z" | "W" | "A" | "V";
 
-/** Tag usable in a glyph tuple: a resource, an action, or "R" (Requisition). */
-export type GlyphTag = ResourceKey | ActionKey | "R";
+/** Two-char faction-influence codes — gain (`+`) or spend (`-`). */
+export type InfluenceGlyph =
+  | "corp+"
+  | "corp-"
+  | "local+"
+  | "local-"
+  | "explore+"
+  | "explore-";
+
+/** Tag usable in a glyph tuple: a resource, an action, or a faction influence. */
+export type GlyphTag = ResourceKey | ActionKey | InfluenceGlyph;
 
 /**
  * A single visual fragment in a dispatch/log/reward array.

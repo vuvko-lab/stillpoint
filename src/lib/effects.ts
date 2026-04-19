@@ -91,10 +91,10 @@ export const addActions = (n: number): Effect => ({
 
 // ── Influence (clamped to 5) ───────────────────────────────────────────
 
-const INF_SHORT: Record<InfluenceKey, string> = {
-  corpInf: "Corp",
-  localInf: "Local",
-  explorerInf: "Exp",
+const INF_FACTION: Record<InfluenceKey, "corp" | "local" | "explore"> = {
+  corpInf: "corp",
+  localInf: "local",
+  explorerInf: "explore",
 };
 
 const INF_LONG: Record<InfluenceKey, string> = {
@@ -103,11 +103,24 @@ const INF_LONG: Record<InfluenceKey, string> = {
   explorerInf: "Explorer",
 };
 
-export const addInf = (key: InfluenceKey, n = 1): Effect => ({
-  fn: (s) => ({ ...s, [key]: Math.min(5, s[key] + n) }),
-  glyph: [`${signed(n)} ${INF_SHORT[key]} inf`],
-  tip: `${signed(n)} ${INF_LONG[key]} influence`,
-});
+export const addInf = (key: InfluenceKey, n = 1): Effect => {
+  const faction = INF_FACTION[key];
+  const code = n >= 0 ? (`${faction}+` as const) : (`${faction}-` as const);
+  return {
+    fn: (s) => ({ ...s, [key]: Math.min(5, s[key] + n) }),
+    glyph: [[code]],
+    tip: `${signed(n)} ${INF_LONG[key]} influence`,
+  };
+};
+
+export const spendInf = (key: InfluenceKey, n = 1): Effect => {
+  const faction = INF_FACTION[key];
+  return {
+    fn: (s) => ({ ...s, [key]: Math.max(0, s[key] - n) }),
+    glyph: [[`${faction}-` as const]],
+    tip: `-${n} ${INF_LONG[key]} influence`,
+  };
+};
 
 // ── Deck atoms ─────────────────────────────────────────────────────────
 
