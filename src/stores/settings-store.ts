@@ -25,7 +25,7 @@ export type PanelAnim = "slide" | "faderise" | "curtain";
 export const DEFAULT_ZONE_COLORS: Record<string, HexColor> = {
   corp: "#d7ac61",
   local: "#47d5a6",
-  explore: "#4077d1",
+  explore: "#a86dd9",
   market: "#e8944a",
   connect: "#a86dd9",
   shop: "#8ba85c",

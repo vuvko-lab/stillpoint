@@ -260,11 +260,30 @@ Five presets: Default (indigo/ice), Amber (slate/orange), GitHub (dark/blue), Vi
 |------|--------------|-----|
 | Corporate | Amber | `#d7ac61` |
 | Locals | Green | `#47d5a6` |
-| Explorers | Blue | `#4077d1` |
+| Explorers | Purple | `#a86dd9` |
 | Open Market | Orange | `#e8944a` |
 | Connections | Purple | `#a86dd9` |
 | Workshop | Olive | `#8ba85c` |
 | Docks | Coral | `#d45b5b` |
+
+## Icon attribution
+
+Resource, faction, and zone SVG paths in [src/components/atoms/icons.tsx](src/components/atoms/icons.tsx) are from [game-icons.net](https://game-icons.net/), licensed **CC BY 3.0**. Credit each artist per the game-icons.net page, e.g. soldering-iron is Caro Asercion: <https://game-icons.net/1x1/caro-asercion/soldering-iron.html>. Current icons (artist noted inline in icons.tsx):
+
+| Game concept | Icon | Artist | game-icons.net slug |
+| --- | --- | --- | --- |
+| Scrap (S) | bouncing-spring | Lorc | `lorc/bouncing-spring` |
+| Parts (P) | pokecog | Delapouite | `delapouite/pokecog` |
+| Credits (M) | credits-currency | Skoll | `skoll/credits-currency` |
+| Corporate faction | riposte | Lorc | `lorc/riposte` |
+| Locals faction | divided-square | Delapouite | `delapouite/divided-square` |
+| Explorers faction | microscope | Delapouite | `delapouite/microscope` |
+| Open Market zone | defense-satellite | Delapouite | `delapouite/defense-satellite` |
+| Connections zone | shaking-hands | Delapouite | `delapouite/shaking-hands` |
+| Workshop zone | soldering-iron | Caro Asercion | `caro-asercion/soldering-iron` |
+| Docks zone | life-buoy | Delapouite | `delapouite/life-buoy` |
+
+When adding a new game-icons.net asset: keep the 512×512 viewBox, drop the pattern-fill `<rect>` + `<g>` boilerplate, note the artist in an inline comment above the path constant, and add a row to the table above. Tech, Req, and the action family (Draw/Burn/Discard/Cycle/Action/Progress) are hand-authored 16×16 silhouettes and require no attribution.
 
 ## Card Layout (D:I-Inspired)
 

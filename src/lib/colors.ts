@@ -202,14 +202,14 @@ export const DEFAULT_TEXT: HexColor = PRESETS.default.pri5;
 export const FC = {
   corp: "#d7ac61",
   local: "#47d5a6",
-  explore: "#4077d1",
+  explore: "#a86dd9",
 } as const;
 
 /** Faction identity, darker step (for slot gates / borders). */
 export const FC0 = {
   corp: "#a87a2a",
   local: "#22946e",
-  explore: "#21498a",
+  explore: "#6d3fa0",
 } as const;
 
 export type ResourceKey = "S" | "P" | "T" | "M" | "R";

@@ -13,6 +13,7 @@ import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { ZONE_ICONS } from "../atoms/icons";
 
 interface ZonePanelProps {
   zone: Zone;
@@ -79,8 +80,21 @@ export function ZonePanel({
               marginBottom: 2,
             }}
           >
-            <span style={{ fontSize: 15, fontWeight: 700, color: zc }}>
-              {zone.icon} {zone.name}
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: 15,
+                fontWeight: 700,
+                color: zc,
+              }}
+            >
+              {(() => {
+                const Ic = ZONE_ICONS[zone.id];
+                return Ic ? <Ic color={zc} size="16px" /> : null;
+              })()}
+              {zone.name}
             </span>
             <ZoneColorPicker
               zoneId={zone.id}

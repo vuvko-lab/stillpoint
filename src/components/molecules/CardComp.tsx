@@ -20,22 +20,13 @@ import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardArt } from "../atoms/CardArt";
+import { ZONE_ICONS } from "../atoms/icons";
 
 export const CARD_W = 200;
 export const CARD_H = 280;
 export const PEEK_HIDE = 80;
 
 const COST_TINT = "#e8944a22";
-
-const ZONE_ICONS: Record<string, string> = {
-  corp: "🏛",
-  local: "👥",
-  explore: "🔭",
-  market: "🏪",
-  connect: "🤝",
-  shop: "⚒",
-  docks: "⚓",
-};
 
 export type CardAnim = "" | "deal" | "dispatch" | "log";
 
@@ -237,7 +228,7 @@ export function CardComp({
           >
             {zones.map((z) => {
               const zc = zoneColors[z] || "#888";
-              const icon = ZONE_ICONS[z] || "?";
+              const Ic = ZONE_ICONS[z];
               return (
                 <Tip key={z} tip={`Zone: ${z}`}>
                   <div
@@ -255,7 +246,7 @@ export function CardComp({
                       lineHeight: 1,
                     }}
                   >
-                    {icon}
+                    {Ic ? <Ic color={zc} size="13px" /> : "?"}
                   </div>
                 </Tip>
               );

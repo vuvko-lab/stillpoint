@@ -14,22 +14,22 @@ import type { TutHighlight } from "../../stores/ui-store";
 import { HELENE_BG } from "../../assets/helene-bg";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { ZONE_ICONS } from "../atoms/icons";
 
 interface ZonePos {
   x: number;
   y: number;
   label: string;
-  icon: string;
 }
 
 const ZONE_POS: Record<string, ZonePos> = {
-  explore: { x: 10, y: 6, label: "EXPLORERS", icon: "🔭" },
-  corp: { x: 70, y: 4, label: "CORPORATE", icon: "🏛" },
-  local: { x: 4, y: 40, label: "LOCALS", icon: "👥" },
-  connect: { x: 36, y: 36, label: "CONNECTIONS", icon: "🤝" },
-  market: { x: 66, y: 36, label: "OPEN MARKET", icon: "🏪" },
-  shop: { x: 10, y: 70, label: "WORKSHOP", icon: "⚒" },
-  docks: { x: 40, y: 70, label: "DOCKS", icon: "⚓" },
+  explore: { x: 10, y: 6, label: "EXPLORERS" },
+  corp: { x: 70, y: 4, label: "CORPORATE" },
+  local: { x: 4, y: 40, label: "LOCALS" },
+  connect: { x: 36, y: 36, label: "CONNECTIONS" },
+  market: { x: 66, y: 36, label: "OPEN MARKET" },
+  shop: { x: 10, y: 70, label: "WORKSHOP" },
+  docks: { x: 40, y: 70, label: "DOCKS" },
 };
 
 interface MapBoardProps {
@@ -114,6 +114,9 @@ export function MapBoard({
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span
                 style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
                   fontSize: 12,
                   fontWeight: 700,
                   color: zc,
@@ -122,7 +125,11 @@ export function MapBoard({
                   whiteSpace: "nowrap",
                 }}
               >
-                {pos.icon} {pos.label}
+                {(() => {
+                  const Ic = ZONE_ICONS[zone.id];
+                  return Ic ? <Ic color={zc} size="14px" /> : null;
+                })()}
+                {pos.label}
               </span>
               {isFaction && (
                 <div style={{ display: "flex", gap: 3 }}>
