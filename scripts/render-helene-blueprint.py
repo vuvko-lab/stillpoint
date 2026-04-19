@@ -2,39 +2,89 @@
 One-shot: render a blueprint-style contour map of Helene from the raw JPG.
 
 Implements the marching-squares pipeline from docs/contour-blueprint-SKILL.md:
- - Scalar field = luminance of the source image.
- - 20 contour levels, step=4 (cell size in source pixels).
+ - Scalar field = gamma-lifted luminance of the source image.
+ - 28 contour levels, step=4 (cell size in render-resolution pixels).
  - Hybrid render: filled elevation bands underneath, contour lines on top.
  - Major every 5th line, thicker + brighter.
+ - Rendered at 2× supersample then Lanczos-downsampled for antialiased edges.
+ - Fill bands get a light gaussian blur so elevation tinting reads smooth
+   rather than as blocky cells.
 
-Output: src/assets/images/helene-contour.png (1040x1040, blueprint base baked in).
+Output: src/assets/images/helene-contour.webp (OUTPUT_SIZE², blueprint baked).
 """
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import os
 
 SRC = "src/assets/images/PIA12773~orig.jpg"
-DST = "src/assets/images/helene-contour.png"
+DST = "src/assets/images/helene-contour.webp"
 
-STEP = 4
-LEVELS = 20
+# Final output size. Rendering happens at OUTPUT_SIZE*SUPERSAMPLE, then we
+# Lanczos-downsample to OUTPUT_SIZE for antialiased contour lines.
+OUTPUT_SIZE = 2048
+SUPERSAMPLE = 2
+RENDER_SIZE = OUTPUT_SIZE * SUPERSAMPLE
+
+STEP = 4  # contour grid stride in render-resolution pixels
+LEVELS = 28
+# Fraction of the subject dimension to leave as margin on each side.
+CROP_MARGIN = 0.04
+# Brightness threshold (0..255) used to detect the moon silhouette.
+MOON_THRESHOLD = 10
+# Gamma exponent applied to the normalised luminance before contouring. 0.5
+# pulls up the terminator band (which carries real signal) without inflating
+# the pure-black interior of the unlit hemisphere.
+GAMMA = 0.5
+# Blur radius applied to the elevation-fill layer (in render-res pixels) to
+# soften per-cell colour jumps into smooth gradients.
+FILL_BLUR = 2.5
 
 BG = (7, 14, 28)  # #070e1c
 
 
-def load_field(path):
+def extract_moon(path, size=RENDER_SIZE):
+    """Crop to the moon's square bounding box + margin, rescale, then apply a
+    gamma lift so the terminator zone contributes more contour detail.
+    """
     im = Image.open(path).convert("L")
-    arr = np.asarray(im, dtype=np.float32) / 255.0
+    src = np.asarray(im)
+    mask = src > MOON_THRESHOLD
+    ys, xs = np.where(mask)
+    if ys.size == 0:
+        im = im.resize((size, size), Image.LANCZOS)
+        return np.power(np.asarray(im, dtype=np.float32) / 255.0, GAMMA)
+
+    y0, y1 = ys.min(), ys.max()
+    x0, x1 = xs.min(), xs.max()
+    subject_side = max(y1 - y0, x1 - x0)
+    pad = int(subject_side * CROP_MARGIN)
+    side = subject_side + pad * 2
+
+    cx = (x0 + x1) // 2
+    cy = (y0 + y1) // 2
+    sh, sw = src.shape
+    side = min(side, min(sw, sh))
+    half = side // 2
+    left = max(0, min(sw - side, cx - half))
+    top = max(0, min(sh - side, cy - half))
+
+    cropped = im.crop((left, top, left + side, top + side))
+    cropped = cropped.resize((size, size), Image.LANCZOS)
+    arr = np.asarray(cropped, dtype=np.float32) / 255.0
+    return np.power(arr, GAMMA)
+
+
+def load_field(path):
+    arr = extract_moon(path)
     h, w = arr.shape
-    cols = (w + STEP - 1) // STEP + 1
-    rows = (h + STEP - 1) // STEP + 1
-    field = np.zeros((rows, cols), dtype=np.float32)
-    for r in range(rows):
-        for c in range(cols):
-            y = min(r * STEP, h - 1)
-            x = min(c * STEP, w - 1)
-            field[r, c] = arr[y, x]
+    # Downsample with stride=STEP; arr is already rescaled to RENDER_SIZE.
+    field = arr[::STEP, ::STEP].copy()
+    # Ensure we cover the far edge — pad one extra row/col by repeating.
+    if field.shape[0] * STEP < h:
+        field = np.vstack([field, arr[h - 1 :: STEP, ::STEP][:1]])
+    if field.shape[1] * STEP < w:
+        field = np.hstack([field, arr[::STEP, w - 1 :: STEP][:, :1]])
     return field, w, h
 
 
@@ -93,40 +143,41 @@ def march(field, threshold, draw, rgba, width):
         draw.line([a, b], fill=rgba, width=width)
 
 
-def fill_bands(field, canvas, w, h):
-    """Fill elevation bands with translucent blueprint-tinted rectangles."""
-    rows, cols = field.shape
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    px = overlay.load()
-    for r in range(rows - 1):
-        for c in range(cols - 1):
-            # Average the 4 corners for this cell's elevation.
-            v = (
-                field[r, c] + field[r, c + 1] + field[r + 1, c] + field[r + 1, c + 1]
-            ) * 0.25
-            # Tint: deep blue at low elevation → paler blue at peaks.
-            rr = int(30 + v * 70)
-            gg = int(70 + v * 120)
-            bb = int(140 + v * 100)
-            aa = int(40 + v * 70)  # 40..110
-            color = (rr, gg, bb, aa)
-            x0 = c * STEP
-            y0 = r * STEP
-            for dy in range(STEP):
-                if y0 + dy >= h:
-                    break
-                for dx in range(STEP):
-                    if x0 + dx >= w:
-                        break
-                    px[x0 + dx, y0 + dy] = color
-    canvas.alpha_composite(overlay)
+def fill_bands(field, w, h):
+    """Build a blurred elevation-fill RGBA overlay sized to (w, h).
+
+    Numpy-vectorised: compute per-cell average, map to tinted colour, upsample
+    by STEP with np.repeat, then apply gaussian blur to erase cell boundaries.
+    """
+    # Per-cell elevation = mean of 4 corners.
+    cell = (
+        field[:-1, :-1] + field[:-1, 1:] + field[1:, :-1] + field[1:, 1:]
+    ) * 0.25
+    # Tint: deep blue at low elevation → paler blue at peaks.
+    r = (30 + cell * 70).astype(np.uint8)
+    g = (70 + cell * 120).astype(np.uint8)
+    b = (140 + cell * 100).astype(np.uint8)
+    a = (40 + cell * 70).astype(np.uint8)
+    rgba = np.stack([r, g, b, a], axis=-1)  # (rows-1, cols-1, 4)
+    # Upsample by STEP with np.repeat, then crop to (h, w) in case of over-shoot.
+    up = np.repeat(np.repeat(rgba, STEP, axis=0), STEP, axis=1)
+    up = up[:h, :w]
+    # Pad if under — fill with the last row/col.
+    if up.shape[0] < h:
+        pad_rows = h - up.shape[0]
+        up = np.vstack([up, np.repeat(up[-1:], pad_rows, axis=0)])
+    if up.shape[1] < w:
+        pad_cols = w - up.shape[1]
+        up = np.hstack([up, np.repeat(up[:, -1:], pad_cols, axis=1)])
+    overlay = Image.fromarray(up, mode="RGBA")
+    return overlay.filter(ImageFilter.GaussianBlur(radius=FILL_BLUR))
 
 
 def main():
     field, w, h = load_field(SRC)
     canvas = Image.new("RGBA", (w, h), BG + (255,))
 
-    fill_bands(field, canvas, w, h)
+    canvas.alpha_composite(fill_bands(field, w, h))
 
     lines_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lines_layer)
@@ -138,12 +189,17 @@ def main():
         bb = int(200 + t * 55)
         a = 0.4 + t * 0.5 if is_major else 0.1 + t * 0.25
         rgba = (rr, gg, bb, int(a * 255))
-        width = 2 if is_major else 1
+        # Widths are in render-resolution px; SUPERSAMPLE=2 means final widths
+        # of ~1px minor / ~2px major after downsample.
+        width = 4 if is_major else 2
         march(field, t, ld, rgba, width)
     canvas.alpha_composite(lines_layer)
 
+    # Antialiased downsample to final output size.
+    final = canvas.resize((OUTPUT_SIZE, OUTPUT_SIZE), Image.LANCZOS)
+
     os.makedirs(os.path.dirname(DST), exist_ok=True)
-    canvas.convert("RGB").save(DST, "PNG", optimize=True)
+    final.convert("RGB").save(DST, "WEBP", quality=88, method=6)
     print(f"wrote {DST} ({os.path.getsize(DST) / 1024:.1f} KiB)")
 
 

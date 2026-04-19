@@ -13,7 +13,7 @@ import { ZONES } from "../../lib/game-data";
 import { getZoneSlots } from "../../lib/game-logic";
 import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
-import heleneContour from "../../assets/images/helene-contour.png";
+import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
@@ -178,6 +178,13 @@ export function MapBoard({
               display: "flex",
               flexDirection: "column",
               gap: 4,
+              padding: "5px 8px 6px",
+              background: `${C.bg}aa`,
+              backdropFilter: "blur(4px)",
+              WebkitBackdropFilter: "blur(4px)",
+              border: `1px solid ${zc}33`,
+              borderLeft: `2px solid ${zc}`,
+              borderRadius: 6,
               zIndex: hasTutTarget ? 815 : 2,
             }}
           >

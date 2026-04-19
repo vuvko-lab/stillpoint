@@ -21,6 +21,7 @@ import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardArt } from "../atoms/CardArt";
 import { ZONE_ICONS } from "../atoms/icons";
+import { CardTooltip } from "./CardTooltip";
 
 export const CARD_W = 200;
 export const CARD_H = 280;
@@ -108,7 +109,7 @@ export function CardComp({
   const hasCost = dispCost.length > 0;
 
   return (
-    <Tip tip={peek ? undefined : card.tip} style={{ flexShrink: 0 }}>
+    <Tip tip={<CardTooltip card={card} />} wide style={{ flexShrink: 0 }}>
       <div
         data-testid={`card-${card.id}`}
         data-card-selected={selected ? "true" : "false"}

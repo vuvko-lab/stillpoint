@@ -43,8 +43,8 @@ No lint script yet — add it when the first `lib/` modules are extracted in Pha
 - [src/index.css](src/index.css) — `@import "tailwindcss";` + minimal global reset
 - [docs/ds4-champollion-gdd.md](docs/ds4-champollion-gdd.md) — Game Design Document (26 sections); **canonical source for lore, balance, full card lists**
 - [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md) — frontend guidelines (Atomic Design); key rules inlined below
-- [src/assets/images/PIA12773~orig.jpg](src/assets/images/PIA12773~orig.jpg) — NASA Cassini Helene reference image (tracked via git LFS). Source for the pre-rendered blueprint contour PNG
-- [src/assets/images/helene-contour.png](src/assets/images/helene-contour.png) — blueprint contour render used as the MapBoard background. Regenerate via `python3 scripts/render-helene-blueprint.py`
+- [src/assets/images/PIA12773~orig.jpg](src/assets/images/PIA12773~orig.jpg) — NASA Cassini Helene reference image (tracked via git LFS). Source for the pre-rendered blueprint contour WebP
+- [src/assets/images/helene-contour.webp](src/assets/images/helene-contour.webp) — blueprint contour render used as the MapBoard background (2048², 2× supersampled, WebP Q88). Regenerate via `python3 scripts/render-helene-blueprint.py`
 
 When the GDD and the prototype conflict, ask the user which wins for the task at hand. The prototype lags the GDD in some places (e.g. only 4 market cards vs. 30 designed).
 
@@ -129,7 +129,7 @@ src/
 └── assets/
     └── images/
         ├── PIA12773~orig.jpg   # NASA Cassini Helene source (LFS)
-        └── helene-contour.png  # blueprint contour render (map bg)
+        └── helene-contour.webp # blueprint contour render (map bg)
 ```
 
 ### State Shape (from prototype's initState)

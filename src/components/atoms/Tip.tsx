@@ -11,10 +11,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { usePalette } from "../../stores/settings-store";
 
 interface TipProps {
-  tip?: string;
+  tip?: ReactNode;
   children: ReactNode;
   style?: CSSProperties;
   block?: boolean;
+  wide?: boolean;
 }
 
 interface TipPos {
@@ -23,7 +24,13 @@ interface TipPos {
   flip: boolean;
 }
 
-export function Tip({ tip, children, style = {}, block = false }: TipProps) {
+export function Tip({
+  tip,
+  children,
+  style = {},
+  block = false,
+  wide = false,
+}: TipProps) {
   const C = usePalette();
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState<TipPos>({ x: 0, y: 0, flip: false });
@@ -69,7 +76,7 @@ export function Tip({ tip, children, style = {}, block = false }: TipProps) {
             left: pos.x,
             top: pos.y,
             transform: pos.flip ? "translate(-50%,0)" : "translate(-50%,-100%)",
-            padding: "5px 10px",
+            padding: wide ? "10px 12px" : "5px 10px",
             borderRadius: 6,
             fontSize: 12,
             fontWeight: 500,
@@ -80,8 +87,9 @@ export function Tip({ tip, children, style = {}, block = false }: TipProps) {
             boxShadow: `0 4px 16px ${C.bg}cc`,
             zIndex: 999,
             pointerEvents: "none",
-            maxWidth: 260,
+            maxWidth: wide ? 340 : 260,
             whiteSpace: "normal",
+            textAlign: "left",
           }}
         >
           {tip}
