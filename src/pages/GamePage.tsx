@@ -76,6 +76,10 @@ export default function GamePage() {
   const setPanelAnim = useSettingsStore((x) => x.setPanelAnim);
   const zoneColors = useSettingsStore((x) => x.zoneColors);
   const setZoneColor = useSettingsStore((x) => x.setZoneColor);
+  const musicVolume = useSettingsStore((x) => x.musicVolume);
+  const musicMuted = useSettingsStore((x) => x.musicMuted);
+  const setMusicVolume = useSettingsStore((x) => x.setMusicVolume);
+  const setMusicMuted = useSettingsStore((x) => x.setMusicMuted);
 
   const actions = useGameActions();
   const {
@@ -163,6 +167,8 @@ export default function GamePage() {
             fontFamily={fontFamily}
             fontSize={fontSize}
             paletteConfig={paletteConfig}
+            musicVolume={musicVolume}
+            musicMuted={musicMuted}
             onClose={() => setShowConfig(false)}
             onRestart={doRestart}
             onChangeFontFamily={setFontFamily}
@@ -170,6 +176,8 @@ export default function GamePage() {
             onChangePanelAnim={onChangePanelAnim}
             onChangePalettePreset={setPalettePreset}
             onChangePaletteCustom={setPaletteCustom}
+            onChangeMusicVolume={setMusicVolume}
+            onChangeMusicMuted={setMusicMuted}
           />
         )}
         {showCredits && <CreditsPanel />}
@@ -211,6 +219,8 @@ export default function GamePage() {
           fontFamily={fontFamily}
           fontSize={fontSize}
           paletteConfig={paletteConfig}
+          musicVolume={musicVolume}
+          musicMuted={musicMuted}
           onClose={() => setShowConfig(false)}
           onRestart={doRestart}
           onChangeFontFamily={setFontFamily}
@@ -218,6 +228,8 @@ export default function GamePage() {
           onChangePanelAnim={onChangePanelAnim}
           onChangePalettePreset={setPalettePreset}
           onChangePaletteCustom={setPaletteCustom}
+          onChangeMusicVolume={setMusicVolume}
+          onChangeMusicMuted={setMusicMuted}
         />
       )}
 

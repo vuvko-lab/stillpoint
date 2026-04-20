@@ -19,6 +19,8 @@ interface ConfigPanelProps {
   fontFamily: string;
   fontSize: number;
   paletteConfig: PaletteConfig;
+  musicVolume: number;
+  musicMuted: boolean;
   onClose: () => void;
   onRestart: () => void;
   onChangeFontFamily: (v: string) => void;
@@ -30,6 +32,8 @@ interface ConfigPanelProps {
     accent: HexColor,
     text: HexColor,
   ) => void;
+  onChangeMusicVolume: (v: number) => void;
+  onChangeMusicMuted: (v: boolean) => void;
 }
 
 type CustomBase = { surface: HexColor; accent: HexColor; text: HexColor };
@@ -53,6 +57,8 @@ export function ConfigPanel({
   fontFamily,
   fontSize,
   paletteConfig,
+  musicVolume,
+  musicMuted,
   onClose,
   onRestart,
   onChangeFontFamily,
@@ -60,6 +66,8 @@ export function ConfigPanel({
   onChangePanelAnim,
   onChangePalettePreset,
   onChangePaletteCustom,
+  onChangeMusicVolume,
+  onChangeMusicMuted,
 }: ConfigPanelProps) {
   const C = usePalette();
   const base = currentCustomBase(paletteConfig);
@@ -265,6 +273,56 @@ export function ConfigPanel({
                 marginBottom: 8,
               }}
             >
+              Music
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
+              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Volume</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={musicVolume}
+                onChange={(e) => onChangeMusicVolume(+e.target.value)}
+                style={{ flex: 1, accentColor: C.pri }}
+              />
+              <span style={{ fontSize: 12, color: C.muted, minWidth: 32 }}>
+                {Math.round(musicVolume * 100)}%
+              </span>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Mute</span>
+              <button
+                onClick={() => onChangeMusicMuted(!musicMuted)}
+                style={{
+                  padding: "4px 8px",
+                  borderRadius: 5,
+                  fontSize: 12,
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                  background: musicMuted ? C.pri + "18" : "transparent",
+                  border: `1px solid ${musicMuted ? C.pri + "66" : C.bd + "44"}`,
+                  color: musicMuted ? C.pri : C.muted,
+                  transition: "all 0.15s",
+                  fontWeight: 500,
+                }}
+              >
+                {musicMuted ? "Muted" : "Enabled"}
+              </button>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: 8,
+              }}
+            >
               Color Palette
             </div>
             <div
@@ -280,10 +338,10 @@ export function ConfigPanel({
                 return (
                   <div
                     key={k}
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}
                   >
                     <span
-                      style={{ fontSize: 12, color: C.dim, minWidth: 50 }}
+                      style={{ fontSize: 12, color: C.dim, minWidth: 44, flexShrink: 0 }}
                     >
                       {label}
                     </span>
@@ -293,9 +351,9 @@ export function ConfigPanel({
                         if (el) (el as HTMLInputElement).click();
                       }}
                       style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 5,
+                        width: 24,
+                        height: 24,
+                        borderRadius: 4,
                         background: val,
                         border: `2px solid ${C.bd}`,
                         cursor: "pointer",
@@ -305,9 +363,12 @@ export function ConfigPanel({
                     />
                     <span
                       style={{
-                        fontSize: 11,
+                        fontSize: 10,
                         color: C.muted,
                         fontFamily: "monospace",
+                        minWidth: 0,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                       }}
                     >
                       {val}

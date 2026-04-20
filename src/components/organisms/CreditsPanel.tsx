@@ -1,8 +1,9 @@
-import { usePalette } from "../../stores/settings-store";
+import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 
 export function CreditsPanel() {
   const C = usePalette();
+  const panelAnim = useSettingsStore((s) => s.panelAnim);
   const showCredits = useUIStore((x) => x.showCredits);
   const setShowCredits = useUIStore((x) => x.setShowCredits);
 
@@ -11,104 +12,134 @@ export function CreditsPanel() {
   return (
     <>
       <div
+        className="narr-dim"
+        onClick={() => setShowCredits(false)}
         style={{
           position: "fixed",
           inset: 0,
           zIndex: 920,
-          background: "rgba(3, 2, 48, 0.55)",
-          animation: "narrDimIn 0.3s ease both",
+          background: "rgba(3,2,48,0.6)",
+          cursor: "pointer",
         }}
-        onClick={() => setShowCredits(false)}
       />
       <div
-        className="narr-slide"
+        className={`narr-${panelAnim}`}
         style={{
           position: "fixed",
           top: "50%",
           left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: 400,
+          transform: "translate(-50%,-50%)",
+          zIndex: 930,
+          width: 340,
           maxHeight: "80vh",
           overflowY: "auto",
-          zIndex: 930,
-          background: C.bg,
-          border: `1px solid ${C.bd}44`,
-          borderRadius: 8,
-          padding: 24,
-          fontFamily: "inherit",
-          boxShadow: `0 8px 32px rgba(0, 0, 0, 0.3)`,
+          background: `linear-gradient(135deg, ${C.bg1}f8, ${C.bg}f5)`,
+          backdropFilter: "blur(12px)",
+          borderRadius: 12,
+          border: `1px solid ${C.pri}33`,
+          boxShadow: `0 24px 64px ${C.bg}cc`,
+          padding: 0,
         }}
       >
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 24,
+            position: "absolute",
+            left: 8,
+            top: 24,
+            bottom: 24,
+            width: 2,
+            background: `linear-gradient(to bottom, transparent, ${C.pri}44, ${C.pri}, ${C.pri}44, transparent)`,
           }}
-        >
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: 8,
+            top: 24,
+            bottom: 24,
+            width: 2,
+            background: `linear-gradient(to bottom, transparent, ${C.pri}44, ${C.pri}, ${C.pri}44, transparent)`,
+          }}
+        />
+
+        <div style={{ padding: "20px 28px" }}>
           <div
             style={{
-              fontSize: 18,
-              fontWeight: 700,
-              color: C.pri,
-            }}
-          >
-            Credits
-          </div>
-          <button
-            onClick={() => setShowCredits(false)}
-            style={{
-              width: 28,
-              height: 28,
               display: "flex",
+              justifyContent: "space-between",
               alignItems: "center",
-              justifyContent: "center",
-              background: "transparent",
-              border: "none",
-              color: C.muted,
-              cursor: "pointer",
-              fontSize: 16,
-              fontWeight: 700,
+              marginBottom: 16,
             }}
           >
-            ✕
-          </button>
-        </div>
+            <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+              Credits
+            </span>
+            <button
+              onClick={() => setShowCredits(false)}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: C.muted,
+                fontSize: 16,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                padding: "2px 6px",
+              }}
+            >
+              ✕
+            </button>
+          </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.pri, marginBottom: 8 }}>
-            OpenDyslexic
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+              Fonts
+            </div>
+            <div style={{ fontSize: 12, color: C.pri5, lineHeight: 1.5 }}>
+              <div style={{ marginBottom: 8 }}>
+                <div style={{ fontWeight: 600, marginBottom: 2 }}>OpenDyslexic</div>
+                <div style={{ color: C.muted, fontSize: 11 }}>Abbie Gonzalez · CC BY-SA</div>
+              </div>
+            </div>
           </div>
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
-            Abbie Gonzalez · CC BY-SA · opendyslexic.org
-          </div>
-        </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.pri, marginBottom: 8 }}>
-            Icons — game-icons.net (CC BY 3.0)
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+              Icons — game-icons.net (CC BY 3.0)
+            </div>
+            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.6 }}>
+              <div>bouncing-spring — Lorc</div>
+              <div>pokecog — Delapouite</div>
+              <div>credits-currency — Skoll</div>
+              <div>riposte — Lorc</div>
+              <div>divided-square — Delapouite</div>
+              <div>microscope — Delapouite</div>
+              <div>defense-satellite — Delapouite</div>
+              <div>shaking-hands — Delapouite</div>
+              <div>soldering-iron — Caro Asercion</div>
+              <div>life-buoy — Delapouite</div>
+            </div>
           </div>
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-            <div>bouncing-spring — Lorc</div>
-            <div>pokecog — Delapouite</div>
-            <div>credits-currency — Skoll</div>
-            <div>riposte — Lorc</div>
-            <div>divided-square — Delapouite</div>
-            <div>microscope — Delapouite</div>
-            <div>defense-satellite — Delapouite</div>
-            <div>shaking-hands — Delapouite</div>
-            <div>soldering-iron — Caro Asercion</div>
-            <div>life-buoy — Delapouite</div>
-          </div>
-        </div>
 
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.pri, marginBottom: 8 }}>
-            Gamedev.js Jam 2026
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+              Music — Freesound.org (CC 0 & CC BY)
+            </div>
+            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.6 }}>
+              <div>Menu — Johnnie_Holiday (569920) · CC BY</div>
+              <div>Track 1 — GloryToTheMachine (849511) · CC 0</div>
+              <div>Track 2 — GloryToTheMachine (849513) · CC 0</div>
+              <div>Track 3 — GloryToTheMachine (845274) · CC 0</div>
+            </div>
           </div>
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
-            Theme: MACHINES
+
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+              Game Jam
+            </div>
+            <div style={{ fontSize: 12, color: C.pri5, lineHeight: 1.5 }}>
+              Gamedev.js Jam 2026
+              <div style={{ color: C.muted, fontSize: 11 }}>Theme: MACHINES</div>
+            </div>
           </div>
         </div>
       </div>

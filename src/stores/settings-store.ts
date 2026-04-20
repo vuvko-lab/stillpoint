@@ -66,7 +66,7 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
   palette: PRESETS.default,
   panelAnim: "slide",
   zoneColors: { ...DEFAULT_ZONE_COLORS },
-  musicVolume: 0.6,
+  musicVolume: 0.85,
   musicMuted: false,
 
   setFontFamily: (v) => set({ fontFamily: v }),
