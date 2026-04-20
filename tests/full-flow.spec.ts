@@ -99,6 +99,12 @@ test("survival mode: starts at cycle 1 dispatch phase, no tutorial", async ({ pa
   // No tutorial narrative should appear (tutStep=99, narrative only fires in story mode)
   const narrativeTitle = page.getByTestId("narr-title");
   await expect(narrativeTitle).toHaveCount(0);
+
+  // Survival mode should start with 0 resources
+  await expect(page.getByTestId("res-scrap")).toHaveAttribute("data-value", "0");
+  await expect(page.getByTestId("res-parts")).toHaveAttribute("data-value", "0");
+  await expect(page.getByTestId("res-tech")).toHaveAttribute("data-value", "0");
+  await expect(page.getByTestId("res-money")).toHaveAttribute("data-value", "0");
 });
 
 test("hamburger icon toggles menu open and closed", async ({ page }) => {

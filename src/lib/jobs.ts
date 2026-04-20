@@ -14,6 +14,7 @@ import {
   addInf,
   addMoney,
   addReq,
+  addScrap,
   guard,
   hasParts,
   hasScrap,
@@ -114,3 +115,59 @@ export const JOBS: Job[] = [
     tip: "Spend 1 Part per dispatch. 3 dispatches for 8 Money + 1 Corporate influence.",
   }),
 ];
+
+/**
+ * Survival mode: Generate a single "dock clock" job with 6 escalating patches.
+ * Each patch requires more resources and grants 1 scrap on completion.
+ * - Patch 1: 1P → 1 scrap (basic)
+ * - Patch 2: 2S 2P → 1 scrap
+ * - Patch 3: 3S 3P → 1 scrap
+ * - ...up to 6 patches total for one complete "clock"
+ */
+export function generateSurvivalClockJob(clockId: number): Job[] {
+  const patches: Job[] = [];
+  for (let i = 1; i <= 6; i++) {
+    const patchId = `s_clock_${clockId}_p${i}`;
+    const scrapCost = i > 1 ? i : 0;
+    const partsCost = i;
+
+    let cost: GuardedEffect | undefined;
+    let costLabel = `${partsCost}P`;
+
+    if (scrapCost > 0) {
+      costLabel = `${scrapCost}S ${partsCost}P`;
+      const costEffect = pipe(payScrap(scrapCost), payParts(partsCost));
+      const costCheck = (s: any) => hasScrap(scrapCost)(s) && hasParts(partsCost)(s);
+      cost = guard(costCheck, costEffect, { gateLabel: costLabel });
+    } else {
+      const costEffect = payParts(partsCost);
+      const costCheck = hasParts(partsCost);
+      cost = guard(costCheck, costEffect, { gateLabel: costLabel });
+    }
+
+    patches.push(
+      newJob({
+        id: patchId,
+        name: `Clock ${clockId}-${i}`,
+        target: 1,
+        cost,
+        reward: addScrap(1),
+        tip: `Patch ${i}/6 of dock clock ${clockId}.`,
+        rewardGlyph: [["S", 1]],
+      })
+    );
+  }
+  return patches;
+}
+
+/**
+ * Survival mode: Generate all dock clocks for a given sync cycle.
+ * Sync N has N dock clocks (Sync 1: 1 clock, Sync 2: 2 clocks, etc.)
+ */
+export function generateSurvivalJobsForSync(syncCycle: number): Job[] {
+  const jobs: Job[] = [];
+  for (let i = 1; i <= syncCycle; i++) {
+    jobs.push(...generateSurvivalClockJob(i));
+  }
+  return jobs;
+}

@@ -11,7 +11,7 @@
 
 import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
-import { JOBS } from "./jobs";
+import { JOBS, generateSurvivalJobsForSync } from "./jobs";
 import type {
   ActiveJob,
   Card,
@@ -31,11 +31,20 @@ export { burnCards, cycleHand, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
+  const isSurvival = mode === "survival";
+  const cycle = isSurvival ? 1 : 0;
+  const survivalSync = isSurvival ? 1 : 0;
+
+  // Survival mode: use escalating dock jobs, start with 0 resources
+  const jobsDeck = isSurvival
+    ? generateSurvivalJobsForSync(survivalSync).sort(() => Math.random() - 0.5)
+    : [...JOBS].sort(() => Math.random() - 0.5);
+
   return {
     mode,
-    cycle: mode === "survival" ? 1 : 0,
-    phase: mode === "survival" ? "draw" : "tutorial",
-    tutStep: mode === "survival" ? 99 : 0,
+    cycle,
+    phase: isSurvival ? "draw" : "tutorial",
+    tutStep: isSurvival ? 99 : 0,
     collection: [...CREW, ...OPP].map((c) => ({ ...c })),
     crew: CREW.map((c) => ({ ...c })),
     deck: [...OPP].sort(() => Math.random() - 0.5),
@@ -47,15 +56,15 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     actions: 3,
     actionsMax: 3,
     used: 0,
-    scrap: 4,
-    parts: 2,
+    scrap: isSurvival ? 0 : 4,
+    parts: isSurvival ? 0 : 2,
     tech: 0,
-    credits: 5,
+    credits: isSurvival ? 0 : 5,
     req: 0,
     corpInf: 0,
     localInf: 0,
     explorerInf: 0,
-    jobsDeck: [...JOBS].sort(() => Math.random() - 0.5),
+    jobsDeck,
     jobsDiscard: [],
     activeJobs: [],
     activeJobsMax: 3,
