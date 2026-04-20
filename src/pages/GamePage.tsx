@@ -32,7 +32,6 @@ import { PileOverlay } from "../components/organisms/PileOverlay";
 import { DispatchConfirm } from "../components/organisms/DispatchConfirm";
 import { NarrativePanel } from "../components/organisms/NarrativePanel";
 import { TutorialBanner } from "../components/organisms/TutorialBanner";
-import { DevKnotPicker } from "../components/organisms/DevKnotPicker";
 
 const LIST_GROUPS: readonly (readonly string[])[] = [
   ["corp", "local", "explore"],
@@ -59,6 +58,8 @@ export default function GamePage() {
   const setBoardView = useUIStore((x) => x.setBoardView);
   const showConfig = useUIStore((x) => x.showConfig);
   const setShowConfig = useUIStore((x) => x.setShowConfig);
+  const showCredits = useUIStore((x) => x.showCredits);
+  const showAbout = useUIStore((x) => x.showAbout);
   const resetUI = useUIStore((x) => x.resetUI);
 
   const fontFamily = useSettingsStore((x) => x.fontFamily);
@@ -153,6 +154,23 @@ export default function GamePage() {
           onStartSurvival={startSurvival}
           onFullRestart={doFullRestart}
         />
+        {showConfig && (
+          <ConfigPanel
+            panelAnim={panelAnim}
+            fontFamily={fontFamily}
+            fontSize={fontSize}
+            paletteConfig={paletteConfig}
+            onClose={() => setShowConfig(false)}
+            onRestart={doRestart}
+            onChangeFontFamily={setFontFamily}
+            onChangeFontSize={setFontSize}
+            onChangePanelAnim={onChangePanelAnim}
+            onChangePalettePreset={setPalettePreset}
+            onChangePaletteCustom={setPaletteCustom}
+          />
+        )}
+        {showCredits && <CreditsPanel />}
+        {showAbout && <AboutPanel />}
       </div>
     );
   }
@@ -181,7 +199,7 @@ export default function GamePage() {
         showConfig={showConfig}
         onOpenDeck={() => setPileView("deck")}
         onToggleConfig={() => setShowConfig(!showConfig)}
-        onOpenMenu={() => setShowMenu(true)}
+        onOpenMenu={() => setShowMenu(!showMenu)}
       />
 
       {showConfig && (
@@ -344,8 +362,6 @@ export default function GamePage() {
           <TutorialBanner highlight={tutHighlight} sel={s.sel} />
         </>
       )}
-
-      <DevKnotPicker onPreview={previewKnot} />
     </div>
   );
 }

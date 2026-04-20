@@ -67,6 +67,7 @@ export function HeaderBar({
           cursor: "pointer",
           borderRadius: 4,
           padding: 0,
+          zIndex: 901,
         }}
       >
         <IconMenu color={C.muted} size={16} />

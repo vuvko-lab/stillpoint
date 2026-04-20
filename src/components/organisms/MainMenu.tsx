@@ -41,6 +41,7 @@ function MenuBtn({
         fontFamily: "inherit",
         fontWeight: 500,
         transition: "border-color 0.15s ease, color 0.15s ease, background 0.15s ease",
+        pointerEvents: "auto",
       }}
     >
       {label}
@@ -56,12 +57,19 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
   const setShowAbout = useUIStore((x) => x.setShowAbout);
   const setShowMenu = useUIStore((x) => x.setShowMenu);
 
+  const closeMenu = () => {
+    if (!standalone) {
+      setShowMenu(false);
+    }
+  };
+
   const animClass = `menu-${panelAnim}`;
 
   return (
     <>
       {!standalone && (
         <div
+          data-testid="menu-dim-overlay"
           style={{
             position: "fixed",
             inset: 0,
@@ -69,6 +77,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
             background: "rgba(3, 2, 48, 0.55)",
             animation: "narrDimIn 0.3s ease both",
           }}
+          onClick={() => setShowMenu(false)}
         />
       )}
       <div
@@ -86,11 +95,12 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
           display: "flex",
           flexDirection: "column",
           fontFamily: "inherit",
+          pointerEvents: "auto",
         }}
       >
-        <div style={{ flex: 1, overflow: "hidden", overflowY: "auto" }}>
-          <MenuBtn label="Story Mode" onClick={onStartStory} />
-          <MenuBtn label="Survival Mode" onClick={onStartSurvival} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 0, paddingTop: 100 }}>
+          <MenuBtn label="Story Mode" onClick={() => { onStartStory(); closeMenu(); }} />
+          <MenuBtn label="Survival Mode" onClick={() => { onStartSurvival(); closeMenu(); }} />
           <div
             style={{
               height: 1,
@@ -99,7 +109,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
             }}
           />
           <MenuBtn label="Configuration" onClick={() => setShowConfig(true)} />
-          <MenuBtn label="Reset Story" onClick={onFullRestart} />
+          <MenuBtn label="Reset Story" onClick={() => { onFullRestart(); closeMenu(); }} />
           <div
             style={{
               height: 1,
@@ -109,19 +119,19 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
           />
           <MenuBtn label="Credits" onClick={() => setShowCredits(true)} />
           <MenuBtn label="About" onClick={() => setShowAbout(true)} />
+          {!standalone && (
+            <>
+              <div
+                style={{
+                  height: 1,
+                  background: C.bd + "44",
+                  margin: "4px 16px",
+                }}
+              />
+              <MenuBtn label="Back to Game" onClick={() => setShowMenu(false)} />
+            </>
+          )}
         </div>
-        {!standalone && (
-          <>
-            <div
-              style={{
-                height: 1,
-                background: C.bd + "44",
-                margin: "4px 16px",
-              }}
-            />
-            <MenuBtn label="Back to Game" onClick={() => setShowMenu(false)} />
-          </>
-        )}
       </div>
     </>
   );
