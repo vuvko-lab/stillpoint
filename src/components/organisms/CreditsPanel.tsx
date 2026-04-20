@@ -122,13 +122,33 @@ export function CreditsPanel() {
 
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
-              Music — Freesound.org (CC 0 & CC BY)
+              Music — Freesound.org
             </div>
-            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.6 }}>
-              <div>Menu — Johnnie_Holiday (569920) · CC BY</div>
-              <div>Track 1 — GloryToTheMachine (849511) · CC 0</div>
-              <div>Track 2 — GloryToTheMachine (849513) · CC 0</div>
-              <div>Track 3 — GloryToTheMachine (845274) · CC 0</div>
+            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.8 }}>
+              <div>
+                <a href="https://freesound.org/people/Johnnie_Holiday/sounds/569920/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  Atmospheric Ambient Pad 128bpm
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>Johnnie_Holiday · CC BY 4.0</div>
+              </div>
+              <div>
+                <a href="https://freesound.org/people/GloryToTheMachine/sounds/849511/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  AMUSEMENT_PARK 140BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
+              </div>
+              <div>
+                <a href="https://freesound.org/people/GloryToTheMachine/sounds/849513/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  BUSY_CITY 120BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
+              </div>
+              <div>
+                <a href="https://freesound.org/people/GloryToTheMachine/sounds/845274/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  NASOD 108 BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
+              </div>
             </div>
           </div>
 

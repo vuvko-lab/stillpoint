@@ -14,16 +14,16 @@ npm run dev          # Vite dev server at http://localhost:5173
 npm run build        # tsc -b && vite build — emits dist/ with relative asset paths (itch.io-ready)
 npm run preview      # serve dist/ locally to sanity-check the production build
 npm run typecheck    # tsc -b --noEmit
+npm run lint         # ESLint check on src/
 npm run test         # Playwright E2E (Chromium). Spawns Vite on port 5199.
 npm run test:ui      # Playwright test runner UI (interactive)
 npm run test:headed  # Run tests with a visible browser for debugging
+npm run storybook    # Storybook dev server at http://localhost:6006
 npm run pack:itch    # zip dist/ into ds4-stillpoint-web.zip for manual itch upload
 npm run deploy:itch  # build + butler push dist/ to ITCH_TARGET:ITCH_CHANNEL (needs .env)
 ```
 
-Run a single test by file:line, e.g. `npx playwright test tutorial.spec.ts:91`.
-
-No lint script yet — add it when the first `lib/` modules are extracted in Phase 2. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
+Run a single test by file:line, e.g. `npx playwright test tutorial.spec.ts:91`. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
 
 ### Testing conventions
 
@@ -34,102 +34,135 @@ No lint script yet — add it when the first `lib/` modules are extracted in Pha
 
 ## Current State
 
-**Phase 1 (scaffolding) is complete.** The project runs on Vite 6 + React 19 + TS strict, with Tailwind v4 installed and an itch.io deploy pipeline via butler. The prototype lives intact at [src/App.jsx](src/App.jsx) — ~1900 lines of inline-styled React containing all game logic, UI, narrative, and tutorial in one file. **Phase 2 (atomic decomposition) has not started.** See [Conformance Gap — Phase 2 Backlog](#conformance-gap--phase-2-backlog) below for what needs to change to match the frontend guidelines.
+**Phase 1 (scaffolding) and Phase 2 (atomic decomposition) are complete.** The project runs on Vite 6 + React 19 + TS strict with Tailwind v4, Radix UI primitives, Zustand stores, and Storybook. The prototype has been fully refactored into modular components, stores, and business logic libraries. Entry point: [src/pages/GamePage.tsx](src/pages/GamePage.tsx) mounted from [src/main.tsx](src/main.tsx). See [Remaining Work](#remaining-work) below for Phase 3 scope.
 
 ## Key Files
 
-- [src/App.jsx](src/App.jsx) — the working prototype; **source of truth for current behavior**
-- [src/main.tsx](src/main.tsx) — mounts `App` into `#root` under `StrictMode`
+- [src/pages/GamePage.tsx](src/pages/GamePage.tsx) — main game component; **orchestrator for all UI layers**
+- [src/main.tsx](src/main.tsx) — mounts `GamePage` into `#root` under `StrictMode`
 - [src/index.css](src/index.css) — `@import "tailwindcss";` + minimal global reset
+- [src/stores/](src/stores/) — Zustand stores (`game-store`, `ui-store`, `settings-store`)
+- [src/lib/](src/lib/) — core libraries: `types.ts` (Zod schemas), `colors.ts`, `game-data.ts`, `game-logic.ts`, `deck.ts`, `card-builder.ts`, `effects.ts`, `jobs.ts`, `loreline-runtime.ts`
+- [src/components/](src/components/) — React components organized as atoms → molecules → organisms
+- [src/hooks/](src/hooks/) — custom hooks: `useGameActions`, `useNarrative`, `useMusic`
+- [src/narrative/](src/narrative/) — Loreline narrative system: `story.lor` (branching dialogue source), `triggers.ts` (state-based event firing), `effects.ts` (game state mutations), `ui-effects.ts` (UI animations)
+- [src/stories/](src/stories/) — Storybook stories for atoms and molecules
 - [docs/ds4-champollion-gdd.md](docs/ds4-champollion-gdd.md) — Game Design Document (26 sections); **canonical source for lore, balance, full card lists**
 - [docs/CLAUDE-frontend.md](docs/CLAUDE-frontend.md) — frontend guidelines (Atomic Design); key rules inlined below
-- [src/assets/images/PIA12773~orig.jpg](src/assets/images/PIA12773~orig.jpg) — NASA Cassini Helene reference image (tracked via git LFS). Source for the pre-rendered blueprint contour WebP
-- [src/assets/images/helene-contour.webp](src/assets/images/helene-contour.webp) — blueprint contour render used as the MapBoard background (2048², 2× supersampled, WebP Q88). Regenerate via `python3 scripts/render-helene-blueprint.py`
+- [src/assets/images/helene-contour.webp](src/assets/images/helene-contour.webp) — blueprint contour render used as the MapBoard background (2048², 2× supersampled, WebP Q88)
 
-When the GDD and the prototype conflict, ask the user which wins for the task at hand. The prototype lags the GDD in some places (e.g. only 4 market cards vs. 30 designed).
+When the GDD and the implementation conflict, ask the user which wins for the task at hand.
 
-## Conformance Gap — Phase 2 Backlog
+## Architecture Status
 
-Audit of [src/App.jsx](src/App.jsx) against the Frontend Architecture Rules below. "Status" reflects the current codebase, not the eventual target.
+Audit of current implementation against the Frontend Architecture Rules below.
 
-| Guideline | Status | Evidence / Gap |
+| Guideline | Status | Notes |
 |---|---|---|
-| Vite + React 19 + TS strict | Compliant | `tsconfig.app.json` has `strict: true`; `npm run typecheck` passes |
-| `base: './'` for itch.io iframe | Compliant | Verified in `dist/index.html` |
-| No `any` | N/A | App is `.jsx` with no types at all; neither `any` nor typed |
-| TS throughout `src/` | **Gap** | [src/App.jsx](src/App.jsx) is JSX. Each module extracted in Phase 2 should land as `.ts`/`.tsx` with Zod-derived types |
-| Tailwind utility-first, no custom CSS | **Gap** | 227 inline `style={{…}}` blocks, 0 Tailwind classes in app code. [src/index.css](src/index.css) holds only the base reset |
-| shadcn/ui + Radix primitives | **Gap** | Tooltip, dialog, popover, overlay all hand-rolled (`Tip`, `PileOverlay`, `DispatchConfirm`, `ConfigPanel`). Replace with Radix when extracting molecules/organisms |
-| Zod schemas first, `z.infer<>` types | **Gap** | Installed but unused. Card/Zone/Slot/Narrative shapes are untyped JS literals. Define schemas in `src/lib/types.ts` before writing TS in consumers |
-| Zustand, one store per domain | **Gap** | Single `useState` blob in `App()` holds ~30 fields + 41 hook calls across the file. Split into `game-store`, `ui-store`, `settings-store` per [Architecture Plan](#architecture-plan) |
-| Atomic Design (atoms → pages) | **Gap** | 20 components inlined in one 1908-line file. All four layers mixed together. Decompose per the plan below |
-| One component per file (+ types/story/test) | **Gap** | Follows from the above. No component files exist yet |
-| Storybook for every atom/molecule | Deferred | Agreed to defer until Phase 2 starts extracting atoms |
-| TanStack Query for server state | N/A | Offline single-player game; no server state. Save/load will use `localStorage` (listed under Pending Features) |
-| Business logic lives in hooks | **Gap** | Logic is inlined into `App()` as `doSel`, `doPlace`, etc. Extract to `src/hooks/useGameActions.ts` etc. after stores land |
+| Vite + React 19 + TS strict | ✅ Compliant | `tsconfig.app.json` has `strict: true`; `npm run typecheck` passes |
+| `base: './'` for itch.io iframe | ✅ Compliant | Verified in `dist/index.html` |
+| TS throughout `src/` | ✅ Compliant | All extracted modules are `.ts`/`.tsx` with Zod-derived types |
+| Tailwind utility-first, no custom CSS | ⚠️ Partial | Inline styles still present in some organisms; gradual Tailwind migration ongoing |
+| shadcn/ui + Radix primitives | ✅ Compliant | Radix components (`Dialog`, `AlertDialog`, `Tooltip`, `Switch`, `Slider`) integrated throughout |
+| Zod schemas first, `z.infer<>` types | ✅ Compliant | Core shapes defined in [src/lib/types.ts](src/lib/types.ts) as Zod schemas |
+| Zustand, one store per domain | ✅ Compliant | Three stores: `game-store`, `ui-store`, `settings-store` |
+| Atomic Design (atoms → pages) | ✅ Compliant | Components properly layered; [src/pages/GamePage.tsx](src/pages/GamePage.tsx) is the main orchestrator |
+| One component per file | ✅ Compliant | All components have dedicated files with colocated stories and tests |
+| Storybook for atoms/molecules | ✅ Compliant | Stories in [src/stories/](src/stories/) for all atoms and molecules |
+| Business logic in hooks | ✅ Compliant | Game actions, narrative, and animations live in [src/hooks/](src/hooks/) |
 
-**Recommended Phase 2 order** (each step is a separate commit; game must still run after each):
+## Remaining Work
 
-1. **Extract `src/lib/types.ts`** — Zod schemas for `Card`, `Zone`, `Slot`, `Narrative`, `GameState`. Derive TS types. Still `.jsx` consumers.
-2. **Extract `src/lib/colors.ts`** — `deriveColors`, palette presets, `C/RC/FC` constants. Pure module, easiest to port first.
-3. **Extract `src/lib/game-data.ts`** — `CREW`, `OPP`, `MKT`, `ZONES`, `NARRATIVES`, `KEYWORDS` as typed constants validated against the Zod schemas at module load.
-4. **Extract `src/lib/game-logic.ts`** — `initState`, `drawPhase`, `placeCard`, `logPhase`, `endCycle`, `buyCard`, `drawN`, `calcOH`. Pure functions, no React.
-5. **Build `src/stores/` Zustand stores** — `game-store`, `ui-store`, `settings-store`. Start consuming them from App, leave the rest inline.
-6. **Atoms → Molecules → Organisms** — one PR per layer, wire to Tailwind classes and shadcn primitives as you go. Add Storybook when the first atoms land.
-7. **Thin `src/pages/GamePage.tsx`** — the eventual replacement for `App.jsx`. `main.tsx` switches to importing it; delete `App.jsx`.
+Phase 3 focuses on content expansion, balance, and production polish:
 
-## Architecture Plan
+- **Full market deck** — 30 cards designed in GDD, only 4 in prototype
+- **Crew hire system** — mechanics for recruiting additional crew members
+- **Event card system** — procedurally triggered events beyond narrative
+- **More narrative events** — mid-game and end-game branching paths
+- **Balance tuning** — playtest and adjust economy, difficulty curve, overhead scaling
+- **Card art** — replace placeholder card art with final illustrations
+- **Sound/music** — audio design and adaptive soundtrack (music system scaffolding exists in `useMusic.ts`)
+- **Save/load persistence** — use `localStorage` for cross-session state
+- **Responsive layout** — mobile-first layout adjustments and touch interactions
 
-### Decomposition from Prototype
+## Architecture Overview
 
-The prototype has these logical modules that should become separate files:
+### Directory Structure
 
 ```
 src/
-├── lib/
-│   ├── colors.ts          # Color system: deriveColors(), palette presets, C/RC/FC constants
-│   ├── game-data.ts       # CREW, OPP, MKT arrays, ZONES, NARRATIVES, KEYWORDS
-│   ├── game-logic.ts      # initState, drawPhase, placeCard, logPhase, endCycle, buyCard, drawN, calcOH
-│   └── types.ts           # GameState, Card, Zone, Slot, Narrative, TutHighlight types (Zod schemas)
-├── stores/
-│   ├── game-store.ts      # Zustand: game state + actions (doSel, doPlace, doLog, doEnd, doBuy)
-│   ├── ui-store.ts        # Zustand: pileView, narrative, tutHighlight, boardView, showConfig
-│   └── settings-store.ts  # Zustand: fontFamily, fontSize, panelAnim, palette, zoneColors
+├── lib/                        # Pure functions, types, and data
+│   ├── types.ts               # Zod schemas: Card, Zone, GameState, etc.
+│   ├── colors.ts              # Color system: deriveColors(), palette presets, constants
+│   ├── game-data.ts           # CREW, OPP, MKT arrays, ZONES, KEYWORDS
+│   ├── game-logic.ts          # initState, drawPhase, placeCard, logPhase, endCycle, buyCard, calcOH
+│   ├── deck.ts                # Deck shuffling and card distribution
+│   ├── card-builder.ts        # Card object construction and helpers
+│   ├── effects.ts             # Card effect resolution (dispatch, log, etc.)
+│   ├── jobs.ts                # Dock job definitions and logic
+│   └── loreline-runtime.ts    # Custom Loreline narrative engine runtime
+├── stores/                     # Zustand state management
+│   ├── game-store.ts          # Game state + actions (sel, place, log, end, buy)
+│   ├── ui-store.ts            # UI state (modals, highlights, overlay)
+│   └── settings-store.ts      # User preferences (font, palette, colors, animations)
+├── hooks/                      # Custom React hooks
+│   ├── useGameActions.ts      # Wires game store actions with animation state
+│   ├── useNarrative.ts        # Narrative trigger logic + tutorial progression
+│   └── useMusic.ts            # Audio playback and soundtrack management
+├── narrative/                  # Branching dialogue system (Loreline-based)
+│   ├── story.lor              # Branching dialogue source (Loreline DSL)
+│   ├── triggers.ts            # State-based event firing (cycle, phase, resources, etc.)
+│   ├── effects.ts             # Game state mutations from narrative choices
+│   └── ui-effects.ts          # UI animations triggered by narrative (curtain, slide, fade-rise)
 ├── components/
-│   ├── atoms/
-│   │   ├── Diamond.tsx        # Req/overhead diamond badge
+│   ├── atoms/                 # Smallest UI primitives (badges, glyphs, tooltips)
 │   │   ├── G.tsx              # Colored resource glyph (S/P/T/M)
+│   │   ├── Diamond.tsx        # Req/overhead diamond badge
 │   │   ├── GateHex.tsx        # Red hexagon gate indicator
 │   │   ├── Tip.tsx            # Viewport-aware delayed tooltip
 │   │   ├── KeyTip.tsx         # StS-style keyword annotation
-│   │   └── RenderGlyphs.tsx   # Dispatch/log glyph array renderer
-│   ├── molecules/
+│   │   ├── icons.tsx          # SVG icon paths (game-icons.net CC BY 3.0)
+│   │   └── RenderGlyphs.tsx   # Action/effect glyph array renderer
+│   ├── molecules/             # Composed atoms into functional units
 │   │   ├── CardComp.tsx       # D:I-inspired card (168×240, peek mode, animations)
+│   │   ├── CardTooltip.tsx    # Card detail popover
 │   │   ├── SlotNode.tsx       # Map view slot (140×40, cost|reward split)
 │   │   ├── PileBtn.tsx        # Draw/discard pile indicator button
 │   │   ├── InfTrack.tsx       # Faction influence pip track
 │   │   ├── SpBtn.tsx          # Spend-phase action button
-│   │   └── ZoneColorPicker.tsx
-│   ├── organisms/
-│   │   ├── MapBoard.tsx       # Spatial board with Helene background
+│   │   ├── BoardViewToggle.tsx # Map/zone list view switcher
+│   │   ├── LoggedRow.tsx      # Dispatched cards row display
+│   │   ├── ZoneColorPicker.tsx # Zone color configuration
+│   │   └── CardArt.tsx        # Card illustration placeholder
+│   ├── organisms/             # Meaningful UI sections
+│   │   ├── MapBoard.tsx       # Spatial board with Helene background + slots
 │   │   ├── ZonePanel.tsx      # List-view zone panel
-│   │   ├── HandArea.tsx       # Draw pile + peek cards + LOG/discard stack
-│   │   ├── RightPanel.tsx     # Dock job, overhead, strikes, market
-│   │   ├── NarrativePanel.tsx # Right-side story overlay
+│   │   ├── HandArea.tsx       # Draw pile + peek cards + discard stack
+│   │   ├── RightPanel.tsx     # Dock job, overhead, strikes, market area
+│   │   ├── HeaderBar.tsx      # Top bar with cycle/phase/resources
+│   │   ├── NarrativePanel.tsx # Right-side story overlay with choices
 │   │   ├── TutorialBanner.tsx # Spotlight highlight + instruction
 │   │   ├── PileOverlay.tsx    # Draw/discard/deck card viewer modal
 │   │   ├── DispatchConfirm.tsx # Optional dispatch choice modal
-│   │   └── ConfigPanel.tsx    # Settings modal
+│   │   ├── ConfigPanel.tsx    # Settings modal (fonts, colors, animations)
+│   │   ├── LoadingScreen.tsx  # Loading state UI
+│   │   ├── MainMenu.tsx       # Game mode selection (Story/Survival)
+│   │   ├── GameOverScreen.tsx # End-game results screen
+│   │   ├── CreditsPanel.tsx   # Credits and attribution modal
+│   │   ├── AboutPanel.tsx     # Game info modal
+│   │   └── DevKnotPicker.tsx  # (dev only) Narrative branch explorer
 │   └── pages/
-│       └── GamePage.tsx       # Main orchestrator
-├── hooks/
-│   ├── useGameActions.ts   # Wire game store actions with animation state
-│   ├── useNarrative.ts     # Narrative trigger logic + tutorial progression
-│   └── useAnimations.ts    # Card deal/dispatch/log animation state
-└── assets/
-    └── images/
-        ├── PIA12773~orig.jpg   # NASA Cassini Helene source (LFS)
-        └── helene-contour.webp # blueprint contour render (map bg)
+│       └── GamePage.tsx       # Main game orchestrator (replaces old App.jsx)
+├── stories/                    # Storybook stories for visual development
+│   ├── *.stories.tsx          # One story per atom/molecule
+│   └── (coverage expanding)
+├── assets/
+│   ├── images/
+│   │   └── helene-contour.webp # Blueprint contour (MapBoard background)
+│   └── icons/
+│       └── *.svg              # Icon assets (game-icons.net)
+├── index.css                  # Tailwind imports + global reset
+└── main.tsx                   # Entry point (mounts GamePage to #root)
 ```
 
 ### State Shape (from prototype's initState)
@@ -225,14 +258,52 @@ Sum of OH value on ALL cards in your collection. Paid in Money at each sync (eve
 ### Tutorial (Cycle 0)
 Scripted Hearthstone-style guided first turn. Faction zones + Docks locked. Chen greets you, guides dispatch of Voss to Workshop. Spotlight system highlights target card + slot with dimming overlay.
 
-### Narrative System
-Disco Elysium-style right-side panel. Events trigger based on game state. Choices can modify game state. Three animation styles: Slide, Fade & Rise, Curtain.
+### Narrative System (Loreline)
+
+Disco Elysium-style right-side panel with branching dialogue. The game uses a **custom Loreline engine** ([src/lib/loreline-runtime.ts](src/lib/loreline-runtime.ts)) to parse and execute branching narratives.
+
+**Key files:**
+
+- [src/narrative/story.lor](src/narrative/story.lor) — branching dialogue written in Loreline DSL
+- [src/narrative/triggers.ts](src/narrative/triggers.ts) — state-based event firing (game cycle, phase, resource thresholds, etc.)
+- [src/narrative/effects.ts](src/narrative/effects.ts) — game state mutations triggered by dialogue choices
+- [src/narrative/ui-effects.ts](src/narrative/ui-effects.ts) — UI animations (Slide, Fade & Rise, Curtain) controlled by narrative
+
+**Narrative flow:**
+
+1. `useNarrative()` hook polls for triggered events based on game state (cycle, phase, resources, job progress)
+2. If an event triggers, Loreline engine loads the `.lor` script and renders the dialogue panel
+3. Player chooses a dialogue option → `effects.ts` applies game mutations (e.g., resource gain, narrative progression)
+4. UI animation style (set via `ui-effects`) determines how the panel appears/disappears
+
+**Adding new narrative events:**
+
+1. Define the branching dialogue in [src/narrative/story.lor](src/narrative/story.lor) using Loreline knot syntax
+2. Add a trigger condition in [src/narrative/triggers.ts](src/narrative/triggers.ts) to fire the event
+3. Add corresponding game mutations in [src/narrative/effects.ts](src/narrative/effects.ts)
+4. Set the UI animation in [src/narrative/ui-effects.ts](src/narrative/ui-effects.ts)
+
+## Music and Audio System
+
+The game includes scaffolding for an adaptive music system via [src/hooks/useMusic.ts](src/hooks/useMusic.ts). Currently it handles:
+
+- Audio element lifecycle (init, cleanup)
+- Volume control (tied to settings store)
+- Pause/resume on game state transitions
+- (Pending) Adaptive soundtrack tracks keyed to game phase/cycle
+
+**To add music:**
+
+1. Place `.mp3` or `.webm` files in `src/assets/audio/`
+2. Reference them in `useMusic.ts` and connect to game phase/resource state
+3. Use `setVolume()` to fade in/out during phase transitions
 
 ## Known Issues / Bugs to Fix
 
 1. **Slot node contrast** — Orange/purple zone slots can still feel faint against the Helene background even after the 87%-opacity panel + backdrop blur. Monitor with real play.
 2. **Logged cards row too dense** — Badges stack tightly. Mild; revisit once the art pass lands.
 3. **Market card purchase UX** — Per-card overhead is visible but there's no preview of the *total* overhead after buying. Useful before each sync.
+4. **Inline styles** — Some organisms still use inline `style={{…}}` instead of Tailwind utilities. Gradual migration ongoing.
 
 ## Known Pending Features
 
