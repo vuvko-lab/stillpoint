@@ -11,10 +11,12 @@
 
 import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
+import { cycleMarketCard } from "./deck";
 import { JOBS, generateSurvivalJobsForSync } from "./jobs";
 import type {
   ActiveJob,
   Card,
+  DispatchOption,
   GameState,
   GlyphPart,
   InfluenceKey,
@@ -27,7 +29,7 @@ import type {
 // Re-export deck primitives so existing consumers don't have to change
 // import paths. Source lives in [./deck.ts](./deck.ts) to break the
 // cycle with `effects.ts`.
-export { burnCards, cycleHand, drawN } from "./deck";
+export { burnCards, cycleHand, cycleMarketCard, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
@@ -72,6 +74,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     syncJobTarget: 2,
     strikes: 0,
     market: MKT.map((c) => ({ ...c })),
+    marketDeck: [...MKT].sort(() => Math.random() - 0.5),
     reserveBought: 0,
     reserveMax: 2,
     usedSlots: {},
@@ -239,7 +242,10 @@ export function placeCard(
   const sl = slots[slotIdx];
   if (!sl || !sl.check(t)) return t;
   t = sl.pay(t);
+
+  // Apply zone slot reward (may include cycleMarket)
   t = sl.fx(t);
+
   if (zone.type === "faction" && zone.fk) {
     const key = zone.fk as InfluenceKey;
     t[key] = Math.min(5, t[key] + 1);
@@ -253,8 +259,37 @@ export function placeCard(
   t.log = [...t.log, `→ ${card.name} · ${zone.name}: ${sl.name}`];
   // Tutorial: detect Voss → Workshop
   if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
-  if (card.dispatchOptional) {
-    if (card.dispatchOptions) {
+
+  // Handle zone slot cycleMarket reward (create choice UI)
+  if (sl.cycleMarket && t.market.length > 0) {
+    const options: DispatchOption[] = t.market.map((mktCard, idx) => ({
+      label: [mktCard.name] as GlyphPart[],
+      check: () => true,
+      fn: (state: GameState) => cycleMarketCard(state, idx),
+    }));
+    const pending: PendingDispatch = {
+      card: { ...card, name: `${sl.name} (Market Cycle)` },
+      desc: [["W"], " ", "Select market card to refresh"] as GlyphPart[],
+      options,
+    };
+    t.pendingDispatch = pending;
+  } else if (card.dispatchOptional) {
+    if (card.cycleMarket) {
+      // Generate market cycling options dynamically
+      if (t.market.length > 0) {
+        const options: DispatchOption[] = t.market.map((mktCard, idx) => ({
+          label: [mktCard.name] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => cycleMarketCard(state, idx),
+        }));
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.dispatchOptions) {
       const validOpts = card.dispatchOptions.filter((o) => o.check(t));
       if (validOpts.length > 0) {
         const pending: PendingDispatch = {
@@ -393,7 +428,17 @@ export function buyCard(s: GameState, id: string): GameState {
     const bought: Card = { ...c, id: `${c.id}_${Date.now()}` };
     t.discard.push(bought);
     t.collection = [...t.collection, bought];
-    t.market = t.market.filter((_, j) => j !== i);
+    let newMarket = t.market.filter((_, j) => j !== i);
+    let newMarketDeck = [...t.marketDeck];
+    // Draw replacement from marketDeck
+    if (newMarketDeck.length > 0) {
+      const replacement = newMarketDeck.pop();
+      if (replacement) {
+        newMarket = [...newMarket, replacement];
+      }
+    }
+    t.market = newMarket;
+    t.marketDeck = newMarketDeck;
     t.log = [...t.log, `⊕ ${c.name} (${c.rc}R)`];
   }
   return t;

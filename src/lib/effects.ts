@@ -136,6 +136,17 @@ export const cycle = (): Effect => ({
   tip: "Cycle (discard 1, draw 1)",
 });
 
+/**
+ * Cycle a market card: user chooses which market card to discard.
+ * This is a marker effect that triggers runtime option generation in game-logic.
+ * The actual options are created when the dispatch is triggered, not at card definition time.
+ */
+export const cycleMarket = (): Effect => ({
+  fn: (s) => s, // Placeholder; real function is generated at dispatch time
+  glyph: [["W"]],
+  tip: "Cycle market (choose 1 card to refresh)",
+});
+
 export const burn = (n = 1): Effect => ({
   fn: (s) => burnCards(s, n),
   glyph: qty("X", n),

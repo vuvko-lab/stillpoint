@@ -89,6 +89,7 @@ export function newCard(input: NewCardInput): Card {
   let dispatchOptional: boolean | undefined;
   let dispatchCheck: StatePredicate | undefined;
   let dispatchOptions: DispatchOption[] | undefined;
+  let cycleMarket: boolean | undefined;
 
   if (isOptional(dispatch)) {
     dispatchOptional = true;
@@ -107,6 +108,11 @@ export function newCard(input: NewCardInput): Card {
   } else {
     dispatchFn = dispatch.fn;
     disp = dispatch.glyph;
+    // Check if this is the cycleMarket effect (special marker with tip containing "market")
+    if (dispatch.tip === "Cycle market (choose 1 card to refresh)") {
+      cycleMarket = true;
+      dispatchOptional = true;
+    }
   }
 
   if (dispOverride !== undefined) disp = dispOverride;
@@ -131,6 +137,7 @@ export function newCard(input: NewCardInput): Card {
   if (dispatchOptional) card.dispatchOptional = true;
   if (dispatchCheck) card.dispatchCheck = dispatchCheck;
   if (dispatchOptions) card.dispatchOptions = dispatchOptions;
+  if (cycleMarket) card.cycleMarket = true;
   return card;
 }
 
@@ -152,6 +159,7 @@ export function newSlot(input: NewSlotInput): Slot {
   const check: StatePredicate = (s) => costCheck(s) && extraGate(s);
   const pay: StateFn = cost?.fn ?? identity;
   const costTxt: string | GlyphPart[] = cost ? cost.glyph : "Free";
+  const cycleMarket = reward.tip.includes("Cycle market");
   const slot: Slot = {
     name,
     cost: cost ?? null,
@@ -163,5 +171,6 @@ export function newSlot(input: NewSlotInput): Slot {
     tip,
   };
   if (gateLabel) slot.gate = gateLabel;
+  if (cycleMarket) slot.cycleMarket = true;
   return slot;
 }

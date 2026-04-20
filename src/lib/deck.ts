@@ -64,3 +64,26 @@ export function burnCards(state: GameState, n = 1): GameState {
   }
   return t;
 }
+
+/**
+ * Remove a market card by index and draw a replacement from marketDeck.
+ * Returns a new state with the market refreshed.
+ */
+export function cycleMarketCard(
+  state: GameState,
+  marketIndex: number,
+): GameState {
+  const newMarket = state.market.filter((_, i) => i !== marketIndex);
+  const newMarketDeck = [...state.marketDeck];
+  let replacement: any = null;
+
+  if (newMarketDeck.length > 0) {
+    replacement = newMarketDeck.pop();
+  }
+
+  return {
+    ...state,
+    market: replacement ? [...newMarket, replacement] : newMarket,
+    marketDeck: newMarketDeck,
+  };
+}

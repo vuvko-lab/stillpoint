@@ -107,6 +107,7 @@ export interface GameState {
   syncJobTarget: number;
   strikes: number;
   market: Card[];
+  marketDeck: Card[];
   reserveBought: number;
   reserveMax: number;
   /** Keyed by "<zoneId>:<slotIdx>" → card name (string) when used. */
@@ -172,6 +173,7 @@ export interface Card {
   dispatchOptional?: boolean;
   dispatchCheck?: StatePredicate;
   dispatchOptions?: DispatchOption[];
+  cycleMarket?: boolean;
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;
@@ -194,6 +196,7 @@ export interface Slot {
   pay: StateFn;
   fx: StateFn;
   tip: string;
+  cycleMarket?: boolean;
 }
 
 /** `fk` is the GameState field holding this zone's influence (factions only). */

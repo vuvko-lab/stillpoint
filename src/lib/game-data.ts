@@ -22,7 +22,7 @@ import {
   addScrap,
   addTech,
   burn,
-  cycle,
+  cycleMarket,
   draw,
   guard,
   hasInf,
@@ -307,8 +307,8 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Community Aid",
-        reward: pipe(addScrap(1), cycle()),
-        tip: "Free. Gain 1 Scrap and cycle a card from hand (discard 1, draw 1).",
+        reward: pipe(addScrap(1), cycleMarket()),
+        tip: "Free. Gain 1 Scrap and cycle a market card (choose 1 to refresh).",
       }),
       newSlot({
         name: "Elder Council",
@@ -332,8 +332,8 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Field Research",
-        reward: pipe(cycle(), draw(1)),
-        tip: "Free. Cycle a card from hand (discard 1, draw 1) then draw 1 more.",
+        reward: pipe(cycleMarket(), draw(1)),
+        tip: "Free. Cycle a market card (choose 1 to refresh) then draw 1 card.",
       }),
       newSlot({
         name: "Deep Analysis",

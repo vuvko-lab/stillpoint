@@ -7,6 +7,7 @@
 import type { GameState, PendingDispatch } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { MarketCycleSelector } from "./MarketCycleSelector";
 
 interface DispatchConfirmProps {
   pending: PendingDispatch | null;
@@ -25,6 +26,18 @@ export function DispatchConfirm({
   if (!pending) return null;
   const options = "options" in pending ? pending.options : undefined;
   const hasOptions = !!options && options.length > 0;
+  const isMarketCycle = pending.card.name.includes("(Market Cycle)");
+
+  // Show market cycle selector instead of regular dispatch confirm
+  if (isMarketCycle) {
+    return (
+      <MarketCycleSelector
+        cards={state.market}
+        onSelect={(idx) => onAccept(idx)}
+        onCancel={onDecline}
+      />
+    );
+  }
 
   return (
     <div
