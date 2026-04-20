@@ -5,10 +5,11 @@
  */
 
 import { expect, test } from "@playwright/test";
+import { startStoryMode } from "./helpers";
 
 test.describe("dev knot picker", () => {
   test("reachable on top of the narrative dim overlay", async ({ page }) => {
-    await page.goto("/");
+    await startStoryMode(page);
 
     // tut_intro auto-fires on load → dim overlay is present
     await expect(page.getByTestId("narr-title")).toHaveAttribute(

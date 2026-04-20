@@ -112,6 +112,7 @@ export function useNarrative(): NarrativeActions {
   );
 
   useEffect(() => {
+    if (state.mode !== "story") return;
     if (narrative) return;
     for (const t of NARRATIVE_TRIGGERS) {
       if (seenRef.current.has(t.knot)) continue;

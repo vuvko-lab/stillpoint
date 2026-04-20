@@ -74,6 +74,14 @@ export function GlobalStyles() {
       .narr-faderise{animation:narrFadeRise 0.55s cubic-bezier(.2,.8,.3,1) both}
       .narr-curtain{animation:narrCurtain 0.5s cubic-bezier(.4,0,.2,1) both}
       .narr-dim{animation:narrDimIn 0.3s ease both}
+      @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+      @keyframes fadeOut{0%{opacity:1}100%{opacity:0;pointer-events:none}}
+      @keyframes menuSlide{0%{transform:translateX(-100%);opacity:0.5}100%{transform:translateX(0);opacity:1}}
+      @keyframes menuFadeRise{0%{opacity:0;transform:translateY(30px) scale(0.97)}60%{opacity:1;transform:translateY(-4px) scale(1.005)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes menuCurtain{0%{clip-path:inset(0 0 0 100%);opacity:0.8}100%{clip-path:inset(0 0 0 0);opacity:1}}
+      .menu-slide{animation:menuSlide 0.45s cubic-bezier(.2,.8,.3,1) both}
+      .menu-faderise{animation:menuFadeRise 0.55s cubic-bezier(.2,.8,.3,1) both}
+      .menu-curtain{animation:menuCurtain 0.5s cubic-bezier(.4,0,.2,1) both}
     `}</style>
   );
 }

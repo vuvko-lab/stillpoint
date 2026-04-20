@@ -6,11 +6,11 @@
  */
 
 import { expect, test } from "@playwright/test";
-import { acceptNarrative, readNumber, waitForPhase } from "./helpers";
+import { acceptNarrative, readNumber, startStoryMode, waitForPhase } from "./helpers";
 
 test.describe("tutorial walkthrough", () => {
   test("intro narrative renders on load", async ({ page }) => {
-    await page.goto("/");
+    await startStoryMode(page);
     await expect(page.getByTestId("narr-title")).toHaveAttribute(
       "data-narr-id",
       "tut_intro",
@@ -21,7 +21,7 @@ test.describe("tutorial walkthrough", () => {
   });
 
   test("accepting the intro advances to dispatch phase", async ({ page }) => {
-    await page.goto("/");
+    await startStoryMode(page);
     await acceptNarrative(page, /Lead the way/.source);
     // Draw-phase auto-deal settles into dispatch after ~750ms.
     await waitForPhase(page, "dispatch");
@@ -35,7 +35,7 @@ test.describe("tutorial walkthrough", () => {
   test("Voss → Workshop: cost paid, dispatch bonus applied, slot marked used", async ({
     page,
   }) => {
-    await page.goto("/");
+    await startStoryMode(page);
     await acceptNarrative(page, /Lead the way/.source);
     await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
 
@@ -72,7 +72,7 @@ test.describe("tutorial walkthrough", () => {
   test("LOG button transitions dispatch → spending and accrues Req", async ({
     page,
   }) => {
-    await page.goto("/");
+    await startStoryMode(page);
     await acceptNarrative(page, /Lead the way/.source);
     await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
 

@@ -35,13 +35,22 @@ export const waitForPhase = async (
     .toBe(phase);
 };
 
+export const startStoryMode = async (page: Page): Promise<void> => {
+  await page.goto("/");
+  // Wait for loading screen to resolve and menu to appear
+  await page
+    .getByRole("button", { name: "Story Mode" })
+    .waitFor({ state: "visible", timeout: 5_000 });
+  await page.getByRole("button", { name: "Story Mode" }).click();
+};
+
 /**
  * Drive the tutorial from goto through the Voss → Workshop placement and
  * close both scripted narratives. Leaves the game in `dispatch` phase of
  * cycle 0 with `used=1` and the tut_voss_done narrative dismissed.
  */
 export const completeTutorialPlacement = async (page: Page): Promise<void> => {
-  await page.goto("/");
+  await startStoryMode(page);
   await acceptNarrative(page, /Lead the way/.source);
   await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
   const voss = page.getByTestId("card-voss");

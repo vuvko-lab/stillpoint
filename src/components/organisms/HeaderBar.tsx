@@ -10,6 +10,7 @@ import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
+import { IconMenu } from "../atoms/icons";
 
 interface HeaderBarProps {
   state: GameState;
@@ -17,6 +18,7 @@ interface HeaderBarProps {
   showConfig: boolean;
   onOpenDeck: () => void;
   onToggleConfig: () => void;
+  onOpenMenu: () => void;
 }
 
 export function HeaderBar({
@@ -25,6 +27,7 @@ export function HeaderBar({
   showConfig,
   onOpenDeck,
   onToggleConfig,
+  onOpenMenu,
 }: HeaderBarProps) {
   const C = usePalette();
   const deckCount =
@@ -49,6 +52,25 @@ export function HeaderBar({
         zIndex: 910,
       }}
     >
+      <button
+        data-testid="menu-btn"
+        onClick={onOpenMenu}
+        style={{
+          width: 28,
+          height: 28,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "transparent",
+          border: "none",
+          color: C.muted,
+          cursor: "pointer",
+          borderRadius: 4,
+          padding: 0,
+        }}
+      >
+        <IconMenu color={C.muted} size={16} />
+      </button>
       <Tip tip="DS-4 STILLPOINT. Dock & Supply Station 4. Helene, Trojan Moon of Dione, Saturn System.">
         <div
           style={{

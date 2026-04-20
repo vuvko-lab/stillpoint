@@ -30,11 +30,12 @@ import type {
 export { burnCards, cycleHand, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
-export function initState(): GameState {
+export function initState(mode: "story" | "survival" = "story"): GameState {
   return {
-    cycle: 0,
-    phase: "tutorial",
-    tutStep: 0,
+    mode,
+    cycle: mode === "survival" ? 1 : 0,
+    phase: mode === "survival" ? "draw" : "tutorial",
+    tutStep: mode === "survival" ? 99 : 0,
     collection: [...CREW, ...OPP].map((c) => ({ ...c })),
     crew: CREW.map((c) => ({ ...c })),
     deck: [...OPP].sort(() => Math.random() - 0.5),

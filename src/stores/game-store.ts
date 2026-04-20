@@ -18,11 +18,11 @@ interface GameStore {
   /** Apply a pure state transition. Mirrors `setState(fn)`. */
   apply: (fn: StateFn) => void;
   /** Replace state with a fresh `initState()`. */
-  reset: () => void;
+  reset: (mode?: "story" | "survival") => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
   state: initState(),
   apply: (fn) => set((store) => ({ state: fn(store.state) })),
-  reset: () => set({ state: initState() }),
+  reset: (mode: "story" | "survival" = "story") => set({ state: initState(mode) }),
 }));

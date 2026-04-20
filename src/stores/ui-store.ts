@@ -32,6 +32,10 @@ interface UIStore {
   tutHighlight: TutHighlight | null;
   boardView: BoardView;
   showConfig: boolean;
+  screen: "loading" | "menu" | "game";
+  showMenu: boolean;
+  showCredits: boolean;
+  showAbout: boolean;
 
   setPileView: (v: string | null) => void;
   setCardAnim: (v: CardAnim) => void;
@@ -40,6 +44,10 @@ interface UIStore {
   setTutHighlight: (v: TutHighlight | null) => void;
   setBoardView: (v: BoardView) => void;
   setShowConfig: (v: boolean) => void;
+  setScreen: (v: "loading" | "menu" | "game") => void;
+  setShowMenu: (v: boolean) => void;
+  setShowCredits: (v: boolean) => void;
+  setShowAbout: (v: boolean) => void;
   /** Reset transient UI back to initial values (used on full restart). */
   resetUI: () => void;
 }
@@ -52,6 +60,10 @@ export const useUIStore = create<UIStore>((set) => ({
   tutHighlight: null,
   boardView: "map",
   showConfig: false,
+  screen: "loading",
+  showMenu: false,
+  showCredits: false,
+  showAbout: false,
 
   setPileView: (v) => set({ pileView: v }),
   setCardAnim: (v) => set({ cardAnim: v }),
@@ -60,6 +72,10 @@ export const useUIStore = create<UIStore>((set) => ({
   setTutHighlight: (v) => set({ tutHighlight: v }),
   setBoardView: (v) => set({ boardView: v }),
   setShowConfig: (v) => set({ showConfig: v }),
+  setScreen: (v) => set({ screen: v }),
+  setShowMenu: (v) => set({ showMenu: v }),
+  setShowCredits: (v) => set({ showCredits: v }),
+  setShowAbout: (v) => set({ showAbout: v }),
   resetUI: () =>
     set({
       pileView: null,
@@ -68,5 +84,8 @@ export const useUIStore = create<UIStore>((set) => ({
       narrative: null,
       tutHighlight: null,
       showConfig: false,
+      showMenu: false,
+      showCredits: false,
+      showAbout: false,
     }),
 }));

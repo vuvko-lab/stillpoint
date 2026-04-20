@@ -15,6 +15,10 @@ import { useGameActions } from "../hooks/useGameActions";
 import { useNarrative } from "../hooks/useNarrative";
 
 import { GlobalStyles } from "../components/atoms/GlobalStyles";
+import { LoadingScreen } from "../components/organisms/LoadingScreen";
+import { MainMenu } from "../components/organisms/MainMenu";
+import { CreditsPanel } from "../components/organisms/CreditsPanel";
+import { AboutPanel } from "../components/organisms/AboutPanel";
 import { HeaderBar } from "../components/organisms/HeaderBar";
 import { ConfigPanel } from "../components/organisms/ConfigPanel";
 import { GameOverScreen } from "../components/organisms/GameOverScreen";
@@ -40,6 +44,10 @@ export default function GamePage() {
   const s = useGameStore((x) => x.state);
   const resetGame = useGameStore((x) => x.reset);
 
+  const screen = useUIStore((x) => x.screen);
+  const showMenu = useUIStore((x) => x.showMenu);
+  const setScreen = useUIStore((x) => x.setScreen);
+  const setShowMenu = useUIStore((x) => x.setShowMenu);
   const pileView = useUIStore((x) => x.pileView);
   const setPileView = useUIStore((x) => x.setPileView);
   const cardAnim = useUIStore((x) => x.cardAnim);
@@ -73,10 +81,33 @@ export default function GamePage() {
   } = useNarrative();
 
   const doRestart = useCallback(() => {
-    resetGame();
+    resetGame(s.mode);
     resetUI();
     resetNarrativeSeen();
-  }, [resetGame, resetUI, resetNarrativeSeen]);
+  }, [resetGame, resetUI, resetNarrativeSeen, s.mode]);
+
+  const startStory = useCallback(() => {
+    resetGame("story");
+    resetUI();
+    resetNarrativeSeen();
+    setScreen("game");
+    setShowMenu(false);
+  }, [resetGame, resetUI, resetNarrativeSeen, setScreen, setShowMenu]);
+
+  const startSurvival = useCallback(() => {
+    resetGame("survival");
+    resetUI();
+    resetNarrativeSeen();
+    setScreen("game");
+    setShowMenu(false);
+  }, [resetGame, resetUI, resetNarrativeSeen, setScreen, setShowMenu]);
+
+  const doFullRestart = useCallback(() => {
+    resetGame("story");
+    resetUI();
+    resetNarrativeSeen();
+    setScreen("menu");
+  }, [resetGame, resetUI, resetNarrativeSeen, setScreen]);
 
   const onChangePanelAnim = useCallback(
     (v: typeof panelAnim) => {
@@ -92,6 +123,41 @@ export default function GamePage() {
   const canBuy = s.phase === "spending";
   const gameOver = s.strikes >= 3 || s.cycle > 30;
 
+  // Loading screen
+  if (screen === "loading") {
+    return (
+      <>
+        <GlobalStyles />
+        <LoadingScreen />
+      </>
+    );
+  }
+
+  // Main menu
+  if (screen === "menu") {
+    return (
+      <div
+        style={{
+          height: "100vh",
+          background: C.bg,
+          color: C.pri5,
+          display: "flex",
+          fontFamily,
+          fontSize,
+        }}
+      >
+        <GlobalStyles />
+        <MainMenu
+          standalone
+          onStartStory={startStory}
+          onStartSurvival={startSurvival}
+          onFullRestart={doFullRestart}
+        />
+      </div>
+    );
+  }
+
+  // Game screen
   return (
     <div
       style={{
@@ -115,6 +181,7 @@ export default function GamePage() {
         showConfig={showConfig}
         onOpenDeck={() => setPileView("deck")}
         onToggleConfig={() => setShowConfig(!showConfig)}
+        onOpenMenu={() => setShowMenu(true)}
       />
 
       {showConfig && (
@@ -132,6 +199,18 @@ export default function GamePage() {
           onChangePaletteCustom={setPaletteCustom}
         />
       )}
+
+      {showMenu && (
+        <MainMenu
+          standalone={false}
+          onStartStory={startStory}
+          onStartSurvival={startSurvival}
+          onFullRestart={doFullRestart}
+        />
+      )}
+
+      <CreditsPanel />
+      <AboutPanel />
 
       {gameOver ? (
         <GameOverScreen terminated={s.strikes >= 3} onRestart={doRestart} />

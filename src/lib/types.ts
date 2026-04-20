@@ -73,6 +73,7 @@ export interface GameState {
   cycle: number;
   phase: GamePhase;
   tutStep: number;
+  mode: "story" | "survival";
   /**
    * Canonical list of every card the player owns — the union of crew +
    * all starters + every market card purchased. Only mutated on buy /

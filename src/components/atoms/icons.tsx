@@ -87,6 +87,16 @@ export function IconProgress({ color = "#d45b5b", size = "1em" }: IconProps) {
   );
 }
 
+export function IconMenu({ color = "currentColor", size = "1em" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} style={baseStyle}>
+      <rect y="2" width="16" height="2" rx="1" fill={color} />
+      <rect y="7" width="16" height="2" rx="1" fill={color} />
+      <rect y="12" width="16" height="2" rx="1" fill={color} />
+    </svg>
+  );
+}
+
 // ── Resource icons (game-icons.net, CC BY 3.0) ─────────────────────────
 
 // bouncing-spring — Lorc

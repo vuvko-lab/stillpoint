@@ -10,6 +10,7 @@ import {
   acceptNarrative,
   completeTutorialPlacement,
   readNumber,
+  startStoryMode,
   waitForPhase,
 } from "./helpers";
 
@@ -104,7 +105,7 @@ test.describe("resource glyph wiring", () => {
   test("each resource readout exposes a numeric data-value", async ({
     page,
   }) => {
-    await page.goto("/");
+    await startStoryMode(page);
     for (const id of ["res-scrap", "res-parts", "res-tech", "res-money"]) {
       const n = await readNumber(page.getByTestId(id));
       expect(Number.isFinite(n)).toBe(true);
