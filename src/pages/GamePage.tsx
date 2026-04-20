@@ -13,6 +13,7 @@ import { useUIStore } from "../stores/ui-store";
 import { usePalette, useSettingsStore } from "../stores/settings-store";
 import { useGameActions } from "../hooks/useGameActions";
 import { useNarrative } from "../hooks/useNarrative";
+import { useMusic } from "../hooks/useMusic";
 
 import { GlobalStyles } from "../components/atoms/GlobalStyles";
 import { LoadingScreen } from "../components/organisms/LoadingScreen";
@@ -44,6 +45,8 @@ export default function GamePage() {
   const resetGame = useGameStore((x) => x.reset);
 
   const screen = useUIStore((x) => x.screen);
+  useMusic(screen);
+
   const showMenu = useUIStore((x) => x.showMenu);
   const setScreen = useUIStore((x) => x.setScreen);
   const setShowMenu = useUIStore((x) => x.setShowMenu);

@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bg: var(--c-bg);
+  --color-bg1: var(--c-bg1);
+  --color-bg2: var(--c-bg2);
+  --color-pri: var(--c-pri);
+  --color-pri1: var(--c-pri1);
+  --color-pri3: var(--c-pri3);
+  --color-pri5: var(--c-pri5);
+  --color-muted: var(--c-muted);
+  --color-dim: var(--c-dim);
+  --color-bd: var(--c-bd);
+  --color-ok0: var(--c-ok0);
+  --color-ok1: var(--c-ok1);
+  --color-ok2: var(--c-ok2);
+  --color-warn0: var(--c-warn0);
+  --color-warn1: var(--c-warn1);
+  --color-warn2: var(--c-warn2);
+  --color-err0: var(--c-err0);
+  --color-err1: var(--c-err1);
+  --color-err2: var(--c-err2);
+  --color-info0: var(--c-info0);
+  --color-info1: var(--c-info1);
+  --color-info2: var(--c-info2);
+}
+
 html,
 body,
 #root {

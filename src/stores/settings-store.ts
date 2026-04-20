@@ -41,6 +41,8 @@ interface SettingsStore {
   palette: ColorPalette;
   panelAnim: PanelAnim;
   zoneColors: Record<string, HexColor>;
+  musicVolume: number;
+  musicMuted: boolean;
 
   setFontFamily: (v: string) => void;
   setFontSize: (v: number) => void;
@@ -53,6 +55,8 @@ interface SettingsStore {
   ) => void;
   setPanelAnim: (v: PanelAnim) => void;
   setZoneColor: (id: string, color: HexColor) => void;
+  setMusicVolume: (v: number) => void;
+  setMusicMuted: (v: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsStore>((set) => ({
@@ -62,6 +66,8 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
   palette: PRESETS.default,
   panelAnim: "slide",
   zoneColors: { ...DEFAULT_ZONE_COLORS },
+  musicVolume: 0.6,
+  musicMuted: false,
 
   setFontFamily: (v) => set({ fontFamily: v }),
   setFontSize: (v) => set({ fontSize: v }),
@@ -79,6 +85,8 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
   setPanelAnim: (v) => set({ panelAnim: v }),
   setZoneColor: (id, color) =>
     set((s) => ({ zoneColors: { ...s.zoneColors, [id]: color } })),
+  setMusicVolume: (v) => set({ musicVolume: v }),
+  setMusicMuted: (v) => set({ musicMuted: v }),
 }));
 
 /** Selector: current resolved palette. */

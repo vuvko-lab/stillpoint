@@ -24,6 +24,15 @@ export function GlobalStyles() {
       @font-face{font-family:'OpenDyslexic';
         src:url('fonts/OpenDyslexic-BoldItalic.otf') format('opentype');
         font-weight:700;font-style:italic;font-display:swap;}
+      :root{
+        --c-bg:${C.bg};--c-bg1:${C.bg1};--c-bg2:${C.bg2};
+        --c-pri:${C.pri};--c-pri1:${C.pri1};--c-pri3:${C.pri3};--c-pri5:${C.pri5};
+        --c-muted:${C.muted};--c-dim:${C.dim};--c-bd:${C.bd};
+        --c-ok0:${C.ok0};--c-ok1:${C.ok1};--c-ok2:${C.ok2};
+        --c-warn0:${C.warn0};--c-warn1:${C.warn1};--c-warn2:${C.warn2};
+        --c-err0:${C.err0};--c-err1:${C.err1};--c-err2:${C.err2};
+        --c-info0:${C.info0};--c-info1:${C.info1};--c-info2:${C.info2};
+      }
       *{box-sizing:border-box;margin:0;padding:0;}body{background:${C.bg};}
       ::-webkit-scrollbar{width:4px;height:4px;}
       ::-webkit-scrollbar-thumb{background:${C.bd};border-radius:2px;}

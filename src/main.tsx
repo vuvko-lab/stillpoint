@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import GamePage from "./pages/GamePage";
 import "./index.css";
 
@@ -8,6 +9,8 @@ if (!rootEl) throw new Error("Root element #root not found");
 
 createRoot(rootEl).render(
   <StrictMode>
-    <GamePage />
+    <Tooltip.Provider>
+      <GamePage />
+    </Tooltip.Provider>
   </StrictMode>,
 );
