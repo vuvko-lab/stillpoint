@@ -51,6 +51,7 @@ export function Tip({
             color: C.pri5,
             boxShadow: `0 4px 16px ${C.bg}cc`,
             maxWidth: wide ? 340 : 260,
+            zIndex: 900,
           }}
         >
           {tip}
