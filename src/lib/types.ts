@@ -112,6 +112,10 @@ export interface GameState {
   reserveMax: number;
   /** Keyed by "<zoneId>:<slotIdx>" → card name (string) when used. */
   usedSlots: Record<string, string>;
+  /** Keyed by "<zoneId>:<slotIdx>" → reason label (string) when locked by events. */
+  lockedSlots: Record<string, string>;
+  /** Incremented only by draw() effect; reset at start of dispatch phase. */
+  drawnThisCycle: number;
   pendingDispatch: PendingDispatch | null;
   sel: Card | null;
   log: string[];
@@ -174,6 +178,8 @@ export interface Card {
   dispatchCheck?: StatePredicate;
   dispatchOptions?: DispatchOption[];
   cycleMarket?: boolean;
+  freeSlot?: boolean;
+  unlockSlot?: boolean;
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;
@@ -197,6 +203,8 @@ export interface Slot {
   fx: StateFn;
   tip: string;
   cycleMarket?: boolean;
+  freeSlot?: boolean;
+  unlockSlot?: boolean;
 }
 
 /** `fk` is the GameState field holding this zone's influence (factions only). */

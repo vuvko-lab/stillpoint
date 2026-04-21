@@ -78,6 +78,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     reserveBought: 0,
     reserveMax: 2,
     usedSlots: {},
+    lockedSlots: {},
+    drawnThisCycle: 0,
     pendingDispatch: null,
     log: [],
     sel: null,
@@ -210,6 +212,7 @@ export function drawPhase(s: GameState): GameState {
   t.sel = null;
   t.actions = t.actionsMax;
   t.usedSlots = {};
+  t.drawnThisCycle = 0;
   t.pendingDispatch = null;
   return t;
 }
@@ -238,6 +241,7 @@ export function placeCard(
   if (zoneId === "shop" && card.type !== "CREW") return t;
   const sk = `${zoneId}:${slotIdx}`;
   if (t.usedSlots[sk]) return t;
+  if (t.lockedSlots[sk]) return t;
   const slots = getZoneSlots(t, zone);
   const sl = slots[slotIdx];
   if (!sl || !sl.check(t)) return t;
@@ -273,6 +277,57 @@ export function placeCard(
       options,
     };
     t.pendingDispatch = pending;
+  } else if (sl.freeSlot) {
+    const occupiedKeys = Object.keys(t.usedSlots);
+    if (occupiedKeys.length > 0) {
+      const options: DispatchOption[] = occupiedKeys.map((key) => {
+        const [zid, sidxStr] = key.split(":");
+        const z = ZONES.find((z2) => z2.id === zid);
+        const sidx = parseInt(sidxStr, 10);
+        const targetSlots = getZoneSlots(t, z!);
+        const slotName = targetSlots[sidx]?.name ?? key;
+        return {
+          label: [`${z?.name ?? zid} · ${slotName}`] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => {
+            const { [key]: _, ...rest } = state.usedSlots;
+            return { ...state, usedSlots: rest };
+          },
+        };
+      });
+      const pending: PendingDispatch = {
+        card: { ...card, name: `${sl.name} (Free Slot)` },
+        desc: [["W"], " ", "Select a slot to free"] as GlyphPart[],
+        options,
+      };
+      t.pendingDispatch = pending;
+    }
+  } else if (sl.unlockSlot) {
+    const lockedKeys = Object.keys(t.lockedSlots);
+    if (lockedKeys.length > 0) {
+      const options: DispatchOption[] = lockedKeys.map((key) => {
+        const [zid, sidxStr] = key.split(":");
+        const z = ZONES.find((z2) => z2.id === zid);
+        const sidx = parseInt(sidxStr, 10);
+        const targetSlots = getZoneSlots(t, z!);
+        const slotName = targetSlots[sidx]?.name ?? key;
+        const reason = t.lockedSlots[key];
+        return {
+          label: [`${z?.name ?? zid} · ${slotName} (${reason})`] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => {
+            const { [key]: _, ...rest } = state.lockedSlots;
+            return { ...state, lockedSlots: rest };
+          },
+        };
+      });
+      const pending: PendingDispatch = {
+        card: { ...card, name: `${sl.name} (Unlock Slot)` },
+        desc: [["W"], " ", "Select a slot to unlock"] as GlyphPart[],
+        options,
+      };
+      t.pendingDispatch = pending;
+    }
   } else if (card.dispatchOptional) {
     if (card.cycleMarket) {
       // Generate market cycling options dynamically
@@ -282,6 +337,57 @@ export function placeCard(
           check: () => true,
           fn: (state: GameState) => cycleMarketCard(state, idx),
         }));
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.freeSlot) {
+      const occupiedKeys = Object.keys(t.usedSlots);
+      if (occupiedKeys.length > 0) {
+        const options: DispatchOption[] = occupiedKeys.map((key) => {
+          const [zid, sidxStr] = key.split(":");
+          const z = ZONES.find((z2) => z2.id === zid);
+          const sidx = parseInt(sidxStr, 10);
+          const targetSlots = getZoneSlots(t, z!);
+          const slotName = targetSlots[sidx]?.name ?? key;
+          return {
+            label: [`${z?.name ?? zid} · ${slotName}`] as GlyphPart[],
+            check: () => true,
+            fn: (state: GameState) => {
+              const { [key]: _, ...rest } = state.usedSlots;
+              return { ...state, usedSlots: rest };
+            },
+          };
+        });
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.unlockSlot) {
+      const lockedKeys = Object.keys(t.lockedSlots);
+      if (lockedKeys.length > 0) {
+        const options: DispatchOption[] = lockedKeys.map((key) => {
+          const [zid, sidxStr] = key.split(":");
+          const z = ZONES.find((z2) => z2.id === zid);
+          const sidx = parseInt(sidxStr, 10);
+          const targetSlots = getZoneSlots(t, z!);
+          const slotName = targetSlots[sidx]?.name ?? key;
+          const reason = t.lockedSlots[key];
+          return {
+            label: [`${z?.name ?? zid} · ${slotName} (${reason})`] as GlyphPart[],
+            check: () => true,
+            fn: (state: GameState) => {
+              const { [key]: _, ...rest } = state.lockedSlots;
+              return { ...state, lockedSlots: rest };
+            },
+          };
+        });
         const pending: PendingDispatch = {
           card,
           desc: card.disp,

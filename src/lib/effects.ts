@@ -125,7 +125,10 @@ export const spendInf = (key: InfluenceKey, n = 1): Effect => {
 // ── Deck atoms ─────────────────────────────────────────────────────────
 
 export const draw = (n = 1): Effect => ({
-  fn: (s) => drawN(s, n),
+  fn: (s) => {
+    const drawn = drawN(s, n);
+    return { ...drawn, drawnThisCycle: drawn.drawnThisCycle + n };
+  },
   glyph: qty("D", n),
   tip: `Draw ${n}`,
 });
@@ -145,6 +148,30 @@ export const cycleMarket = (): Effect => ({
   fn: (s) => s, // Placeholder; real function is generated at dispatch time
   glyph: [["W"]],
   tip: "Cycle market (choose 1 card to refresh)",
+});
+
+/** Free a used slot: player chooses which occupied slot to un-occupy. Marker effect. */
+export const freeSlot = (): Effect => ({
+  fn: (s) => s,
+  glyph: [["W"]],
+  tip: "Free a used slot (choose 1 to un-occupy)",
+});
+
+/** Unlock a locked slot: player chooses which event-locked slot to unlock. Marker effect. */
+export const unlockSlot = (): Effect => ({
+  fn: (s) => s,
+  glyph: [["W"]],
+  tip: "Unlock a locked slot (choose 1 to unlock)",
+});
+
+/** Lock a specific slot (for event cards to prevent its use). */
+export const lockSlot = (zoneId: string, slotIdx: number, reason: string): Effect => ({
+  fn: (s) => ({
+    ...s,
+    lockedSlots: { ...s.lockedSlots, [`${zoneId}:${slotIdx}`]: reason },
+  }),
+  glyph: ["🔒"],
+  tip: `Lock ${zoneId}:${slotIdx} (${reason})`,
 });
 
 export const burn = (n = 1): Effect => ({
@@ -254,6 +281,102 @@ export function pickOne(
 ): { kind: "pickOne"; options: PickOneOption[]; header?: GlyphPart[] } {
   return { kind: "pickOne", options, header: opts.header };
 }
+
+// ── Combo helpers ──────────────────────────────────────────────────────────
+
+const COMBO_GLYPH: Record<"each" | "any" | "none", string> = {
+  each: "∀",
+  any: "∃",
+  none: "∄",
+};
+
+function applyCombo(
+  count: number,
+  mode: "each" | "any" | "none",
+  reward: Effect,
+  s: GameState,
+): GameState {
+  if (mode === "each") {
+    let t = s;
+    for (let i = 0; i < count; i++) t = reward.fn(t);
+    return t;
+  }
+  if (mode === "any") return count > 0 ? reward.fn(s) : s;
+  return count === 0 ? reward.fn(s) : s;
+}
+
+/**
+ * Combo by card name: scale reward by count of placed cards whose name includes nameFragment.
+ * Mode: "each" = apply N times, "any" = apply once if ≥1, "none" = apply once if 0.
+ */
+export const comboByName = (
+  nameFragment: string,
+  mode: "each" | "any" | "none",
+  reward: Effect,
+): Effect => {
+  const glyph: GlyphPart[] = [COMBO_GLYPH[mode], " ", nameFragment, " ", ...reward.glyph];
+  const tipPrefix =
+    mode === "each"
+      ? `For each "${nameFragment}" card dispatched this turn`
+      : mode === "any"
+        ? `If any "${nameFragment}" card was dispatched this turn`
+        : `If no "${nameFragment}" card was dispatched this turn`;
+  return {
+    fn: (s) => {
+      const count = s.placed.filter((p) => p.card.name.includes(nameFragment)).length;
+      return applyCombo(count, mode, reward, s);
+    },
+    glyph,
+    tip: `${tipPrefix}: ${reward.tip}`,
+  };
+};
+
+/**
+ * Combo by zone: scale reward by count of placed cards dispatched to zoneId.
+ */
+export const comboByZone = (
+  zoneId: string,
+  zoneName: string,
+  mode: "each" | "any" | "none",
+  reward: Effect,
+): Effect => {
+  const glyph: GlyphPart[] = [COMBO_GLYPH[mode], " ", zoneName, " ", ...reward.glyph];
+  const tipPrefix =
+    mode === "each"
+      ? `For each card dispatched to ${zoneName} this turn`
+      : mode === "any"
+        ? `If any card was dispatched to ${zoneName} this turn`
+        : `If no card was dispatched to ${zoneName} this turn`;
+  return {
+    fn: (s) => {
+      const count = s.placed.filter((p) => p.zoneId === zoneId).length;
+      return applyCombo(count, mode, reward, s);
+    },
+    glyph,
+    tip: `${tipPrefix}: ${reward.tip}`,
+  };
+};
+
+/**
+ * Combo by draw: scale reward by cards drawn this cycle.
+ */
+export const comboByDraw = (
+  mode: "each" | "any" | "none",
+  reward: Effect,
+): Effect => {
+  const glyph: GlyphPart[] = [COMBO_GLYPH[mode], " Draw ", ...reward.glyph];
+  const tipPrefix =
+    mode === "each"
+      ? "For each card drawn this turn"
+      : mode === "any"
+        ? "If any card was drawn this turn"
+        : "If no card was drawn this turn";
+  return {
+    fn: (s) => applyCombo(s.drawnThisCycle, mode, reward, s),
+    glyph,
+    tip: `${tipPrefix}: ${reward.tip}`,
+  };
+};
 
 export const noop = (): Effect => ({
   fn: (s) => s,

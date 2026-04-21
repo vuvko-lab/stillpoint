@@ -90,6 +90,8 @@ export function newCard(input: NewCardInput): Card {
   let dispatchCheck: StatePredicate | undefined;
   let dispatchOptions: DispatchOption[] | undefined;
   let cycleMarket: boolean | undefined;
+  let freeSlot: boolean | undefined;
+  let unlockSlot: boolean | undefined;
 
   if (isOptional(dispatch)) {
     dispatchOptional = true;
@@ -108,9 +110,16 @@ export function newCard(input: NewCardInput): Card {
   } else {
     dispatchFn = dispatch.fn;
     disp = dispatch.glyph;
-    // Check if this is the cycleMarket effect (special marker with tip containing "market")
     if (dispatch.tip === "Cycle market (choose 1 card to refresh)") {
       cycleMarket = true;
+      dispatchOptional = true;
+    }
+    if (dispatch.tip === "Free a used slot (choose 1 to un-occupy)") {
+      freeSlot = true;
+      dispatchOptional = true;
+    }
+    if (dispatch.tip === "Unlock a locked slot (choose 1 to unlock)") {
+      unlockSlot = true;
       dispatchOptional = true;
     }
   }
@@ -138,6 +147,8 @@ export function newCard(input: NewCardInput): Card {
   if (dispatchCheck) card.dispatchCheck = dispatchCheck;
   if (dispatchOptions) card.dispatchOptions = dispatchOptions;
   if (cycleMarket) card.cycleMarket = true;
+  if (freeSlot) card.freeSlot = true;
+  if (unlockSlot) card.unlockSlot = true;
   return card;
 }
 
@@ -160,6 +171,8 @@ export function newSlot(input: NewSlotInput): Slot {
   const pay: StateFn = cost?.fn ?? identity;
   const costTxt: string | GlyphPart[] = cost ? cost.glyph : "Free";
   const cycleMarket = reward.tip.includes("Cycle market");
+  const freeSlot = reward.tip.includes("Free a used slot");
+  const unlockSlot = reward.tip.includes("Unlock a locked slot");
   const slot: Slot = {
     name,
     cost: cost ?? null,
@@ -172,5 +185,7 @@ export function newSlot(input: NewSlotInput): Slot {
   };
   if (gateLabel) slot.gate = gateLabel;
   if (cycleMarket) slot.cycleMarket = true;
+  if (freeSlot) slot.freeSlot = true;
+  if (unlockSlot) slot.unlockSlot = true;
   return slot;
 }
