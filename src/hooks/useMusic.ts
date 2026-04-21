@@ -1,245 +1,153 @@
 import { useEffect, useRef } from "react";
 import { useSettingsStore } from "../stores/settings-store";
-import { useUIStore } from "../stores/ui-store";
+import { useGameStore } from "../stores/game-store";
 
-const MUSIC_BASE = "/sounds/music/";
-const GAME_TRACKS = ["track1.ogg", "track2.ogg", "track3.ogg"];
+const AMBIENT_TRACK = "/sounds/ambient/ville_seppanen-1_g.ogg";
+const SYNC_TRACK = "/sounds/ambient/saturns_ring_-_gl0ryt0th3m4ch1n3.ogg";
+const SYNC_FADE_IN_MS = 500;
+const SYNC_FADE_OUT_MS = 1000;
+
+function fadeTo(
+  audio: HTMLAudioElement,
+  targetVolume: number,
+  durationMs: number,
+  onComplete?: () => void,
+): ReturnType<typeof setInterval> {
+  const startVolume = audio.volume;
+  const steps = 20;
+  const stepMs = durationMs / steps;
+  let step = 0;
+  const id = setInterval(() => {
+    step++;
+    audio.volume = startVolume + (targetVolume - startVolume) * (step / steps);
+    if (step >= steps) {
+      clearInterval(id);
+      audio.volume = targetVolume;
+      onComplete?.();
+    }
+  }, stepMs);
+  return id;
+}
 
 export function useMusic(screen: "loading" | "menu" | "game"): void {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const currentTrackRef = useRef<string | null>(null);
-  const fadeIntervalRef = useRef<number | null>(null);
-  const lastGameTrackRef = useRef<string | null>(null);
-
   const musicVolume = useSettingsStore((s) => s.musicVolume);
   const musicMuted = useSettingsStore((s) => s.musicMuted);
+  const gamePhase = useGameStore((s) => s.state.phase);
 
-  // Initialize audio element once
+  const mainRef = useRef<HTMLAudioElement | null>(null);
+  const syncRef = useRef<HTMLAudioElement | null>(null);
+  const mainFadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const syncFadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startedRef = useRef(false);
+
+  // Create audio elements once
   useEffect(() => {
-    if (!audioRef.current) {
-      const audio = new Audio();
-      audio.loop = false;
-      audio.preload = "auto";
-      audio.volume = musicVolume;
-      audio.muted = musicMuted;
-      audioRef.current = audio;
+    const main = new Audio(AMBIENT_TRACK);
+    main.loop = true;
+    main.preload = "auto";
+    main.volume = 0;
+    main.muted = musicMuted;
+    mainRef.current = main;
 
-      // When a track ends, pick the next one with cross-fade
-      audio.addEventListener("ended", () => {
-        const currentScreen = useUIStore.getState().screen;
-        if (currentScreen === "game") {
-          crossFadeToNextTrack();
-        }
-      });
-    }
+    const sync = new Audio(SYNC_TRACK);
+    sync.loop = true;
+    sync.preload = "auto";
+    sync.volume = 0;
+    sync.muted = musicMuted;
+    syncRef.current = sync;
+
+    return () => {
+      main.pause();
+      sync.pause();
+      if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+      if (syncFadeRef.current) clearInterval(syncFadeRef.current);
+    };
   }, []);
 
-  // Update volume/mute state when settings change
+  // Sync mute state
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = musicVolume;
-      audioRef.current.muted = musicMuted;
-    }
-  }, [musicVolume, musicMuted]);
+    if (mainRef.current) mainRef.current.muted = musicMuted;
+    if (syncRef.current) syncRef.current.muted = musicMuted;
+  }, [musicMuted]);
 
   // Handle tab visibility
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (audioRef.current) {
-        if (document.hidden) {
-          audioRef.current.pause();
-        } else {
-          audioRef.current.play().catch(() => {
-            // Autoplay may be blocked; silently ignore
-          });
+    const onVisibility = () => {
+      if (!mainRef.current) return;
+      if (document.hidden) {
+        mainRef.current.pause();
+        syncRef.current?.pause();
+      } else {
+        mainRef.current.play().catch(() => {});
+        if (syncRef.current && syncRef.current.volume > 0) {
+          syncRef.current.play().catch(() => {});
         }
       }
     };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () =>
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const pickRandomTrack = (): string => {
-    let nextTrack = GAME_TRACKS[Math.floor(Math.random() * GAME_TRACKS.length)];
-
-    // Avoid consecutive repeats
-    while (nextTrack === lastGameTrackRef.current && GAME_TRACKS.length > 1) {
-      nextTrack = GAME_TRACKS[Math.floor(Math.random() * GAME_TRACKS.length)];
-    }
-
-    lastGameTrackRef.current = nextTrack;
-    return nextTrack;
-  };
-
-  const fade = (
-    startVolume: number,
-    endVolume: number,
-    duration: number,
-    onComplete?: () => void
-  ) => {
-    if (!audioRef.current) return;
-
-    // Cancel any pending fade
-    if (fadeIntervalRef.current !== null) {
-      clearInterval(fadeIntervalRef.current);
-      fadeIntervalRef.current = null;
-    }
-
-    const steps = 20;
-    const stepDuration = duration / steps;
-    let step = 0;
-
-    fadeIntervalRef.current = window.setInterval(() => {
-      if (!audioRef.current) {
-        clearInterval(fadeIntervalRef.current!);
-        fadeIntervalRef.current = null;
-        return;
-      }
-
-      step++;
-      const progress = step / steps;
-      audioRef.current.volume = startVolume + (endVolume - startVolume) * progress;
-
-      if (step >= steps) {
-        clearInterval(fadeIntervalRef.current!);
-        fadeIntervalRef.current = null;
-        audioRef.current.volume = endVolume;
-        onComplete?.();
-      }
-    }, stepDuration);
-  };
-
-  const playTrackWithFadeIn = (trackName: string, fadeInDuration: number) => {
-    if (!audioRef.current) return;
-
-    audioRef.current.src = MUSIC_BASE + trackName;
-    audioRef.current.volume = 0;
-    audioRef.current.play().catch(() => {
-      // Autoplay may be blocked; silently ignore
-    });
-
-    // Fade in from 0 to target volume
-    fade(0, musicVolume, fadeInDuration);
-  };
-
-  const crossFadeToNextTrack = () => {
-    if (!audioRef.current) return;
-
-    const nextTrack = pickRandomTrack();
-
-    // Create a second audio element for cross-fade
-    const newAudio = new Audio();
-    newAudio.src = MUSIC_BASE + nextTrack;
-    newAudio.volume = 0;
-    newAudio.muted = musicMuted;
-
-    // Simultaneous fade out/fade in cross-fade (350ms each)
-    const crossFadeDuration = 350;
-
-    // Start new track immediately, but at 0 volume
-    newAudio.play().catch(() => {
-      // Autoplay blocked; fallback to sequential play
-      setTimeout(() => {
-        newAudio.play().catch(() => {});
-      }, crossFadeDuration);
-    });
-
-    // Fade out old track and fade in new track simultaneously
-    const steps = 20;
-    const stepDuration = crossFadeDuration / steps;
-    let step = 0;
-
-    const fadeInterval = window.setInterval(() => {
-      if (!audioRef.current) {
-        clearInterval(fadeInterval);
-        return;
-      }
-
-      step++;
-      const progress = step / steps;
-
-      // Fade out old
-      audioRef.current.volume = musicVolume * (1 - progress);
-
-      // Fade in new (same progress)
-      newAudio.volume = musicVolume * progress;
-
-      if (step >= steps) {
-        clearInterval(fadeInterval);
-
-        // Switch primary audio element
-        audioRef.current.pause();
-        audioRef.current = newAudio;
-
-        // Set up ended listener for next transition
-        audioRef.current.addEventListener("ended", () => {
-          const currentScreen = useUIStore.getState().screen;
-          if (currentScreen === "game") {
-            crossFadeToNextTrack();
-          }
-        });
-
-        currentTrackRef.current = MUSIC_BASE + nextTrack;
-      }
-    }, stepDuration);
-  };
-
-  const startGameMusic = () => {
-    if (!audioRef.current) return;
-
-    const trackName = pickRandomTrack();
-    playTrackWithFadeIn(trackName, 250);
-    currentTrackRef.current = MUSIC_BASE + trackName;
-  };
-
-  // Handle screen changes
+  // Start/stop ambient on screen transitions
   useEffect(() => {
-    if (!audioRef.current) return;
+    const main = mainRef.current;
+    if (!main) return;
 
-    if (screen === "loading") {
-      // Stop any music during loading
-      if (audioRef.current.src) {
-        fade(audioRef.current.volume, 0, 500, () => {
-          if (audioRef.current) {
-            audioRef.current.pause();
-          }
-        });
-      }
-    } else if (screen === "menu") {
-      // Menu: play menu.ogg once (no loop)
-      const menuSrc = MUSIC_BASE + "menu.ogg";
-      if (currentTrackRef.current !== menuSrc) {
-        // Fade out any current track
-        fade(audioRef.current.volume, 0, 500, () => {
-          if (audioRef.current) {
-            audioRef.current.src = menuSrc;
-            audioRef.current.loop = false;
-            audioRef.current.volume = musicVolume;
-            audioRef.current.play().catch(() => {});
-          }
-        });
-        currentTrackRef.current = menuSrc;
-      }
-    } else if (screen === "game") {
-      // Game: fade out menu (1s) then start game track
-      const isMenuTrack = currentTrackRef.current && currentTrackRef.current.includes("menu");
-
-      if (currentTrackRef.current === null || isMenuTrack) {
-        if (isMenuTrack) {
-          // Fade out menu in 1s, then start game music
-          fade(audioRef.current.volume, 0, 1000, () => {
-            if (audioRef.current) {
-              audioRef.current.pause();
-              startGameMusic();
-            }
-          });
-        } else {
-          // Coming from loading, start game music immediately
-          startGameMusic();
-        }
+    if (screen === "game" && !startedRef.current) {
+      startedRef.current = true;
+      main.volume = 0;
+      main.play().catch(() => {});
+      if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+      mainFadeRef.current = fadeTo(main, musicVolume, 1000);
+    } else if (screen !== "game") {
+      startedRef.current = false;
+      if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+      mainFadeRef.current = fadeTo(main, 0, 500, () => main.pause());
+      // Also stop sync track if somehow open
+      const sync = syncRef.current;
+      if (sync) {
+        if (syncFadeRef.current) clearInterval(syncFadeRef.current);
+        syncFadeRef.current = fadeTo(sync, 0, 300, () => sync.pause());
       }
     }
   }, [screen]);
+
+  // Handle sync phase: dim ambient, fade in sync track; restore on exit
+  useEffect(() => {
+    const main = mainRef.current;
+    const sync = syncRef.current;
+    if (!main || !sync || screen !== "game") return;
+
+    if (gamePhase === "sync") {
+      // Dim ambient immediately
+      if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+      mainFadeRef.current = fadeTo(main, 0, SYNC_FADE_IN_MS);
+
+      // Fade in sync track
+      if (syncFadeRef.current) clearInterval(syncFadeRef.current);
+      sync.currentTime = 0;
+      sync.volume = 0;
+      sync.play().catch(() => {});
+      syncFadeRef.current = fadeTo(sync, musicVolume, SYNC_FADE_IN_MS);
+    } else {
+      // Fade out sync track
+      if (syncFadeRef.current) clearInterval(syncFadeRef.current);
+      syncFadeRef.current = fadeTo(sync, 0, SYNC_FADE_OUT_MS, () => sync.pause());
+
+      // Restore ambient (only if game is active)
+      if (startedRef.current) {
+        if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+        mainFadeRef.current = fadeTo(main, musicVolume, SYNC_FADE_OUT_MS);
+      }
+    }
+  }, [gamePhase, screen]);
+
+  // Live-update ambient volume when settings change (skip during sync)
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || screen !== "game") return;
+    if (gamePhase === "sync") return;
+    if (mainFadeRef.current) clearInterval(mainFadeRef.current);
+    main.volume = musicVolume;
+  }, [musicVolume, screen, gamePhase]);
 }
