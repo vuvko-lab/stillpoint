@@ -108,7 +108,7 @@ export const addInf = (key: InfluenceKey, n = 1): Effect => {
   const faction = INF_FACTION[key];
   const code = n >= 0 ? (`${faction}+` as const) : (`${faction}-` as const);
   return {
-    fn: (s) => ({ ...s, [key]: Math.min(5, s[key] + n) }),
+    fn: (s) => ({ ...s, [key]: Math.min(20, s[key] + n) }),
     glyph: [[code]],
     tip: `${signed(n)} ${INF_LONG[key]} influence`,
   };

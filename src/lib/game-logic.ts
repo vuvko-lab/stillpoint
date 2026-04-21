@@ -250,7 +250,7 @@ export function placeCard(
 
   if (zone.type === "faction" && zone.fk) {
     const key = zone.fk as InfluenceKey;
-    t[key] = Math.min(5, t[key] + 1);
+    t[key] = Math.min(20, t[key] + 1);
   }
   t.hand = t.hand.filter((_, i) => i !== ci);
   if (card.burnAfterPlay) {
