@@ -95,6 +95,7 @@ export function newCard(input: NewCardInput): Card {
   let discardCard: boolean | undefined;
   let cycleCard: boolean | undefined;
   let burnCard: boolean | undefined;
+  let burnAfterPlay: boolean | undefined;
 
   if (isOptional(dispatch)) {
     dispatchOptional = true;
@@ -137,9 +138,14 @@ export function newCard(input: NewCardInput): Card {
       burnCard = true;
       dispatchOptional = true;
     }
+    if (dispatch.tip.includes("Burned after play")) {
+      burnAfterPlay = true;
+    }
   }
 
   if (dispOverride !== undefined) disp = dispOverride;
+
+  if (log.tip.includes("Burned after play")) burnAfterPlay = true;
 
   const derivedLogE: GlyphPart[] | null = log.glyph.length ? log.glyph : null;
   const logE = logEOverride !== undefined ? logEOverride : derivedLogE;
@@ -167,6 +173,7 @@ export function newCard(input: NewCardInput): Card {
   if (discardCard) card.discardCard = true;
   if (cycleCard) card.cycleCard = true;
   if (burnCard) card.burnCard = true;
+  if (burnAfterPlay) card.burnAfterPlay = true;
   return card;
 }
 

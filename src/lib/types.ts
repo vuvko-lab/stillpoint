@@ -183,6 +183,7 @@ export interface Card {
   discardCard?: boolean;
   cycleCard?: boolean;
   burnCard?: boolean;
+  burnAfterPlay?: boolean;
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;

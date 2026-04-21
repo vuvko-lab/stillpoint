@@ -255,7 +255,11 @@ export function placeCard(
     t[key] = Math.min(5, t[key] + 1);
   }
   t.hand = t.hand.filter((_, i) => i !== ci);
-  t.discard = [...t.discard, card];
+  if (card.burnAfterPlay) {
+    t = burnFromCollection(t, card.id);
+  } else {
+    t.discard = [...t.discard, card];
+  }
   t.placed = [...t.placed, { card, zoneId, slot: sl.name }];
   t.usedSlots = { ...t.usedSlots, [sk]: card.name };
   t.used++;
@@ -580,7 +584,15 @@ export function logPhase(s: GameState): GameState {
  */
 export function endCycle(s: GameState): GameState {
   let t: GameState = { ...s };
-  for (const c of t.logged) if (c.type === "OPP") t.discard.push(c);
+  for (const c of t.logged) {
+    if (c.type === "OPP") {
+      if (c.burnAfterPlay) {
+        t = burnFromCollection(t, c.id);
+      } else {
+        t.discard.push(c);
+      }
+    }
+  }
   if (t.cycle > 0 && t.cycle % 5 === 0) {
     if (t.jobsCompletedThisBlock < t.syncJobTarget) {
       t.strikes++;

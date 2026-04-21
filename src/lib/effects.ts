@@ -13,7 +13,7 @@
  * consumes this module.
  */
 
-import { drawN } from "./deck";
+import { drawN, burnFromCollection } from "./deck";
 import type {
   GameState,
   GlyphPart,
@@ -185,6 +185,38 @@ export const burn = (n = 1): Effect => ({
   fn: (s) => s,
   glyph: qty("X", n),
   tip: `Burn ${n} from collection (choose)`,
+});
+
+export const randomDiscard = (): Effect => ({
+  fn: (s) => {
+    const opps = s.hand.filter((c) => c.type !== "CREW");
+    if (!opps.length) return s;
+    const victim = opps[Math.floor(Math.random() * opps.length)];
+    return {
+      ...s,
+      hand: s.hand.filter((c) => c.id !== victim.id),
+      discard: [...s.discard, victim],
+    };
+  },
+  glyph: [["X"]],
+  tip: "Discard 1 random card from hand",
+});
+
+export const randomBurnDiscard = (): Effect => ({
+  fn: (s) => {
+    const opps = s.discard.filter((c) => c.type !== "CREW");
+    if (!opps.length) return s;
+    const victim = opps[Math.floor(Math.random() * opps.length)];
+    return burnFromCollection(s, victim.id);
+  },
+  glyph: [["X"]],
+  tip: "Burn 1 random card from discard",
+});
+
+export const burnAfterPlay = (): Effect => ({
+  fn: (s) => s,
+  glyph: [["X"]],
+  tip: "Burned after play",
 });
 
 // ── Cost atoms ─────────────────────────────────────────────────────────
