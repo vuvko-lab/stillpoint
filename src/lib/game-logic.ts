@@ -203,8 +203,11 @@ function fillSurvivalJobs(s: GameState, budget: number): GameState {
   const usedBudget = s.activeJobs.reduce((sum, j) => sum + (j.budgetCost ?? 0), 0);
   let remaining = budget - usedBudget;
   if (remaining <= 0) return s;
+  const pool = [...SRV_JOB_POOL]
+    .sort(() => Math.random() - 0.5)
+    .sort((a, b) => (b.budgetCost ?? 1) - (a.budgetCost ?? 1));
   const toAdd: ActiveJob[] = [];
-  for (const def of SRV_JOB_POOL) {
+  for (const def of pool) {
     if (remaining <= 0) break;
     if (activeIds.has(def.id)) continue;
     if ((def.budgetCost ?? 1) > remaining) continue;
