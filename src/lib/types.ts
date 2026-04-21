@@ -148,6 +148,8 @@ export interface GameState {
   zoneExtraCosts: Record<string, { creditCost?: number; scrapCost?: number; label: string }>;
   /** Slot keys whose resource cost is bypassed for this sync period. */
   freedSlotCosts: Record<string, true>;
+  /** Debug info from the last event selection roll. Cleared on sync resolution. */
+  syncDebug: { roll: number; budget: number; totalCost: number; maxEvents: number } | null;
   sel: Card | null;
   log: string[];
 }

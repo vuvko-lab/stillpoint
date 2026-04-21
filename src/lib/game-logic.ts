@@ -105,6 +105,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     syncFactionCardsTaken: { corp: false, local: false, explorer: false },
     zoneExtraCosts: {},
     freedSlotCosts: {},
+    syncDebug: null,
     log: [],
     sel: null,
   };
@@ -638,9 +639,10 @@ export function endCycle(s: GameState): GameState {
   if (t.cycle > 0 && t.cycle % 5 === 0) {
     t.syncCreditCardsTaken = 0;
     t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
-    const { events, state: afterEvents } = selectSyncEvents(t);
+    const { events, state: afterEvents, debug } = selectSyncEvents(t);
     t = afterEvents;
     t.appliedSyncEvents = events;
+    t.syncDebug = debug;
     t.phase = "sync";
     return t;
   }
@@ -660,6 +662,7 @@ export function endCycle(s: GameState): GameState {
 export function resolveSyncAndAdvance(s: GameState): GameState {
   let t = { ...s };
   t.appliedSyncEvents = [];
+  t.syncDebug = null;
 
   if (t.jobsCompletedThisBlock < t.syncJobTarget) {
     t.strikes++;

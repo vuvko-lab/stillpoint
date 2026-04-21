@@ -128,11 +128,22 @@ export function SyncScreen({ state, onResolve, onTakeCreditCard, onTakeFactionCa
         </div>
 
         {/* Applied events log */}
-        {state.appliedSyncEvents.length > 0 && (
-          <div style={{ padding: "16px 24px", borderBottom: `1px solid ${C.pri}44` }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, marginBottom: 10 }}>
+        <div style={{ padding: "16px 24px", borderBottom: `1px solid ${C.pri}44` }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted }}>
               EVENT LOG
             </div>
+            {state.syncDebug && (
+              <div style={{ fontSize: 10, color: C.dim, fontFamily: "monospace" }}>
+                budget {state.syncDebug.budget} (base {state.syncBudgetBase} + roll {state.syncDebug.roll >= 0 ? `+${state.syncDebug.roll}` : state.syncDebug.roll})
+                {" · "}max {state.syncDebug.maxEvents}
+                {" · "}spent {state.syncDebug.totalCost}
+              </div>
+            )}
+          </div>
+          {state.appliedSyncEvents.length === 0 ? (
+            <div style={{ fontSize: 12, color: C.dim }}>No events this sync.</div>
+          ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {state.appliedSyncEvents.map((ev) => {
                 const isGood = ev.cost < 0;
@@ -163,8 +174,8 @@ export function SyncScreen({ state, onResolve, onTakeCreditCard, onTakeFactionCa
                 );
               })}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Overbudget mitigation */}
         {shortfall > 0 && (

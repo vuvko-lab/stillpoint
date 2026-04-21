@@ -206,14 +206,19 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
 
 // ── Selection algorithm ────────────────────────────────────────────────────
 
-export function selectSyncEvents(s: GameState): { events: AppliedSyncEvent[]; state: GameState } {
+export function selectSyncEvents(s: GameState): {
+  events: AppliedSyncEvent[];
+  state: GameState;
+  debug: { roll: number; budget: number; totalCost: number; maxEvents: number };
+} {
   const roll =
     SURVIVAL_CONFIG.eventBudgetRollMin +
     Math.floor(
       Math.random() *
         (SURVIVAL_CONFIG.eventBudgetRollMax - SURVIVAL_CONFIG.eventBudgetRollMin + 1),
     );
-  let budget = s.syncBudgetBase + roll;
+  const initialBudget = s.syncBudgetBase + roll;
+  let budget = initialBudget;
   const maxEvts = s.syncMaxEvents;
   const selected: AppliedSyncEvent[] = [];
   let current = s;
@@ -233,5 +238,10 @@ export function selectSyncEvents(s: GameState): { events: AppliedSyncEvent[]; st
     budget -= e.cost;
   }
 
-  return { events: selected, state: current };
+  const totalCost = selected.reduce((sum, e) => sum + e.cost, 0);
+  return {
+    events: selected,
+    state: current,
+    debug: { roll, budget: initialBudget, totalCost, maxEvents: maxEvts },
+  };
 }
