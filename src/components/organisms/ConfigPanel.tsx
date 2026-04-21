@@ -95,7 +95,6 @@ export function ConfigPanel({
         }}
       />
       <div
-        className={`narr-${panelAnim}`}
         style={{
           position: "fixed",
           top: "50%",
@@ -103,8 +102,14 @@ export function ConfigPanel({
           transform: "translate(-50%,-50%)",
           zIndex: 930,
           width: 340,
+        }}
+      >
+      <div
+        className={`narr-${panelAnim}`}
+        style={{
           maxHeight: "80vh",
           overflowY: "auto",
+          overflowX: "hidden",
           background: `linear-gradient(135deg, ${C.bg1}f8, ${C.bg}f5)`,
           backdropFilter: "blur(12px)",
           borderRadius: 12,
@@ -440,6 +445,7 @@ export function ConfigPanel({
             </button>
           </div>
         </div>
+      </div>
       </div>
     </>
   );

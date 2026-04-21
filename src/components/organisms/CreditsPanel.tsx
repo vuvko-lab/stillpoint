@@ -23,7 +23,6 @@ export function CreditsPanel() {
         }}
       />
       <div
-        className={`narr-${panelAnim}`}
         style={{
           position: "fixed",
           top: "50%",
@@ -31,8 +30,14 @@ export function CreditsPanel() {
           transform: "translate(-50%,-50%)",
           zIndex: 930,
           width: 340,
+        }}
+      >
+      <div
+        className={`narr-${panelAnim}`}
+        style={{
           maxHeight: "80vh",
           overflowY: "auto",
+          overflowX: "hidden",
           background: `linear-gradient(135deg, ${C.bg1}f8, ${C.bg}f5)`,
           backdropFilter: "blur(12px)",
           borderRadius: 12,
@@ -122,32 +127,26 @@ export function CreditsPanel() {
 
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
-              Music — Freesound.org
+              Music
             </div>
             <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.8 }}>
+              <div>
+                <a href="https://opengameart.org/content/space-ambient" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  Space Ambient
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>Ville Seppänen · CC BY 3.0</div>
+              </div>
+              <div>
+                <a href="https://opengameart.org/content/saturns-ring-gl0ryt0th3m4ch1n3" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
+                  Saturn's Ring
+                </a>
+                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
+              </div>
               <div>
                 <a href="https://freesound.org/people/Johnnie_Holiday/sounds/569920/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
                   Atmospheric Ambient Pad 128bpm
                 </a>
                 <div style={{ color: C.muted, fontSize: 10 }}>Johnnie_Holiday · CC BY 4.0</div>
-              </div>
-              <div>
-                <a href="https://freesound.org/people/GloryToTheMachine/sounds/849511/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
-                  AMUSEMENT_PARK 140BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
-                </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
-              </div>
-              <div>
-                <a href="https://freesound.org/people/GloryToTheMachine/sounds/849513/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
-                  BUSY_CITY 120BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
-                </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
-              </div>
-              <div>
-                <a href="https://freesound.org/people/GloryToTheMachine/sounds/845274/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
-                  NASOD 108 BPM [MELODIC_DATA_STREAM // SEAMLESS LOOP]
-                </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
               </div>
             </div>
           </div>
@@ -162,6 +161,7 @@ export function CreditsPanel() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </>
   );
