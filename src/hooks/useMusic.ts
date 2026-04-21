@@ -33,6 +33,7 @@ function fadeTo(
 export function useMusic(screen: "loading" | "menu" | "game"): void {
   const musicVolume = useSettingsStore((s) => s.musicVolume);
   const musicMuted = useSettingsStore((s) => s.musicMuted);
+  const musicPauseOnFocusLost = useSettingsStore((s) => s.musicPauseOnFocusLost);
   const gamePhase = useGameStore((s) => s.state.phase);
 
   const mainRef = useRef<HTMLAudioElement | null>(null);
@@ -86,20 +87,24 @@ export function useMusic(screen: "loading" | "menu" | "game"): void {
   // Handle tab visibility
   useEffect(() => {
     const onVisibility = () => {
-      if (!mainRef.current) return;
+      if (!musicPauseOnFocusLost || !mainRef.current) return;
       if (document.hidden) {
         mainRef.current.pause();
         syncRef.current?.pause();
+        menuRef.current?.pause();
       } else {
         mainRef.current.play().catch(() => {});
         if (syncRef.current && syncRef.current.volume > 0) {
           syncRef.current.play().catch(() => {});
         }
+        if (menuRef.current && menuRef.current.volume > 0) {
+          menuRef.current.play().catch(() => {});
+        }
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  }, [musicPauseOnFocusLost]);
 
   // Start/stop ambient and menu music on screen transitions
   useEffect(() => {

@@ -21,6 +21,7 @@ interface ConfigPanelProps {
   paletteConfig: PaletteConfig;
   musicVolume: number;
   musicMuted: boolean;
+  musicPauseOnFocusLost: boolean;
   onClose: () => void;
   onRestart: () => void;
   onChangeFontFamily: (v: string) => void;
@@ -34,6 +35,7 @@ interface ConfigPanelProps {
   ) => void;
   onChangeMusicVolume: (v: number) => void;
   onChangeMusicMuted: (v: boolean) => void;
+  onChangeMusicPauseOnFocusLost: (v: boolean) => void;
 }
 
 type CustomBase = { surface: HexColor; accent: HexColor; text: HexColor };
@@ -59,6 +61,7 @@ export function ConfigPanel({
   paletteConfig,
   musicVolume,
   musicMuted,
+  musicPauseOnFocusLost,
   onClose,
   onRestart,
   onChangeFontFamily,
@@ -68,6 +71,7 @@ export function ConfigPanel({
   onChangePaletteCustom,
   onChangeMusicVolume,
   onChangeMusicMuted,
+  onChangeMusicPauseOnFocusLost,
 }: ConfigPanelProps) {
   const C = usePalette();
   const base = currentCustomBase(paletteConfig);
@@ -107,6 +111,7 @@ export function ConfigPanel({
       <div
         className={`narr-${panelAnim}`}
         style={{
+          width: "100%",
           maxHeight: "80vh",
           overflowY: "auto",
           overflowX: "hidden",
@@ -221,7 +226,7 @@ export function ConfigPanel({
                 max={22}
                 value={fontSize}
                 onChange={(e) => onChangeFontSize(+e.target.value)}
-                style={{ flex: 1, accentColor: C.pri }}
+                style={{ flex: 1, minWidth: 0, accentColor: C.pri }}
               />
               <span
                 style={{ fontSize: 12, color: C.muted, minWidth: 28 }}
@@ -289,13 +294,13 @@ export function ConfigPanel({
                 step={0.01}
                 value={musicVolume}
                 onChange={(e) => onChangeMusicVolume(+e.target.value)}
-                style={{ flex: 1, accentColor: C.pri }}
+                style={{ flex: 1, minWidth: 0, accentColor: C.pri }}
               />
               <span style={{ fontSize: 12, color: C.muted, minWidth: 32 }}>
                 {Math.round(musicVolume * 100)}%
               </span>
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
               <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Mute</span>
               <button
                 onClick={() => onChangeMusicMuted(!musicMuted)}
@@ -313,6 +318,26 @@ export function ConfigPanel({
                 }}
               >
                 {musicMuted ? "Muted" : "Enabled"}
+              </button>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Pause</span>
+              <button
+                onClick={() => onChangeMusicPauseOnFocusLost(!musicPauseOnFocusLost)}
+                style={{
+                  padding: "4px 8px",
+                  borderRadius: 5,
+                  fontSize: 12,
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                  background: musicPauseOnFocusLost ? C.pri + "18" : "transparent",
+                  border: `1px solid ${musicPauseOnFocusLost ? C.pri + "66" : C.bd + "44"}`,
+                  color: musicPauseOnFocusLost ? C.pri : C.muted,
+                  transition: "all 0.15s",
+                  fontWeight: 500,
+                }}
+              >
+                {musicPauseOnFocusLost ? "On focus lost" : "Always on"}
               </button>
             </div>
           </div>

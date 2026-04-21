@@ -43,6 +43,7 @@ interface SettingsStore {
   zoneColors: Record<string, HexColor>;
   musicVolume: number;
   musicMuted: boolean;
+  musicPauseOnFocusLost: boolean;
 
   setFontFamily: (v: string) => void;
   setFontSize: (v: number) => void;
@@ -57,6 +58,7 @@ interface SettingsStore {
   setZoneColor: (id: string, color: HexColor) => void;
   setMusicVolume: (v: number) => void;
   setMusicMuted: (v: boolean) => void;
+  setMusicPauseOnFocusLost: (v: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsStore>((set) => ({
@@ -68,6 +70,7 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
   zoneColors: { ...DEFAULT_ZONE_COLORS },
   musicVolume: 0.85,
   musicMuted: false,
+  musicPauseOnFocusLost: true,
 
   setFontFamily: (v) => set({ fontFamily: v }),
   setFontSize: (v) => set({ fontSize: v }),
@@ -87,6 +90,7 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
     set((s) => ({ zoneColors: { ...s.zoneColors, [id]: color } })),
   setMusicVolume: (v) => set({ musicVolume: v }),
   setMusicMuted: (v) => set({ musicMuted: v }),
+  setMusicPauseOnFocusLost: (v) => set({ musicPauseOnFocusLost: v }),
 }));
 
 /** Selector: current resolved palette. */
