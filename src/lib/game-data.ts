@@ -643,3 +643,15 @@ export function createUnintendedConsequencesCard(faction: "corp" | "local" | "ex
   });
 }
 
+export const SUPPLY_REQ_DEF = newCard({
+  id: "supply_req",
+  type: "OPP",
+  name: "Supply Req.",
+  zones: ["market", "connect", "docks"],
+  rc: 2,
+  accent: C.dim,
+  dispatch: addParts(1),
+  log: addMoney(1),
+  tip: "Reserve card. Dispatch for Parts, Log for Money.",
+});
+

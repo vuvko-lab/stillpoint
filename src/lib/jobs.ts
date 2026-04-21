@@ -23,7 +23,7 @@ import {
   pipe,
 } from "./effects";
 import type { Effect, GuardedEffect } from "./effects";
-import type { GlyphPart, Job } from "./types";
+import type { GameState, GlyphPart, Job } from "./types";
 
 export interface NewJobInput {
   id: string;
@@ -137,7 +137,7 @@ export function generateSurvivalClockJob(clockId: number): Job[] {
     if (scrapCost > 0) {
       costLabel = `${scrapCost}S ${partsCost}P`;
       const costEffect = pipe(payScrap(scrapCost), payParts(partsCost));
-      const costCheck = (s: any) => hasScrap(scrapCost)(s) && hasParts(partsCost)(s);
+      const costCheck = (s: GameState) => hasScrap(scrapCost)(s) && hasParts(partsCost)(s);
       cost = guard(costCheck, costEffect, { gateLabel: costLabel });
     } else {
       const costEffect = payParts(partsCost);

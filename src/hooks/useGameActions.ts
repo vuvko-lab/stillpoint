@@ -24,6 +24,7 @@ import {
   takeSyncCreditCard,
   takeSyncFactionCard,
 } from "../lib/game-logic";
+import { INFLUENCE_CAP } from "../lib/game-config";
 import type { Card, GameState } from "../lib/types";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
@@ -178,7 +179,7 @@ export function useGameActions(): GameActions {
       setS((p) => {
         if (p.req < 3) return p;
         const k = (f + "Inf") as InfluenceField;
-        return p[k] >= 5
+        return p[k] >= INFLUENCE_CAP
           ? p
           : {
               ...p,

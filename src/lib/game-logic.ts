@@ -9,11 +9,11 @@
  * `setState(transition(state, …))`.
  */
 
-import { DEFAULT_PALETTE as C } from "./colors";
 import {
   CREW, OPP, MKT, ZONES,
   CREDIT_CARD_DEF,
   createFactionSupportCard,
+  SUPPLY_REQ_DEF,
 } from "./game-data";
 import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
@@ -57,6 +57,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     : [...JOBS].sort(() => Math.random() - 0.5);
 
   const startRes = STARTING_RESOURCES[mode];
+  const shuffledMkt = [...MKT].sort(() => Math.random() - 0.5);
 
   return {
     mode,
@@ -89,8 +90,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     jobsCompletedThisBlock: 0,
     syncJobTarget: DOCK_STARTING_TARGET,
     strikes: 0,
-    market: MKT.map((c) => ({ ...c })),
-    marketDeck: [...MKT].sort(() => Math.random() - 0.5),
+    market: shuffledMkt.slice(0, 4).map((c) => ({ ...c })),
+    marketDeck: shuffledMkt.slice(4).map((c) => ({ ...c })),
     reserveBought: 0,
     reserveMax: RESERVE_MAX,
     usedSlots: {},
@@ -626,7 +627,7 @@ export function endCycle(s: GameState): GameState {
       if (c.burnAfterPlay) {
         t = burnFromCollection(t, c.id);
       } else {
-        t.discard.push(c);
+        t.discard = [...t.discard, c];
       }
     }
   }
@@ -756,20 +757,8 @@ export function buyCard(s: GameState, id: string): GameState {
     if (t.req < 2 || t.reserveBought >= t.reserveMax) return t;
     t.req -= 2;
     t.reserveBought++;
-    const reserveCard: Card = {
-      id: `res${Date.now()}`,
-      type: "OPP",
-      name: "Supply Req.",
-      zones: ["market", "connect", "docks"],
-      rc: 2,
-      disp: ["+1", ["P"]],
-      dispatchFn: (s2) => ({ ...s2, parts: s2.parts + 1 }),
-      logE: ["+1", ["M"]],
-      logFn: (s2) => ({ ...s2, credits: s2.credits + 1 }),
-      accent: C.dim,
-      tip: "Reserve card. Dispatch for Parts, Log for Money.",
-    };
-    t.discard.push(reserveCard);
+    const reserveCard = { ...SUPPLY_REQ_DEF, id: `res${Date.now()}` };
+    t.discard = [...t.discard, reserveCard];
     t.collection = [...t.collection, reserveCard];
     t.log = [...t.log, `⊕ Supply Req. (2R)`];
   } else {

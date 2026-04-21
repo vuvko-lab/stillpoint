@@ -5,6 +5,7 @@
  * the parent through callback props.
  */
 
+import { INFLUENCE_CAP } from "../../lib/game-config";
 import type { GameState, GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
@@ -456,21 +457,21 @@ export function RightPanel({
           <SpBtn
             label="🏛+1 Corp"
             cost={3}
-            ok={s.req >= 3 && s.corpInf < 5}
+            ok={s.req >= 3 && s.corpInf < INFLUENCE_CAP}
             fn={() => onFaction("corp")}
             tip="Spend 3 Req for +1 Corporate influence. Advance toward gated slot."
           />
           <SpBtn
             label="👥+1 Local"
             cost={3}
-            ok={s.req >= 3 && s.localInf < 5}
+            ok={s.req >= 3 && s.localInf < INFLUENCE_CAP}
             fn={() => onFaction("local")}
             tip="Spend 3 Req for +1 Local influence. Advance toward gated slot."
           />
           <SpBtn
             label="🔭+1 Exp"
             cost={3}
-            ok={s.req >= 3 && s.explorerInf < 5}
+            ok={s.req >= 3 && s.explorerInf < INFLUENCE_CAP}
             fn={() => onFaction("explorer")}
             tip="Spend 3 Req for +1 Explorer influence. Advance toward gated slot."
           />
