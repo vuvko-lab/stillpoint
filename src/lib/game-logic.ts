@@ -13,6 +13,14 @@ import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
 import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { pickSyncEvent, SURVIVAL_CONFIG } from "./sync-events";
+import {
+  DOCK_STARTING_TARGET,
+  HAND_SIZE,
+  INFLUENCE_CAP,
+  STARTING_RESOURCES,
+  ACTIONS_PER_CYCLE,
+  RESERVE_MAX,
+} from "./game-config";
 import { JOBS, generateSurvivalJobsForSync } from "./jobs";
 import type {
   ActiveJob,
@@ -43,6 +51,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     ? generateSurvivalJobsForSync(survivalSync).sort(() => Math.random() - 0.5)
     : [...JOBS].sort(() => Math.random() - 0.5);
 
+  const startRes = STARTING_RESOURCES[mode];
+
   return {
     mode,
     cycle,
@@ -55,14 +65,14 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     hand: [],
     placed: [],
     logged: [],
-    handSize: 5,
-    actions: 3,
-    actionsMax: 3,
+    handSize: HAND_SIZE,
+    actions: ACTIONS_PER_CYCLE,
+    actionsMax: ACTIONS_PER_CYCLE,
     used: 0,
-    scrap: isSurvival ? 0 : 4,
-    parts: isSurvival ? 0 : 2,
-    tech: 0,
-    credits: isSurvival ? 0 : 5,
+    scrap: startRes.scrap,
+    parts: startRes.parts,
+    tech: startRes.tech,
+    credits: startRes.credits,
     req: 0,
     corpInf: 0,
     localInf: 0,
@@ -72,12 +82,12 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     activeJobs: [],
     activeJobsMax: 3,
     jobsCompletedThisBlock: 0,
-    syncJobTarget: 2,
+    syncJobTarget: DOCK_STARTING_TARGET,
     strikes: 0,
     market: MKT.map((c) => ({ ...c })),
     marketDeck: [...MKT].sort(() => Math.random() - 0.5),
     reserveBought: 0,
-    reserveMax: 2,
+    reserveMax: RESERVE_MAX,
     usedSlots: {},
     lockedSlots: {},
     drawnThisCycle: 0,
@@ -250,7 +260,7 @@ export function placeCard(
 
   if (zone.type === "faction" && zone.fk) {
     const key = zone.fk as InfluenceKey;
-    t[key] = Math.min(20, t[key] + 1);
+    t[key] = Math.min(INFLUENCE_CAP, t[key] + 1);
   }
   t.hand = t.hand.filter((_, i) => i !== ci);
   if (card.burnAfterPlay) {

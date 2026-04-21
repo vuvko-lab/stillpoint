@@ -12,6 +12,7 @@
 
 import { DEFAULT_PALETTE as C, FC, FC0 } from "./colors";
 import type { ResourceKey } from "./colors";
+import { GATED_SLOT_REQUIREMENTS } from "./game-config";
 import { newCard, newSlot } from "./card-builder";
 import {
   addActions,
@@ -288,10 +289,10 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Executive Contract",
         cost: guard(hasTech(2), payTech(2), { gateLabel: "2 T" }),
-        gate: hasInf("corpInf", 20),
-        gateLabel: "Corp ≥ 20",
+        gate: hasInf("corpInf", GATED_SLOT_REQUIREMENTS.corpInf),
+        gateLabel: `Corp ≥ ${GATED_SLOT_REQUIREMENTS.corpInf}`,
         reward: pipe(addMoney(7), addActions(1)),
-        tip: "Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ 20.",
+        tip: `Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ ${GATED_SLOT_REQUIREMENTS.corpInf}.`,
       }),
     ],
   },
@@ -313,10 +314,10 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Elder Council",
         cost: guard(hasParts(1), payParts(1), { gateLabel: "1 P" }),
-        gate: hasInf("localInf", 20),
-        gateLabel: "Local ≥ 20",
+        gate: hasInf("localInf", GATED_SLOT_REQUIREMENTS.localInf),
+        gateLabel: `Local ≥ ${GATED_SLOT_REQUIREMENTS.localInf}`,
         reward: pipe(addScrap(3), addReq(2)),
-        tip: "Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ 20.",
+        tip: `Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ ${GATED_SLOT_REQUIREMENTS.localInf}.`,
       }),
     ],
   },
@@ -338,10 +339,10 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Deep Analysis",
         cost: guard(hasTech(3), payTech(3), { gateLabel: "3 T" }),
-        gate: hasInf("explorerInf", 20),
-        gateLabel: "Exp ≥ 20",
+        gate: hasInf("explorerInf", GATED_SLOT_REQUIREMENTS.explorerInf),
+        gateLabel: `Exp ≥ ${GATED_SLOT_REQUIREMENTS.explorerInf}`,
         reward: pipe(draw(2), burn(1)),
-        tip: "Spend 3 Tech. Draw 2 cards, then choose one card from your collection to permanently remove. Deck thinning + refill. Requires Explorer ≥ 20.",
+        tip: `Spend 3 Tech. Draw 2 cards, then choose one card from your collection to permanently remove. Deck thinning + refill. Requires Explorer ≥ ${GATED_SLOT_REQUIREMENTS.explorerInf}.`,
       }),
     ],
   },

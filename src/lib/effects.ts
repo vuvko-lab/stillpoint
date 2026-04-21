@@ -14,6 +14,7 @@
  */
 
 import { drawN, burnFromCollection } from "./deck";
+import { INFLUENCE_CAP } from "./game-config";
 import type {
   Card,
   GameState,
@@ -108,7 +109,7 @@ export const addInf = (key: InfluenceKey, n = 1): Effect => {
   const faction = INF_FACTION[key];
   const code = n >= 0 ? (`${faction}+` as const) : (`${faction}-` as const);
   return {
-    fn: (s) => ({ ...s, [key]: Math.min(20, s[key] + n) }),
+    fn: (s) => ({ ...s, [key]: Math.min(INFLUENCE_CAP, s[key] + n) }),
     glyph: [[code]],
     tip: `${signed(n)} ${INF_LONG[key]} influence`,
   };

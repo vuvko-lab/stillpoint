@@ -4,6 +4,7 @@
  */
 
 import { calcOH } from "./deck";
+import { INFLUENCE_CAP } from "./game-config";
 import {
   addMoney,
   addParts,
@@ -91,7 +92,7 @@ export const SYNC_EVENTS: SyncEvent[] = [
         header: "Pay for goodwill",
         available: (s) => s.credits >= 3,
         effect: pipe(payMoney(3), {
-          fn: (s) => ({ ...s, corpInf: Math.min(20, s.corpInf + 1) }),
+          fn: (s) => ({ ...s, corpInf: Math.min(INFLUENCE_CAP, s.corpInf + 1) }),
           glyph: [["corp+"]],
           tip: "+1 Corp inf",
         }),
