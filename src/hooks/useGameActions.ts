@@ -26,6 +26,7 @@ import {
 } from "../lib/game-logic";
 import { INFLUENCE_CAP } from "../lib/game-config";
 import type { Card, GameState } from "../lib/types";
+import { emitResourceFlies } from "../lib/flyResources";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
 
@@ -107,16 +108,28 @@ export function useGameActions(): GameActions {
         (zoneId !== tutHighlight.zoneId || slotIdx !== tutHighlight.slotIdx)
       )
         return;
+
+      // Capture source position at click time (before any timeout)
+      const slotEl = document.querySelector(
+        `[data-testid="slot-${zoneId}-${slotIdx}"]`,
+      );
+      const sourceRect = slotEl?.getBoundingClientRect() ?? null;
+
       setS((prev) => {
         if (!prev.sel || prev.pendingDispatch) return prev;
         const cardId = prev.sel.id;
         setDispatchId(cardId);
         setTimeout(() => {
+          const prevState = useGameStore.getState().state;
           setS((p2) =>
             p2.hand.find((c) => c.id === cardId)
               ? placeCard(p2, cardId, zoneId, slotIdx)
               : p2,
           );
+          const nextState = useGameStore.getState().state;
+          if (sourceRect && prevState !== nextState) {
+            emitResourceFlies(prevState, nextState, sourceRect);
+          }
           setDispatchId(null);
           // Clear unconditionally: the tut-dispatch arm-timer (400ms) can race
           // past this 300ms timer, leaving a stale closure where tutHighlight
@@ -131,9 +144,15 @@ export function useGameActions(): GameActions {
 
   const doLog = useCallback(() => {
     if (cardAnim || narrative || tutHighlight) return;
+    const sourceRect =
+      document.querySelector('[data-testid="log-btn"]')?.getBoundingClientRect() ??
+      null;
     setCardAnim("log");
     setTimeout(() => {
+      const prevState = useGameStore.getState().state;
       setS((p) => logPhase(p));
+      const nextState = useGameStore.getState().state;
+      if (sourceRect) emitResourceFlies(prevState, nextState, sourceRect);
       setCardAnim("");
     }, 450);
   }, [cardAnim, narrative, tutHighlight, setS, setCardAnim]);
