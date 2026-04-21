@@ -8,9 +8,9 @@ export const INFLUENCE_CAP = 20;
 
 // ── Gated Slot Requirements ────────────────────────────────────────────────
 export const GATED_SLOT_REQUIREMENTS = {
-  corpInf: INFLUENCE_CAP,
-  localInf: INFLUENCE_CAP,
-  explorerInf: INFLUENCE_CAP,
+  corpInf: 5,
+  localInf: 5,
+  explorerInf: 5,
 };
 
 // ── Player Resources ───────────────────────────────────────────────────────
