@@ -25,6 +25,8 @@ export const RESERVE_MAX = 2;
 
 // ── Dock Jobs ──────────────────────────────────────────────────────────────
 export const DOCK_STARTING_TARGET = 2;
+export const SURVIVAL_JOB_BUDGET_START = 2;
+export const SURVIVAL_JOB_BUDGET_PER_SYNC = 2;
 
 // ── Sync Audit ─────────────────────────────────────────────────────────────
 export const SYNC_CYCLE_INTERVAL = 5;  // every N cycles

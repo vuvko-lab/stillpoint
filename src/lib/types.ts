@@ -150,6 +150,8 @@ export interface GameState {
   freedSlotCosts: Record<string, true>;
   /** Debug info from the last event selection roll. Cleared on sync resolution. */
   syncDebug: { roll: number; budget: number; totalCost: number; maxEvents: number } | null;
+  /** Survival mode: base budget for job selection. Starts at 2, +2 per sync. */
+  survivalJobBudgetBase: number;
   sel: Card | null;
   log: string[];
 }
@@ -161,12 +163,24 @@ export type StatePredicate = (s: GameState) => boolean;
 
 // ── Jobs ───────────────────────────────────────────────────────────────
 
+/** One dock slot definition within a multi-slot survival job. */
+export interface JobSlotDef {
+  costCheck?: StatePredicate;
+  costPay?: StateFn;
+  costGlyph?: GlyphPart[];
+  costLabel?: string;
+  progressPerDispatch: number;
+  /** Resource bonus fired per dispatch, before progress advance (e.g. scrap jobs). */
+  extraFn?: StateFn;
+  extraGlyph?: GlyphPart[];
+}
+
 export interface Job {
   id: string;
   name: string;
   target: number;
   progressPerDispatch: number;
-  /** Per-dispatch cost gate, if any. */
+  /** Per-dispatch cost gate, if any (single-slot / story mode). */
   costCheck?: StatePredicate;
   costPay?: StateFn;
   costGlyph?: GlyphPart[];
@@ -175,6 +189,10 @@ export interface Job {
   rewardFn: StateFn;
   rewardGlyph: GlyphPart[];
   tip: string;
+  /** Survival mode: budget cost for greedy job selection. */
+  budgetCost?: number;
+  /** Survival mode: multi-slot definitions; overrides single-slot fields when present. */
+  jobSlots?: JobSlotDef[];
 }
 
 export interface ActiveJob extends Job {

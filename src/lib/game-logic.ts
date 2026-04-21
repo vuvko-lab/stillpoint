@@ -25,8 +25,10 @@ import {
   STARTING_RESOURCES,
   ACTIONS_PER_CYCLE,
   RESERVE_MAX,
+  SURVIVAL_JOB_BUDGET_START,
+  SURVIVAL_JOB_BUDGET_PER_SYNC,
 } from "./game-config";
-import { JOBS, generateSurvivalJobsForSync } from "./jobs";
+import { JOBS, SRV_JOB_POOL } from "./jobs";
 import type {
   ActiveJob,
   Card,
@@ -49,12 +51,8 @@ export { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 export function initState(mode: "story" | "survival" = "story"): GameState {
   const isSurvival = mode === "survival";
   const cycle = isSurvival ? 1 : 0;
-  const survivalSync = isSurvival ? 1 : 0;
 
-  // Survival mode: use escalating dock jobs, start with 0 resources
-  const jobsDeck = isSurvival
-    ? generateSurvivalJobsForSync(survivalSync).sort(() => Math.random() - 0.5)
-    : [...JOBS].sort(() => Math.random() - 0.5);
+  const jobsDeck = isSurvival ? [] : [...JOBS].sort(() => Math.random() - 0.5);
 
   const startRes = STARTING_RESOURCES[mode];
   const shuffledMkt = [...MKT].sort(() => Math.random() - 0.5);
@@ -107,6 +105,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     zoneExtraCosts: {},
     freedSlotCosts: {},
     syncDebug: null,
+    survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : 0,
     log: [],
     sel: null,
   };
@@ -135,11 +134,39 @@ export function drawJobs(s: GameState, n: number): GameState {
 
 /**
  * Synthesize zone slots. For most zones this is the static `zone.slots`
- * array; the Docks zone is dynamic — one slot per active job.
+ * array; the Docks zone is dynamic — one or more slots per active job.
  */
 export function getZoneSlots(s: GameState, zone: Zone): Slot[] {
   if (zone.id !== "docks") return zone.slots;
-  return s.activeJobs.map((job) => jobToSlot(job));
+  return s.activeJobs.flatMap((job) => jobToSlots(job));
+}
+
+function jobToSlots(job: ActiveJob): Slot[] {
+  if (!job.jobSlots?.length) return [jobToSlot(job)];
+  return job.jobSlots.map((sd) => {
+    const progressGlyph: GlyphPart[] =
+      sd.progressPerDispatch === 1 ? [["V"]] : [["V", sd.progressPerDispatch]];
+    const reward: GlyphPart[] = [
+      ...(sd.extraGlyph ?? []),
+      ...(sd.extraGlyph?.length ? ([" "] as GlyphPart[]) : []),
+      ...progressGlyph,
+      " ",
+      `(${job.progress}/${job.target})`,
+    ];
+    return {
+      name: job.name,
+      cost: null,
+      costTxt: (sd.costGlyph ?? (sd.costLabel ?? "Free")) as string | GlyphPart[],
+      reward,
+      check: (st: GameState) => (sd.costCheck ? sd.costCheck(st) : true),
+      pay: (st: GameState) => (sd.costPay ? sd.costPay(st) : st),
+      fx: (st: GameState) => {
+        const t2 = sd.extraFn ? sd.extraFn(st) : st;
+        return advanceActiveJob(t2, job.id, sd.progressPerDispatch);
+      },
+      tip: job.tip,
+    };
+  });
 }
 
 function jobToSlot(job: ActiveJob): Slot {
@@ -152,12 +179,11 @@ function jobToSlot(job: ActiveJob): Slot {
     " ",
     `(${job.progress}/${job.target})`,
   ];
-  const check = (s: GameState): boolean => (job.costCheck ? job.costCheck(s) : true);
-  const pay = (s: GameState): GameState => (job.costPay ? job.costPay(s) : s);
-  const fx = (s: GameState): GameState => advanceActiveJob(s, job.id, job.progressPerDispatch);
-  const name = `${job.name}`;
+  const check = (st: GameState): boolean => (job.costCheck ? job.costCheck(st) : true);
+  const pay = (st: GameState): GameState => (job.costPay ? job.costPay(st) : st);
+  const fx = (st: GameState): GameState => advanceActiveJob(st, job.id, job.progressPerDispatch);
   return {
-    name,
+    name: job.name,
     cost: null,
     costTxt,
     reward,
@@ -166,6 +192,26 @@ function jobToSlot(job: ActiveJob): Slot {
     fx,
     tip: job.tip,
   };
+}
+
+/**
+ * Survival mode: greedily fill active jobs from SRV_JOB_POOL up to `budget`.
+ * Already-active jobs are preserved; the same job can re-enter once completed.
+ */
+function fillSurvivalJobs(s: GameState, budget: number): GameState {
+  const activeIds = new Set(s.activeJobs.map((j) => j.id));
+  const usedBudget = s.activeJobs.reduce((sum, j) => sum + (j.budgetCost ?? 0), 0);
+  let remaining = budget - usedBudget;
+  if (remaining <= 0) return s;
+  const toAdd: ActiveJob[] = [];
+  for (const def of SRV_JOB_POOL) {
+    if (remaining <= 0) break;
+    if (activeIds.has(def.id)) continue;
+    if ((def.budgetCost ?? 1) > remaining) continue;
+    remaining -= def.budgetCost ?? 1;
+    toAdd.push({ ...def, progress: 0 });
+  }
+  return toAdd.length ? { ...s, activeJobs: [...s.activeJobs, ...toAdd] } : s;
 }
 
 /**
@@ -209,7 +255,7 @@ function stripActive(j: ActiveJob): Job {
  * resets per-cycle counters, advances phase to `dispatch`.
  */
 export function drawPhase(s: GameState): GameState {
-  const t: GameState = { ...s, hand: [], phase: "dispatch" };
+  let t: GameState = { ...s, hand: [], phase: "dispatch" };
   // Crew cards return to hand automatically — remove them from the discard
   // first so the reshuffle below doesn't pull them back into the deck.
   const crewIds = new Set(t.crew.map((c) => c.id));
@@ -235,6 +281,10 @@ export function drawPhase(s: GameState): GameState {
   t.usedSlots = {};
   t.drawnThisCycle = 0;
   t.pendingDispatch = null;
+  if (t.mode === "survival") {
+    const roll = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
+    t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
+  }
   return t;
 }
 
@@ -651,7 +701,8 @@ export function endCycle(s: GameState): GameState {
   t.req = 0;
   t.cycle++;
   t.phase = "draw";
-  if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  if (t.mode !== "survival" && t.cycle > 0)
+    t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
   return t;
 }
 
@@ -703,6 +754,7 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.syncNumber++;
   t.syncBudgetBase += SURVIVAL_CONFIG.eventBudgetPerSync;
   t.syncMaxEvents += SURVIVAL_CONFIG.eventMaxEventsPerSync;
+  if (t.mode === "survival") t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
   t.syncCreditCardsTaken = 0;
   t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
   t.zoneExtraCosts = {};
@@ -720,7 +772,8 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
 
   t.cycle++;
   t.phase = "draw";
-  if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  if (t.mode !== "survival" && t.cycle > 0)
+    t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
   return t;
 }
 
