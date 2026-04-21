@@ -63,17 +63,17 @@ export function GlobalStyles() {
       .tut-glow{animation:tutPulse 1.5s ease-in-out infinite;border-color:var(--tut-color,#ade2ff) !important}
 
       @keyframes narrSlide{
-        0%{transform:translate(50%, -50%);opacity:0.5}
-        100%{transform:translate(-50%, -50%);opacity:1}
+        0%{transform:translateX(420px);opacity:0.5}
+        100%{transform:translateX(0);opacity:1}
       }
       @keyframes narrFadeRise{
-        0%{opacity:0;transform:translateY(30px) translate(-50%, -50%) scale(0.97)}
-        60%{opacity:1;transform:translateY(-4px) translate(-50%, -50%) scale(1.005)}
-        100%{opacity:1;transform:translate(-50%, -50%) scale(1)}
+        0%{opacity:0;transform:translateY(30px) scale(0.97)}
+        60%{opacity:1;transform:translateY(-4px) scale(1.005)}
+        100%{opacity:1;transform:translateY(0) scale(1)}
       }
       @keyframes narrCurtain{
-        0%{clip-path:inset(0 100% 0 0);opacity:0.8;transform:translate(-50%, -50%)}
-        100%{clip-path:inset(0 0 0 0);opacity:1;transform:translate(-50%, -50%)}
+        0%{clip-path:inset(0 100% 0 0);opacity:0.8}
+        100%{clip-path:inset(0 0 0 0);opacity:1}
       }
       @keyframes narrDimIn{
         0%{opacity:0}

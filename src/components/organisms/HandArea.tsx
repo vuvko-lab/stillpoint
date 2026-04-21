@@ -54,22 +54,49 @@ export function HandArea({
   const potentialLogReq = previewLogReq(s.hand, s);
   const noActions = s.used >= s.actions;
 
+  const remaining = s.actions - s.used;
+
   return (
     <div style={rootStyle}>
       {s.phase === "dispatch" && (
-        <div
-          style={{
-            fontSize: 13,
-            fontWeight: 500,
-            color: C.muted,
-            marginBottom: 4,
-            textAlign: "center",
-          }}
-        >
-          {s.sel
-            ? `${s.sel.name} selected · click zone slot · ESC cancel`
-            : "Click a card to dispatch"}
-        </div>
+        <>
+          <div
+            style={{
+              display: "flex",
+              gap: 6,
+              justifyContent: "center",
+              marginBottom: 4,
+            }}
+          >
+            {Array.from({ length: s.actions }).map((_, i) => (
+              <span
+                key={i}
+                style={{
+                  fontSize: 12,
+                  color: i < remaining ? C.ok1 : noActions ? C.err1 : C.dim,
+                  transition: "color 0.2s",
+                }}
+              >
+                {i < remaining ? "●" : "○"}
+              </span>
+            ))}
+          </div>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: noActions ? C.warn1 : C.muted,
+              marginBottom: 4,
+              textAlign: "center",
+            }}
+          >
+            {noActions
+              ? "No actions left — LOG your cards"
+              : s.sel
+                ? `${s.sel.name} selected · click zone slot · ESC cancel`
+                : "Click a card to dispatch"}
+          </div>
+        </>
       )}
       <div
         style={{

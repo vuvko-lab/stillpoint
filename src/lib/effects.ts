@@ -243,6 +243,29 @@ export const modifySyncTarget = (delta: number): Effect => ({
   tip: `${delta >= 0 ? "+" : ""}${delta} next sync target`,
 });
 
+/** Apply `then` if `check` passes, otherwise apply `else_`. */
+export const ifElse = (
+  check: StatePredicate,
+  then: Effect,
+  else_: Effect,
+): Effect => ({
+  fn: (s) => (check(s) ? then.fn(s) : else_.fn(s)),
+  glyph: [...then.glyph, " or ", ...else_.glyph],
+  tip: `${then.tip} or ${else_.tip}`,
+});
+
+const ALL_INF_KEYS: InfluenceKey[] = ["corpInf", "localInf", "explorerInf"];
+
+/** Add `n` influence to a randomly chosen faction. */
+export const addRandomInf = (n = 1): Effect => ({
+  fn: (s) => {
+    const key = ALL_INF_KEYS[Math.floor(Math.random() * ALL_INF_KEYS.length)];
+    return { ...s, [key]: Math.min(INFLUENCE_CAP, s[key] + n) };
+  },
+  glyph: [["corp+"], " or ", ["local+"], " or ", ["explore+"]],
+  tip: `+${n} random faction inf`,
+});
+
 // ── Cost atoms ─────────────────────────────────────────────────────────
 // These deduct without validating; pair with the matching `hasX`
 // predicate via `guard` to produce a safe cost.

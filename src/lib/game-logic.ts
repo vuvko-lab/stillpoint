@@ -10,9 +10,14 @@
  */
 
 import { DEFAULT_PALETTE as C } from "./colors";
-import { CREW, OPP, MKT, ZONES } from "./game-data";
+import {
+  CREW, OPP, MKT, ZONES,
+  CREDIT_CARD_DEF,
+  createFactionSupportCard,
+} from "./game-data";
 import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
-import { pickSyncEvent, SURVIVAL_CONFIG } from "./sync-events";
+import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
+import { addToDiscard } from "./effects";
 import {
   DOCK_STARTING_TARGET,
   HAND_SIZE,
@@ -92,8 +97,14 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     lockedSlots: {},
     drawnThisCycle: 0,
     pendingDispatch: null,
-    pendingSyncEvent: null,
+    appliedSyncEvents: [],
     syncNumber: 0,
+    syncBudgetBase: SURVIVAL_CONFIG.eventBudgetStart,
+    syncMaxEvents: SURVIVAL_CONFIG.eventMaxEventsStart,
+    syncCreditCardsTaken: 0,
+    syncFactionCardsTaken: { corp: false, local: false, explorer: false },
+    zoneExtraCosts: {},
+    freedSlotCosts: {},
     log: [],
     sel: null,
   };
@@ -252,8 +263,24 @@ export function placeCard(
   if (t.lockedSlots[sk]) return t;
   const slots = getZoneSlots(t, zone);
   const sl = slots[slotIdx];
-  if (!sl || !sl.check(t)) return t;
-  t = sl.pay(t);
+
+  // Freed slot: skip resource cost but still apply reward
+  const isFreed = !!t.freedSlotCosts[sk];
+  if (!isFreed) {
+    if (!sl || !sl.check(t)) return t;
+    t = sl.pay(t);
+  } else if (!sl) {
+    return t;
+  }
+
+  // Zone extra costs applied by events (checked after slot cost)
+  const zoneExtra = t.zoneExtraCosts[zoneId];
+  if (zoneExtra) {
+    if (zoneExtra.creditCost && t.credits < zoneExtra.creditCost) return s;
+    if (zoneExtra.scrapCost && t.scrap < zoneExtra.scrapCost) return s;
+    if (zoneExtra.creditCost) t.credits -= zoneExtra.creditCost;
+    if (zoneExtra.scrapCost) t.scrap -= zoneExtra.scrapCost;
+  }
 
   // Apply zone slot reward (may include cycleMarket)
   t = sl.fx(t);
@@ -609,8 +636,12 @@ export function endCycle(s: GameState): GameState {
   t.pendingDispatch = null;
 
   if (t.cycle > 0 && t.cycle % 5 === 0) {
+    t.syncCreditCardsTaken = 0;
+    t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
+    const { events, state: afterEvents } = selectSyncEvents(t);
+    t = afterEvents;
+    t.appliedSyncEvents = events;
     t.phase = "sync";
-    t.pendingSyncEvent = pickSyncEvent(t, Math.floor(t.cycle / 5));
     return t;
   }
 
@@ -622,17 +653,13 @@ export function endCycle(s: GameState): GameState {
 }
 
 /**
- * Resolve a sync event choice (if any), apply dock audit + overhead,
- * then advance to the next cycle.
+ * Apply dock audit + overhead, then advance to the next cycle.
+ * Any Emergency Credit / Faction Support cards were already applied live
+ * on the sync screen via takeSyncCreditCard / takeSyncFactionCard.
  */
-export function resolveSyncAndAdvance(s: GameState, choiceIdx?: number): GameState {
+export function resolveSyncAndAdvance(s: GameState): GameState {
   let t = { ...s };
-
-  if (t.pendingSyncEvent && choiceIdx !== undefined && choiceIdx < t.pendingSyncEvent.choices.length) {
-    const choice = t.pendingSyncEvent.choices[choiceIdx];
-    t = choice.effect.fn(t);
-  }
-  t.pendingSyncEvent = null;
+  t.appliedSyncEvents = [];
 
   if (t.jobsCompletedThisBlock < t.syncJobTarget) {
     t.strikes++;
@@ -670,11 +697,49 @@ export function resolveSyncAndAdvance(s: GameState, choiceIdx?: number): GameSta
   }
 
   t.syncNumber++;
+  t.syncBudgetBase += SURVIVAL_CONFIG.eventBudgetPerSync;
+  t.syncMaxEvents += SURVIVAL_CONFIG.eventMaxEventsPerSync;
+  t.syncCreditCardsTaken = 0;
+  t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
+  t.zoneExtraCosts = {};
+  t.freedSlotCosts = {};
   t.reserveBought = 0;
   t.req = 0;
+
+  // Refresh market: discard all visible cards, reset market deck, draw 4 new
+  t.market = [];
+  t.marketDeck = [...MKT].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < 4 && t.marketDeck.length > 0; i++) {
+    const card = t.marketDeck.pop();
+    if (card) t.market.push({ ...card });
+  }
+
   t.cycle++;
   t.phase = "draw";
   if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  return t;
+}
+
+/** Take an Emergency Credit card during the sync screen (max 2 per sync). */
+export function takeSyncCreditCard(s: GameState): GameState {
+  if (s.syncCreditCardsTaken >= 2) return s;
+  const card = { ...CREDIT_CARD_DEF, id: `credit_${Date.now()}` };
+  let t = addToDiscard(card).fn(s);
+  t.syncCreditCardsTaken++;
+  return t;
+}
+
+/** Spend 4 faction influence to take a Faction Support card (once per faction per sync). */
+export function takeSyncFactionCard(
+  s: GameState,
+  faction: "corp" | "local" | "explorer",
+): GameState {
+  const fk = faction === "corp" ? "corpInf" : faction === "local" ? "localInf" : "explorerInf";
+  if (s[fk] < 4 || s.syncFactionCardsTaken[faction]) return s;
+  let t: GameState = { ...s, [fk]: s[fk] - 4 };
+  const card = createFactionSupportCard(faction);
+  t = addToDiscard(card).fn(t);
+  t.syncFactionCardsTaken = { ...t.syncFactionCardsTaken, [faction]: true };
   return t;
 }
 

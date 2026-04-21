@@ -370,7 +370,12 @@ export default function GamePage() {
           />
 
           {s.phase === "sync" && (
-            <SyncScreen state={s} onResolve={actions.doResolveSync} />
+            <SyncScreen
+              state={s}
+              onResolve={actions.doResolveSync}
+              onTakeCreditCard={actions.doTakeSyncCreditCard}
+              onTakeFactionCard={actions.doTakeSyncFactionCard}
+            />
           )}
 
           <NarrativePanel

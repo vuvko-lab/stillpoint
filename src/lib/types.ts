@@ -10,7 +10,6 @@
  * [1]: ../../docs/CLAUDE-frontend.md
  */
 
-import type { Effect } from "./effects";
 import type { HexColor, ResourceKey } from "./colors";
 
 // ── Glyphs ─────────────────────────────────────────────────────────────
@@ -53,20 +52,20 @@ export interface Keyword {
 
 export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending" | "sync";
 
-export interface SyncEventChoice {
-  header: string;
-  available?: (s: GameState) => boolean;
-  effect: Effect;
+export interface SyncEventDef {
+  id: string;
+  title: string;
+  /** Budget cost. Positive = bad for player; negative = good (adds back to remaining budget). */
+  cost: number;
+  condition?: (s: GameState) => boolean;
+  apply: (s: GameState) => { state: GameState; desc: string };
 }
 
-export interface SyncEvent {
+export interface AppliedSyncEvent {
   id: string;
   title: string;
   desc: string;
-  weight: number;
-  minSync?: number;
-  condition?: (s: GameState) => boolean;
-  choices: SyncEventChoice[];
+  cost: number;
 }
 
 export interface PlacedCard {
@@ -134,8 +133,21 @@ export interface GameState {
   /** Incremented only by draw() effect; reset at start of dispatch phase. */
   drawnThisCycle: number;
   pendingDispatch: PendingDispatch | null;
-  pendingSyncEvent: SyncEvent | null;
+  /** Events applied at the most recent sync — shown read-only on SyncScreen. */
+  appliedSyncEvents: AppliedSyncEvent[];
   syncNumber: number;
+  /** Base event budget; starts at 1, increases by 2 each sync. */
+  syncBudgetBase: number;
+  /** Max events per sync; starts at 1, increases by 1 each sync. */
+  syncMaxEvents: number;
+  /** How many Emergency Credit cards taken during the current sync screen. Max 2. */
+  syncCreditCardsTaken: number;
+  /** Which faction support cards have been taken during the current sync screen. */
+  syncFactionCardsTaken: Record<string, boolean>;
+  /** Zone-level extra resource costs applied by events; keyed by zoneId. Cleared each sync. */
+  zoneExtraCosts: Record<string, { creditCost?: number; scrapCost?: number; label: string }>;
+  /** Slot keys whose resource cost is bypassed for this sync period. */
+  freedSlotCosts: Record<string, true>;
   sel: Card | null;
   log: string[];
 }

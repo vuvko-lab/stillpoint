@@ -39,6 +39,8 @@ export function HeaderBar({
   const phaseLabel =
     s.phase === "tutorial" ? "TUTORIAL" : s.phase.toUpperCase();
   const cycleLabel = s.cycle === 0 ? "Prep" : `Sync ${Math.ceil(s.cycle / 5)}/6`;
+  const remaining = s.actions - s.used;
+  const actionColor = remaining === 0 ? C.err1 : remaining === 1 ? C.warn1 : C.ok1;
 
   return (
     <div
@@ -108,10 +110,15 @@ export function HeaderBar({
           </span>
         </Tip>
         <Tip
-          tip={`${s.actions - s.used} dispatch actions remaining this cycle out of ${s.actions} total.`}
+          tip={`${remaining} dispatch actions remaining this cycle out of ${s.actions} total.`}
         >
-          <span style={{ color: C.muted }}>
-            Actions {s.actions - s.used}/{s.actions}
+          <span
+            style={{
+              color: actionColor,
+              fontWeight: remaining === 0 ? 700 : undefined,
+            }}
+          >
+            Actions {remaining}/{s.actions}
           </span>
         </Tip>
         {canBuy && (

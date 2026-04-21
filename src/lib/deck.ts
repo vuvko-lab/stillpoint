@@ -62,7 +62,8 @@ export function cycleMarketCard(
   let replacement: any = null;
 
   if (newMarketDeck.length > 0) {
-    replacement = newMarketDeck.pop();
+    const popped = newMarketDeck.pop();
+    replacement = popped ? { ...popped } : null;
   }
 
   return {

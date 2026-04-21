@@ -21,6 +21,8 @@ import {
   logPhase,
   placeCard,
   resolveSyncAndAdvance,
+  takeSyncCreditCard,
+  takeSyncFactionCard,
 } from "../lib/game-logic";
 import type { Card, GameState } from "../lib/types";
 import { useGameStore } from "../stores/game-store";
@@ -34,7 +36,9 @@ export interface GameActions {
   doPlace: (zoneId: string, slotIdx: number) => void;
   doLog: () => void;
   doEnd: () => void;
-  doResolveSync: (choiceIdx?: number) => void;
+  doResolveSync: () => void;
+  doTakeSyncCreditCard: () => void;
+  doTakeSyncFactionCard: (faction: FactionKey) => void;
   doBuy: (id: string) => void;
   doDock: () => void;
   doFaction: (f: FactionKey) => void;
@@ -138,10 +142,18 @@ export function useGameActions(): GameActions {
   }, [narrative, phase, setS]);
 
   const doResolveSync = useCallback(
-    (choiceIdx?: number) => {
-      if (!narrative) setS((p) => resolveSyncAndAdvance(p, choiceIdx));
-    },
+    () => { if (!narrative) setS((p) => resolveSyncAndAdvance(p)); },
     [narrative, setS],
+  );
+
+  const doTakeSyncCreditCard = useCallback(
+    () => { setS((p) => takeSyncCreditCard(p)); },
+    [setS],
+  );
+
+  const doTakeSyncFactionCard = useCallback(
+    (faction: FactionKey) => { setS((p) => takeSyncFactionCard(p, faction)); },
+    [setS],
   );
 
   const doBuy = useCallback((id: string) => setS((p) => buyCard(p, id)), [setS]);
@@ -215,6 +227,8 @@ export function useGameActions(): GameActions {
     doLog,
     doEnd,
     doResolveSync,
+    doTakeSyncCreditCard,
+    doTakeSyncFactionCard,
     doBuy,
     doDock,
     doFaction,

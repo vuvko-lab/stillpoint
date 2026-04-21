@@ -1,27 +1,23 @@
 /**
- * Roguelike sync event pool and scaling config for survival mode.
- * Edit this file to tune difficulty and add events — no changes to game-logic needed.
+ * Budget-driven sync event pool for survival mode.
+ *
+ * Each sync, a budget is rolled and events are greedily selected from
+ * SYNC_EVENT_POOL until the budget or maxEvents limit is reached.
+ * Events with positive cost are bad for the player; negative cost events
+ * are good and add back to the remaining budget (potentially enabling more events).
+ *
+ * Add new events by appending entries to SYNC_EVENT_POOL — no other changes needed.
  */
 
-import { calcOH } from "./deck";
-import { INFLUENCE_CAP } from "./game-config";
+import { ZONES } from "./game-data";
 import {
-  addMoney,
-  addParts,
-  addScrap,
-  addTech,
-  lockSlot,
-  modifySyncTarget,
-  noop,
-  payMoney,
-  payParts,
-  payScrap,
-  pipe,
-} from "./effects";
-import type { GameState, SyncEvent } from "./types";
+  createInterestingVisitorCard,
+  createUnintendedConsequencesCard,
+} from "./game-data";
+import { addToDiscard } from "./effects";
+import type { AppliedSyncEvent, GameState, SyncEventDef } from "./types";
 
 // ── Scaling config ─────────────────────────────────────────────────────────
-// All numbers are here. Change freely; resolveSyncAndAdvance reads from this object.
 
 export const SURVIVAL_CONFIG = {
   /** Credits earned when dock quota is met. */
@@ -35,106 +31,207 @@ export const SURVIVAL_CONFIG = {
    * 0.5 → 1 inf per 2M short (rounded up).
    */
   overheadPenaltyRatio: 0.5,
+
+  // Event budget
+  /** Starting event budget (sync 1). */
+  eventBudgetStart: 1,
+  /** Budget added per sync. */
+  eventBudgetPerSync: 2,
+  /** Starting max events per sync. */
+  eventMaxEventsStart: 1,
+  /** Max events added per sync. */
+  eventMaxEventsPerSync: 1,
+  /** Min random roll added to budget each sync. */
+  eventBudgetRollMin: -2,
+  /** Max random roll added to budget each sync (inclusive). */
+  eventBudgetRollMax: 1,
 };
+
+// ── Zone helpers ────────────────────────────────────────────────────────────
+
+const FACTION_ZONES = ["corp", "local", "explore"] as const;
+const FACTION_KEYS = ["corp", "local", "explorer"] as const;
+const ALL_ZONES = ["corp", "local", "explore", "market", "connect"] as const;
+
+/** Slot keys whose static cost is small enough to be waived by the gate-removal event. */
+const REMOVABLE_GATE_SLOTS: string[] = [
+  "market:1", // Bargain Bin — 2M
+  "shop:0",   // Fabricate — 1S
+];
 
 // ── Event pool ─────────────────────────────────────────────────────────────
 
-export const SYNC_EVENTS: SyncEvent[] = [
+export const SYNC_EVENT_POOL: SyncEventDef[] = [
+  // ── Negative events (+cost = bad) ─────────────────────────────────────
   {
-    id: "supply_cache",
-    title: "Supply Cache Found",
-    desc: "A maintenance crew found a forgotten supply locker near the docks.",
-    weight: 3,
-    choices: [
-      { header: "Take Scrap", effect: addScrap(4) },
-      { header: "Take Parts", effect: addParts(2) },
-    ],
+    id: "zone_credit_gate",
+    title: "Emergency Surcharge",
+    cost: 1,
+    condition: (s) =>
+      ALL_ZONES.some((z) => !s.zoneExtraCosts[z]),
+    apply: (s) => {
+      const zones = ALL_ZONES.filter((z) => !s.zoneExtraCosts[z]);
+      const zone = zones[Math.floor(Math.random() * zones.length)];
+      return {
+        state: {
+          ...s,
+          zoneExtraCosts: { ...s.zoneExtraCosts, [zone]: { creditCost: 1, label: "1M" } },
+        },
+        desc: `All ${zone.toUpperCase()} slots now require 1 extra Credit to use this period.`,
+      };
+    },
   },
 
   {
-    id: "emergency_liquidation",
-    title: "Emergency Liquidation",
-    desc: "Corporate accounting flagged your overhead — you're short on money this sync.",
-    weight: 2,
-    condition: (s) => s.credits < calcOH(s),
-    choices: [
-      {
-        header: "Sell scrap",
-        available: (s) => s.scrap >= 3,
-        effect: pipe(payScrap(3), addMoney(4)),
-      },
-      {
-        header: "Sell parts",
-        available: (s) => s.parts >= 2,
-        effect: pipe(payParts(2), addMoney(5)),
-      },
-      { header: "Accept shortfall", effect: noop() },
-    ],
+    id: "faction_scrap_gate",
+    title: "Material Levy",
+    cost: 1,
+    condition: (s) =>
+      FACTION_ZONES.some((z) => !s.zoneExtraCosts[z]),
+    apply: (s) => {
+      const zones = FACTION_ZONES.filter((z) => !s.zoneExtraCosts[z]);
+      const zone = zones[Math.floor(Math.random() * zones.length)];
+      return {
+        state: {
+          ...s,
+          zoneExtraCosts: { ...s.zoneExtraCosts, [zone]: { scrapCost: 1, label: "1S" } },
+        },
+        desc: `All ${zone.toUpperCase()} faction slots now require 1 extra Scrap to use this period.`,
+      };
+    },
   },
 
   {
-    id: "tech_drop",
-    title: "Salvage Windfall",
-    desc: "Explorers returned with unusual components from the outer ring.",
-    weight: 1,
-    minSync: 2,
-    choices: [{ header: "Take Tech", effect: addTech(1) }],
+    id: "unintended_consequences",
+    title: "Unintended Consequences",
+    cost: 1,
+    apply: (s) => {
+      const faction = FACTION_KEYS[Math.floor(Math.random() * FACTION_KEYS.length)];
+      const card = createUnintendedConsequencesCard(faction);
+      return {
+        state: addToDiscard(card).fn(s),
+        desc: `Complications tied to ${faction.toUpperCase()} sphere are brewing. Card added to discard.`,
+      };
+    },
   },
 
   {
-    id: "corp_audit",
-    title: "Corporate Efficiency Review",
-    desc: "A corporate rep is doing the rounds.",
-    weight: 2,
-    minSync: 2,
-    choices: [
-      {
-        header: "Pay for goodwill",
-        available: (s) => s.credits >= 3,
-        effect: pipe(payMoney(3), {
-          fn: (s) => ({ ...s, corpInf: Math.min(INFLUENCE_CAP, s.corpInf + 1) }),
-          glyph: [["corp+"]],
-          tip: "+1 Corp inf",
-        }),
-      },
-      { header: "Ignore them", effect: noop() },
-    ],
+    id: "lock_random_slot",
+    title: "Access Restricted",
+    cost: 2,
+    condition: (s) =>
+      ALL_ZONES.some((z) => {
+        const zone = ZONES.find((x) => x.id === z);
+        if (!zone) return false;
+        return zone.slots.some((sl, i) => !s.lockedSlots[`${z}:${i}`] && !sl.gate);
+      }),
+    apply: (s) => {
+      const candidates: string[] = [];
+      for (const z of ALL_ZONES) {
+        const zone = ZONES.find((x) => x.id === z);
+        if (!zone) continue;
+        zone.slots.forEach((sl, i) => {
+          const key = `${z}:${i}`;
+          if (!s.lockedSlots[key] && !sl.gate) candidates.push(key);
+        });
+      }
+      const sk = candidates[Math.floor(Math.random() * candidates.length)];
+      const [zoneId] = sk.split(":");
+      return {
+        state: { ...s, lockedSlots: { ...s.lockedSlots, [sk]: "Restricted" } },
+        desc: `A ${zoneId.toUpperCase()} slot has been restricted until next sync.`,
+      };
+    },
   },
 
   {
-    id: "demand_spike",
-    title: "Demand Spike",
-    desc: "Dock orders surged last block. The next quota is harder.",
-    weight: 1,
-    minSync: 3,
-    choices: [{ header: "Accept harder quota", effect: modifySyncTarget(1) }],
+    id: "lock_zone",
+    title: "Zone Shutdown",
+    cost: 3,
+    condition: (s) =>
+      ALL_ZONES.some((z) => {
+        const zone = ZONES.find((x) => x.id === z);
+        if (!zone) return false;
+        return zone.slots.some((_, i) => !s.lockedSlots[`${z}:${i}`]);
+      }),
+    apply: (s) => {
+      const eligible = ALL_ZONES.filter((z) => {
+        const zone = ZONES.find((x) => x.id === z);
+        return zone && zone.slots.some((_, i) => !s.lockedSlots[`${z}:${i}`]);
+      });
+      const zoneId = eligible[Math.floor(Math.random() * eligible.length)];
+      const zone = ZONES.find((x) => x.id === zoneId)!;
+      const newLocked = { ...s.lockedSlots };
+      zone.slots.forEach((_, i) => {
+        newLocked[`${zoneId}:${i}`] = "Zone Shutdown";
+      });
+      return {
+        state: { ...s, lockedSlots: newLocked },
+        desc: `All ${zoneId.toUpperCase()} zone slots have been shut down until next sync.`,
+      };
+    },
+  },
+
+  // ── Positive events (-cost = good) ────────────────────────────────────
+  {
+    id: "gate_removal",
+    title: "Bureaucratic Oversight",
+    cost: -1,
+    condition: (s) =>
+      REMOVABLE_GATE_SLOTS.some((sk) => !s.freedSlotCosts[sk]),
+    apply: (s) => {
+      const eligible = REMOVABLE_GATE_SLOTS.filter((sk) => !s.freedSlotCosts[sk]);
+      const sk = eligible[Math.floor(Math.random() * eligible.length)];
+      const [zoneId, idxStr] = sk.split(":");
+      return {
+        state: { ...s, freedSlotCosts: { ...s.freedSlotCosts, [sk]: true } },
+        desc: `Resource cost waived on ${zoneId.toUpperCase()} slot ${parseInt(idxStr) + 1} for this period.`,
+      };
+    },
   },
 
   {
-    id: "zone_lockdown",
-    title: "Station Lockdown",
-    desc: "An incident report triggered a temporary sector restriction.",
-    weight: 1,
-    minSync: 2,
-    choices: [
-      { header: "Market Browse locked", effect: lockSlot("market", 0, "Lockdown") },
-      { header: "Connections Ask Around locked", effect: lockSlot("connect", 0, "Lockdown") },
-    ],
+    id: "interesting_visitor",
+    title: "Interesting Visitor",
+    cost: -1,
+    apply: (s) => {
+      const card = createInterestingVisitorCard();
+      return {
+        state: addToDiscard(card).fn(s),
+        desc: "A visitor arrived with unusual contacts. Card added to your discard.",
+      };
+    },
   },
 ];
 
-// ── Picker ─────────────────────────────────────────────────────────────────
+// ── Selection algorithm ────────────────────────────────────────────────────
 
-export function pickSyncEvent(s: GameState, syncNumber: number): SyncEvent | null {
-  const eligible = SYNC_EVENTS.filter(
-    (e) => (!e.minSync || syncNumber >= e.minSync) && (!e.condition || e.condition(s)),
-  );
-  if (!eligible.length) return null;
-  const totalWeight = eligible.reduce((sum, e) => sum + e.weight, 0);
-  let r = Math.random() * totalWeight;
-  for (const e of eligible) {
-    r -= e.weight;
-    if (r <= 0) return e;
+export function selectSyncEvents(s: GameState): { events: AppliedSyncEvent[]; state: GameState } {
+  const roll =
+    SURVIVAL_CONFIG.eventBudgetRollMin +
+    Math.floor(
+      Math.random() *
+        (SURVIVAL_CONFIG.eventBudgetRollMax - SURVIVAL_CONFIG.eventBudgetRollMin + 1),
+    );
+  let budget = s.syncBudgetBase + roll;
+  const maxEvts = s.syncMaxEvents;
+  const selected: AppliedSyncEvent[] = [];
+  let current = s;
+
+  for (let i = 0; i < maxEvts; i++) {
+    const eligible = SYNC_EVENT_POOL.filter(
+      (e) =>
+        e.cost <= budget &&
+        !selected.find((x) => x.id === e.id) &&
+        (!e.condition || e.condition(current)),
+    );
+    if (!eligible.length) break;
+    const e = eligible[Math.floor(Math.random() * eligible.length)];
+    const { state: newState, desc } = e.apply(current);
+    current = newState;
+    selected.push({ id: e.id, title: e.title, desc, cost: e.cost });
+    budget -= e.cost;
   }
-  return eligible[eligible.length - 1];
+
+  return { events: selected, state: current };
 }
