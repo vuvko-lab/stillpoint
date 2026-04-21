@@ -13,7 +13,7 @@
  * consumes this module.
  */
 
-import { burnCards, cycleHand, drawN } from "./deck";
+import { drawN } from "./deck";
 import type {
   GameState,
   GlyphPart,
@@ -134,9 +134,9 @@ export const draw = (n = 1): Effect => ({
 });
 
 export const cycle = (): Effect => ({
-  fn: cycleHand,
+  fn: (s) => s,
   glyph: [["W"]],
-  tip: "Cycle (discard 1, draw 1)",
+  tip: "Cycle: discard 1 (choose), draw 1",
 });
 
 /**
@@ -174,10 +174,17 @@ export const lockSlot = (zoneId: string, slotIdx: number, reason: string): Effec
   tip: `Lock ${zoneId}:${slotIdx} (${reason})`,
 });
 
+/** Discard a card from hand: player chooses which OPP card to send to discard (no draw). Marker effect. */
+export const discardCard = (): Effect => ({
+  fn: (s) => s,
+  glyph: [["X"]],
+  tip: "Discard 1 from hand (choose)",
+});
+
 export const burn = (n = 1): Effect => ({
-  fn: (s) => burnCards(s, n),
+  fn: (s) => s,
   glyph: qty("X", n),
-  tip: `Burn ${n}`,
+  tip: `Burn ${n} from collection (choose)`,
 });
 
 // ── Cost atoms ─────────────────────────────────────────────────────────

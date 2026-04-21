@@ -7,10 +7,6 @@
 
 import type { GameState } from "./types";
 
-function pickIndex(n: number): number {
-  return Math.floor(Math.random() * n);
-}
-
 /**
  * Draw `n` cards from `state.deck` into `state.hand`, reshuffling the
  * discard (minus crew) when the deck runs dry. Returns a new state.
@@ -36,33 +32,16 @@ export function drawN(state: GameState, n = 1): GameState {
 }
 
 /**
- * Cycle a random hand card into the discard and draw 1 replacement.
- * If the hand is empty, just draws 1.
+ * Permanently remove a card by id from all piles and collection.
  */
-export function cycleHand(state: GameState): GameState {
-  if (!state.hand.length) return drawN(state, 1);
-  const i = pickIndex(state.hand.length);
-  const discarded = state.hand[i];
-  return drawN(
-    {
-      ...state,
-      hand: state.hand.filter((_, j) => j !== i),
-      discard: [...state.discard, discarded],
-    },
-    1,
-  );
-}
-
-/**
- * Permanently remove `n` random hand cards (no discard, no draw).
- */
-export function burnCards(state: GameState, n = 1): GameState {
-  let t: GameState = { ...state, hand: [...state.hand] };
-  for (let i = 0; i < n && t.hand.length; i++) {
-    const idx = pickIndex(t.hand.length);
-    t = { ...t, hand: t.hand.filter((_, j) => j !== idx) };
-  }
-  return t;
+export function burnFromCollection(state: GameState, cardId: string): GameState {
+  return {
+    ...state,
+    hand: state.hand.filter((c) => c.id !== cardId),
+    deck: state.deck.filter((c) => c.id !== cardId),
+    discard: state.discard.filter((c) => c.id !== cardId),
+    collection: state.collection.filter((c) => c.id !== cardId),
+  };
 }
 
 /**

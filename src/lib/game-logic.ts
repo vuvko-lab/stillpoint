@@ -11,7 +11,7 @@
 
 import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
-import { cycleMarketCard } from "./deck";
+import { burnFromCollection, cycleMarketCard, drawN } from "./deck";
 import { JOBS, generateSurvivalJobsForSync } from "./jobs";
 import type {
   ActiveJob,
@@ -29,7 +29,7 @@ import type {
 // Re-export deck primitives so existing consumers don't have to change
 // import paths. Source lives in [./deck.ts](./deck.ts) to break the
 // cycle with `effects.ts`.
-export { burnCards, cycleHand, cycleMarketCard, drawN } from "./deck";
+export { burnFromCollection, cycleMarketCard, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
@@ -328,6 +328,70 @@ export function placeCard(
       };
       t.pendingDispatch = pending;
     }
+  } else if (sl.discardCard) {
+    const handOpps = t.hand.filter((c) => c.type !== "CREW");
+    if (handOpps.length > 0) {
+      const options: DispatchOption[] = handOpps.map((hc) => ({
+        label: [hc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) => ({
+          ...state,
+          hand: state.hand.filter((c) => c.id !== hc.id),
+          discard: [...state.discard, hc],
+        }),
+      }));
+      const pending: PendingDispatch = {
+        card: { ...card, name: `${sl.name} (Discard)` },
+        desc: [["X"], " ", "Choose a card to discard"] as GlyphPart[],
+        options,
+      };
+      t.pendingDispatch = pending;
+    }
+  } else if (sl.cycleCard) {
+    const handOpps = t.hand.filter((c) => c.type !== "CREW");
+    if (handOpps.length > 0) {
+      const options: DispatchOption[] = handOpps.map((hc) => ({
+        label: [hc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) =>
+          drawN(
+            {
+              ...state,
+              hand: state.hand.filter((c) => c.id !== hc.id),
+              discard: [...state.discard, hc],
+              drawnThisCycle: state.drawnThisCycle + 1,
+            },
+            1,
+          ),
+      }));
+      const pending: PendingDispatch = {
+        card: { ...card, name: `${sl.name} (Cycle)` },
+        desc: [["W"], " ", "Choose a card to discard, then draw 1"] as GlyphPart[],
+        options,
+      };
+      t.pendingDispatch = pending;
+    }
+  } else if (sl.burnCard) {
+    const burnable = [
+      ...t.hand,
+      ...t.deck,
+      ...t.discard,
+    ].filter((c) => c.type !== "CREW");
+    const seen = new Set<string>();
+    const unique = burnable.filter((c) => !seen.has(c.id) && seen.add(c.id));
+    if (unique.length > 0) {
+      const options: DispatchOption[] = unique.map((bc) => ({
+        label: [bc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) => burnFromCollection(state, bc.id),
+      }));
+      const pending: PendingDispatch = {
+        card: { ...card, name: `${sl.name} (Burn)` },
+        desc: [["X"], " ", "Choose a card to remove permanently"] as GlyphPart[],
+        options,
+      };
+      t.pendingDispatch = pending;
+    }
   } else if (card.dispatchOptional) {
     if (card.cycleMarket) {
       // Generate market cycling options dynamically
@@ -388,6 +452,70 @@ export function placeCard(
             },
           };
         });
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.discardCard) {
+      const handOpps = t.hand.filter((c) => c.type !== "CREW");
+      if (handOpps.length > 0) {
+        const options: DispatchOption[] = handOpps.map((hc) => ({
+          label: [hc.name] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => ({
+            ...state,
+            hand: state.hand.filter((c) => c.id !== hc.id),
+            discard: [...state.discard, hc],
+          }),
+        }));
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.cycleCard) {
+      const handOpps = t.hand.filter((c) => c.type !== "CREW");
+      if (handOpps.length > 0) {
+        const options: DispatchOption[] = handOpps.map((hc) => ({
+          label: [hc.name] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) =>
+            drawN(
+              {
+                ...state,
+                hand: state.hand.filter((c) => c.id !== hc.id),
+                discard: [...state.discard, hc],
+                drawnThisCycle: state.drawnThisCycle + 1,
+              },
+              1,
+            ),
+        }));
+        const pending: PendingDispatch = {
+          card,
+          desc: card.disp,
+          options,
+        };
+        t.pendingDispatch = pending;
+      }
+    } else if (card.burnCard) {
+      const burnable = [
+        ...t.hand,
+        ...t.deck,
+        ...t.discard,
+      ].filter((c) => c.type !== "CREW");
+      const seen = new Set<string>();
+      const unique = burnable.filter((c) => !seen.has(c.id) && seen.add(c.id));
+      if (unique.length > 0) {
+        const options: DispatchOption[] = unique.map((bc) => ({
+          label: [bc.name] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => burnFromCollection(state, bc.id),
+        }));
         const pending: PendingDispatch = {
           card,
           desc: card.disp,

@@ -194,7 +194,7 @@ Faction thresholds (2, 3, 4, 5) unlock specialized zone slots and narrative gate
 
 | Slot | Cost | Reward |
 |------|------|--------|
-| Browse | Free | +1 Credit, +1 Part |
+| Browse | Free | +3 Credit |
 | Bargain Bin | 2 Credits | +3 Scrap, +1 Req |
 | Premium Stock | 5 Credits | +1 Tech, draw 2 cards |
 

@@ -92,6 +92,9 @@ export function newCard(input: NewCardInput): Card {
   let cycleMarket: boolean | undefined;
   let freeSlot: boolean | undefined;
   let unlockSlot: boolean | undefined;
+  let discardCard: boolean | undefined;
+  let cycleCard: boolean | undefined;
+  let burnCard: boolean | undefined;
 
   if (isOptional(dispatch)) {
     dispatchOptional = true;
@@ -122,6 +125,18 @@ export function newCard(input: NewCardInput): Card {
       unlockSlot = true;
       dispatchOptional = true;
     }
+    if (dispatch.tip === "Discard 1 from hand (choose)") {
+      discardCard = true;
+      dispatchOptional = true;
+    }
+    if (dispatch.tip.startsWith("Cycle: discard 1")) {
+      cycleCard = true;
+      dispatchOptional = true;
+    }
+    if (dispatch.tip.includes("from collection (choose)")) {
+      burnCard = true;
+      dispatchOptional = true;
+    }
   }
 
   if (dispOverride !== undefined) disp = dispOverride;
@@ -149,6 +164,9 @@ export function newCard(input: NewCardInput): Card {
   if (cycleMarket) card.cycleMarket = true;
   if (freeSlot) card.freeSlot = true;
   if (unlockSlot) card.unlockSlot = true;
+  if (discardCard) card.discardCard = true;
+  if (cycleCard) card.cycleCard = true;
+  if (burnCard) card.burnCard = true;
   return card;
 }
 
@@ -173,6 +191,9 @@ export function newSlot(input: NewSlotInput): Slot {
   const cycleMarket = reward.tip.includes("Cycle market");
   const freeSlot = reward.tip.includes("Free a used slot");
   const unlockSlot = reward.tip.includes("Unlock a locked slot");
+  const discardCard = reward.tip.includes("Discard 1 from hand");
+  const cycleCard = reward.tip.includes("Cycle: discard 1");
+  const burnCard = reward.tip.includes("from collection (choose)");
   const slot: Slot = {
     name,
     cost: cost ?? null,
@@ -187,5 +208,8 @@ export function newSlot(input: NewSlotInput): Slot {
   if (cycleMarket) slot.cycleMarket = true;
   if (freeSlot) slot.freeSlot = true;
   if (unlockSlot) slot.unlockSlot = true;
+  if (discardCard) slot.discardCard = true;
+  if (cycleCard) slot.cycleCard = true;
+  if (burnCard) slot.burnCard = true;
   return slot;
 }

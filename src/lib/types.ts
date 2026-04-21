@@ -180,6 +180,9 @@ export interface Card {
   cycleMarket?: boolean;
   freeSlot?: boolean;
   unlockSlot?: boolean;
+  discardCard?: boolean;
+  cycleCard?: boolean;
+  burnCard?: boolean;
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;
@@ -205,6 +208,9 @@ export interface Slot {
   cycleMarket?: boolean;
   freeSlot?: boolean;
   unlockSlot?: boolean;
+  discardCard?: boolean;
+  cycleCard?: boolean;
+  burnCard?: boolean;
 }
 
 /** `fk` is the GameState field holding this zone's influence (factions only). */
