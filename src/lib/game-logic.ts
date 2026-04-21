@@ -57,7 +57,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
   const startRes = STARTING_RESOURCES[mode];
   const shuffledMkt = [...MKT].sort(() => Math.random() - 0.5);
 
-  return {
+  const state: GameState = {
     mode,
     cycle,
     phase: isSurvival ? "draw" : "tutorial",
@@ -109,6 +109,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     log: [],
     sel: null,
   };
+  return isSurvival ? fillSurvivalJobs(state, state.survivalJobBudgetBase) : state;
 }
 
 /**
@@ -284,10 +285,6 @@ export function drawPhase(s: GameState): GameState {
   t.usedSlots = {};
   t.drawnThisCycle = 0;
   t.pendingDispatch = null;
-  if (t.mode === "survival") {
-    const roll = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
-    t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
-  }
   return t;
 }
 
@@ -757,7 +754,11 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.syncNumber++;
   t.syncBudgetBase += SURVIVAL_CONFIG.eventBudgetPerSync;
   t.syncMaxEvents += SURVIVAL_CONFIG.eventMaxEventsPerSync;
-  if (t.mode === "survival") t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
+  if (t.mode === "survival") {
+    t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
+    const roll = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
+    t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
+  }
   t.syncCreditCardsTaken = 0;
   t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
   t.zoneExtraCosts = {};
