@@ -20,6 +20,7 @@ import {
   endCycle,
   logPhase,
   placeCard,
+  resolveSyncAndAdvance,
 } from "../lib/game-logic";
 import type { Card, GameState } from "../lib/types";
 import { useGameStore } from "../stores/game-store";
@@ -33,6 +34,7 @@ export interface GameActions {
   doPlace: (zoneId: string, slotIdx: number) => void;
   doLog: () => void;
   doEnd: () => void;
+  doResolveSync: (choiceIdx?: number) => void;
   doBuy: (id: string) => void;
   doDock: () => void;
   doFaction: (f: FactionKey) => void;
@@ -132,8 +134,15 @@ export function useGameActions(): GameActions {
   }, [cardAnim, narrative, tutHighlight, setS, setCardAnim]);
 
   const doEnd = useCallback(() => {
-    if (!narrative) setS((p) => endCycle(p));
-  }, [narrative, setS]);
+    if (!narrative && phase !== "sync") setS((p) => endCycle(p));
+  }, [narrative, phase, setS]);
+
+  const doResolveSync = useCallback(
+    (choiceIdx?: number) => {
+      if (!narrative) setS((p) => resolveSyncAndAdvance(p, choiceIdx));
+    },
+    [narrative, setS],
+  );
 
   const doBuy = useCallback((id: string) => setS((p) => buyCard(p, id)), [setS]);
 
@@ -205,6 +214,7 @@ export function useGameActions(): GameActions {
     doPlace,
     doLog,
     doEnd,
+    doResolveSync,
     doBuy,
     doDock,
     doFaction,

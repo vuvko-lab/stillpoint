@@ -11,7 +11,8 @@
 
 import { DEFAULT_PALETTE as C } from "./colors";
 import { CREW, OPP, MKT, ZONES } from "./game-data";
-import { burnFromCollection, cycleMarketCard, drawN } from "./deck";
+import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
+import { pickSyncEvent, SURVIVAL_CONFIG } from "./sync-events";
 import { JOBS, generateSurvivalJobsForSync } from "./jobs";
 import type {
   ActiveJob,
@@ -29,7 +30,7 @@ import type {
 // Re-export deck primitives so existing consumers don't have to change
 // import paths. Source lives in [./deck.ts](./deck.ts) to break the
 // cycle with `effects.ts`.
-export { burnFromCollection, cycleMarketCard, drawN } from "./deck";
+export { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
@@ -81,6 +82,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     lockedSlots: {},
     drawnThisCycle: 0,
     pendingDispatch: null,
+    pendingSyncEvent: null,
+    syncNumber: 0,
     log: [],
     sel: null,
   };
@@ -176,11 +179,6 @@ export function advanceActiveJob(
 function stripActive(j: ActiveJob): Job {
   const { progress: _progress, ...rest } = j;
   return rest;
-}
-
-/** Total overhead — sum of Requisition cost across every owned card. */
-export function calcOH(s: GameState): number {
-  return s.collection.reduce((t, c) => t + c.rc, 0);
 }
 
 /**
@@ -578,9 +576,10 @@ export function logPhase(s: GameState): GameState {
 }
 
 /**
- * Advance to the next cycle. Handles the 5-cycle sync audit (dock deadline,
- * overhead payment, corporate influence loss) before resetting per-cycle
- * state.
+ * End-of-cycle cleanup and transition. On non-sync cycles, advances directly
+ * to the next cycle. On sync cycles (every 5), pauses at `phase = "sync"`
+ * to show the sync screen. The actual sync resolution happens in
+ * `resolveSyncAndAdvance`.
  */
 export function endCycle(s: GameState): GameState {
   let t: GameState = { ...s };
@@ -593,48 +592,78 @@ export function endCycle(s: GameState): GameState {
       }
     }
   }
-  if (t.cycle > 0 && t.cycle % 5 === 0) {
-    if (t.jobsCompletedThisBlock < t.syncJobTarget) {
-      t.strikes++;
-      t.log = [
-        ...t.log,
-        `⚠ STRIKE ${t.strikes}! (${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs)`,
-      ];
-    } else {
-      t.credits += 3;
-      t.log = [
-        ...t.log,
-        `✓ Sync passed: ${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs done. +3M`,
-      ];
-    }
-    t.jobsCompletedThisBlock = 0;
-    t.syncJobTarget = Math.min(5, t.syncJobTarget + 1);
-    const oh = calcOH(t);
-    if (t.credits >= oh) {
-      t.credits -= oh;
-      t.log = [...t.log, `💰 Paid ${oh}M overhead`];
-    } else {
-      const d = oh - t.credits;
-      t.credits = 0;
-      const loss = Math.ceil(d / 2);
-      t.corpInf = Math.max(0, t.corpInf - loss);
-      t.log = [...t.log, `⚠ Overhead ${oh}M, short ${d}M! -${loss} Corp`];
-      if (t.corpInf <= 0 && d > 0) {
-        t.strikes++;
-        t.log = [...t.log, `⚠ STRIKE (unpaid debt)!`];
-      }
-    }
-    t.reserveBought = 0;
-  }
-  t.cycle++;
-  t.phase = "draw";
   t.placed = [];
   t.logged = [];
-  t.req = 0;
   t.sel = null;
   t.usedSlots = {};
   t.pendingDispatch = null;
-  // Refill active jobs (skip cycle 0 — docks are locked during tutorial).
+
+  if (t.cycle > 0 && t.cycle % 5 === 0) {
+    t.phase = "sync";
+    t.pendingSyncEvent = pickSyncEvent(t, Math.floor(t.cycle / 5));
+    return t;
+  }
+
+  t.req = 0;
+  t.cycle++;
+  t.phase = "draw";
+  if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  return t;
+}
+
+/**
+ * Resolve a sync event choice (if any), apply dock audit + overhead,
+ * then advance to the next cycle.
+ */
+export function resolveSyncAndAdvance(s: GameState, choiceIdx?: number): GameState {
+  let t = { ...s };
+
+  if (t.pendingSyncEvent && choiceIdx !== undefined && choiceIdx < t.pendingSyncEvent.choices.length) {
+    const choice = t.pendingSyncEvent.choices[choiceIdx];
+    t = choice.effect.fn(t);
+  }
+  t.pendingSyncEvent = null;
+
+  if (t.jobsCompletedThisBlock < t.syncJobTarget) {
+    t.strikes++;
+    t.log = [
+      ...t.log,
+      `⚠ STRIKE ${t.strikes}! (${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs)`,
+    ];
+  } else {
+    t.credits += SURVIVAL_CONFIG.syncPassBonus;
+    t.log = [
+      ...t.log,
+      `✓ Sync passed. +${SURVIVAL_CONFIG.syncPassBonus}M`,
+    ];
+  }
+  t.jobsCompletedThisBlock = 0;
+  t.syncJobTarget = Math.min(
+    SURVIVAL_CONFIG.jobTargetMax,
+    t.syncJobTarget + SURVIVAL_CONFIG.jobTargetEscalation,
+  );
+
+  const oh = calcOH(t);
+  if (t.credits >= oh) {
+    t.credits -= oh;
+    t.log = [...t.log, `💰 Paid ${oh}M overhead`];
+  } else {
+    const d = oh - t.credits;
+    t.credits = 0;
+    const loss = Math.ceil(d * SURVIVAL_CONFIG.overheadPenaltyRatio);
+    t.corpInf = Math.max(0, t.corpInf - loss);
+    t.log = [...t.log, `⚠ Overhead ${oh}M, short ${d}M! -${loss} Corp`];
+    if (t.corpInf <= 0 && d > 0) {
+      t.strikes++;
+      t.log = [...t.log, `⚠ STRIKE (unpaid debt)!`];
+    }
+  }
+
+  t.syncNumber++;
+  t.reserveBought = 0;
+  t.req = 0;
+  t.cycle++;
+  t.phase = "draw";
   if (t.cycle > 0) t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
   return t;
 }

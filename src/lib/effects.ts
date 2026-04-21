@@ -15,6 +15,7 @@
 
 import { drawN, burnFromCollection } from "./deck";
 import type {
+  Card,
   GameState,
   GlyphPart,
   GlyphTag,
@@ -217,6 +218,28 @@ export const burnAfterPlay = (): Effect => ({
   fn: (s) => s,
   glyph: [["X"]],
   tip: "Burned after play",
+});
+
+export const addToDiscard = (card: Card): Effect => ({
+  fn: (s) => {
+    const newId = `${card.id}_${Date.now()}`;
+    const newCard = { ...card, id: newId };
+    return {
+      ...s,
+      discard: [...s.discard, newCard],
+      collection: [...s.collection, newCard],
+    };
+  },
+  glyph: [["D"], " ", card.name] as GlyphPart[],
+  tip: `Gain ${card.name} (to discard)`,
+});
+
+export const modifySyncTarget = (delta: number): Effect => ({
+  fn: (s) => ({ ...s, syncJobTarget: Math.max(1, s.syncJobTarget + delta) }),
+  glyph: delta >= 0
+    ? ([`+${delta}`, " target"] as GlyphPart[])
+    : ([`${delta}`, " target"] as GlyphPart[]),
+  tip: `${delta >= 0 ? "+" : ""}${delta} next sync target`,
 });
 
 // ── Cost atoms ─────────────────────────────────────────────────────────

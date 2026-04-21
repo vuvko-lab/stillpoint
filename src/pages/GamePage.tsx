@@ -7,7 +7,7 @@
 
 import { useCallback } from "react";
 import { ZONES } from "../lib/game-data";
-import { calcOH } from "../lib/game-logic";
+import { calcOH } from "../lib/deck";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
 import { usePalette, useSettingsStore } from "../stores/settings-store";
@@ -31,6 +31,7 @@ import { LoggedRow } from "../components/molecules/LoggedRow";
 import { HandArea } from "../components/organisms/HandArea";
 import { PileOverlay } from "../components/organisms/PileOverlay";
 import { DispatchConfirm } from "../components/organisms/DispatchConfirm";
+import { SyncScreen } from "../components/organisms/SyncScreen";
 import { NarrativePanel } from "../components/organisms/NarrativePanel";
 import { TutorialBanner } from "../components/organisms/TutorialBanner";
 
@@ -367,6 +368,10 @@ export default function GamePage() {
             onAccept={actions.doDispatchAccept}
             onDecline={actions.doDispatchDecline}
           />
+
+          {s.phase === "sync" && (
+            <SyncScreen state={s} onResolve={actions.doResolveSync} />
+          )}
 
           <NarrativePanel
             narrative={narrative}

@@ -31,6 +31,11 @@ export function drawN(state: GameState, n = 1): GameState {
   return t;
 }
 
+/** Total overhead — sum of Requisition cost across every owned card. */
+export function calcOH(s: GameState): number {
+  return s.collection.reduce((t, c) => t + c.rc, 0);
+}
+
 /**
  * Permanently remove a card by id from all piles and collection.
  */

@@ -10,6 +10,7 @@
  * [1]: ../../docs/CLAUDE-frontend.md
  */
 
+import type { Effect } from "./effects";
 import type { HexColor, ResourceKey } from "./colors";
 
 // ── Glyphs ─────────────────────────────────────────────────────────────
@@ -50,7 +51,23 @@ export interface Keyword {
 
 // ── State ──────────────────────────────────────────────────────────────
 
-export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending";
+export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending" | "sync";
+
+export interface SyncEventChoice {
+  header: string;
+  available?: (s: GameState) => boolean;
+  effect: Effect;
+}
+
+export interface SyncEvent {
+  id: string;
+  title: string;
+  desc: string;
+  weight: number;
+  minSync?: number;
+  condition?: (s: GameState) => boolean;
+  choices: SyncEventChoice[];
+}
 
 export interface PlacedCard {
   card: Card;
@@ -117,6 +134,8 @@ export interface GameState {
   /** Incremented only by draw() effect; reset at start of dispatch phase. */
   drawnThisCycle: number;
   pendingDispatch: PendingDispatch | null;
+  pendingSyncEvent: SyncEvent | null;
+  syncNumber: number;
   sel: Card | null;
   log: string[];
 }
