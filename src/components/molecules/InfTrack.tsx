@@ -7,21 +7,20 @@
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 
-const GATE = 5;
-
 interface InfTrackProps {
   value: number;
   max: number;
+  gate: number;
   color: string;
   color0: string;
   label: string;
 }
 
-export function InfTrack({ value, max, color, color0, label }: InfTrackProps) {
+export function InfTrack({ value, max, gate, color, color0, label }: InfTrackProps) {
   const C = usePalette();
-  const overflow = Math.max(0, value - GATE);
+  const overflow = Math.max(0, value - gate);
   return (
-    <Tip tip={`${label}: ${value}/${max} influence. Reach ${GATE} to unlock gated slot.`}>
+    <Tip tip={`${label}: ${value}/${max} influence. Reach ${gate} to unlock gated slot.`}>
       <div
         style={{
           display: "flex",
@@ -36,7 +35,7 @@ export function InfTrack({ value, max, color, color0, label }: InfTrackProps) {
             +{overflow}
           </div>
         )}
-        {[0, 1, 2, 3, 4].map((i) => (
+        {Array.from({ length: gate }, (_, i) => i).map((i) => (
           <div
             key={i}
             style={{
