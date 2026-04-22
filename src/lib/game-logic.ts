@@ -109,7 +109,9 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     log: [],
     sel: null,
   };
-  return isSurvival ? fillSurvivalJobs(state, state.survivalJobBudgetBase) : state;
+  if (!isSurvival) return state;
+  const filled = fillSurvivalJobs(state, state.survivalJobBudgetBase);
+  return { ...filled, syncJobTarget: filled.activeJobs.length };
 }
 
 /**
@@ -730,10 +732,12 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
     ];
   }
   t.jobsCompletedThisBlock = 0;
-  t.syncJobTarget = Math.min(
-    SURVIVAL_CONFIG.jobTargetMax,
-    t.syncJobTarget + SURVIVAL_CONFIG.jobTargetEscalation,
-  );
+  if (t.mode !== "survival") {
+    t.syncJobTarget = Math.min(
+      SURVIVAL_CONFIG.jobTargetMax,
+      t.syncJobTarget + SURVIVAL_CONFIG.jobTargetEscalation,
+    );
+  }
 
   const oh = calcOH(t);
   if (t.credits >= oh) {
@@ -758,6 +762,7 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
     t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
     const roll = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
     t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
+    t = { ...t, syncJobTarget: t.activeJobs.length };
   }
   t.syncCreditCardsTaken = 0;
   t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
