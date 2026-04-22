@@ -379,7 +379,7 @@ export default function GamePage() {
           )}
 
           <DispatchConfirm
-            pending={s.pendingDispatch}
+            pending={s.pendingDispatch[0] ?? null}
             state={s}
             onAccept={actions.doDispatchAccept}
             onDecline={actions.doDispatchDecline}

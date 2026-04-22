@@ -132,7 +132,7 @@ export interface GameState {
   lockedSlots: Record<string, string>;
   /** Incremented only by draw() effect; reset at start of dispatch phase. */
   drawnThisCycle: number;
-  pendingDispatch: PendingDispatch | null;
+  pendingDispatch: PendingDispatch[];
   /** Events applied at the most recent sync — shown read-only on SyncScreen. */
   appliedSyncEvents: AppliedSyncEvent[];
   syncNumber: number;

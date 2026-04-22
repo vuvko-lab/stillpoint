@@ -84,7 +84,7 @@ export function useGameActions(): GameActions {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setS((p) => ({ ...p, sel: null, pendingDispatch: null }));
+      setS((p) => ({ ...p, sel: null, pendingDispatch: [] }));
       setPileView(null);
     };
     window.addEventListener("keydown", h);
@@ -97,7 +97,7 @@ export function useGameActions(): GameActions {
       if (tutHighlight && tutHighlight.cardId && c.id !== tutHighlight.cardId)
         return;
       setS((p) =>
-        p.phase !== "dispatch" || p.pendingDispatch || dispatchId
+        p.phase !== "dispatch" || p.pendingDispatch.length > 0 || dispatchId
           ? p
           : p.sel?.id === c.id
             ? { ...p, sel: null }
@@ -123,7 +123,7 @@ export function useGameActions(): GameActions {
       const sourceRect = slotEl?.getBoundingClientRect() ?? null;
 
       setS((prev) => {
-        if (!prev.sel || prev.pendingDispatch) return prev;
+        if (!prev.sel || prev.pendingDispatch.length > 0) return prev;
         const cardId = prev.sel.id;
         setDispatchId(cardId);
         setTimeout(() => {
@@ -220,15 +220,15 @@ export function useGameActions(): GameActions {
   const doDispatchAccept = useCallback(
     (optIdx?: number) =>
       setS((p) => {
-        if (!p.pendingDispatch) return p;
-        const pd = p.pendingDispatch;
+        if (!p.pendingDispatch.length) return p;
+        const pd = p.pendingDispatch[0];
         let t: GameState;
         if ("options" in pd && optIdx !== undefined) {
           t = pd.options[optIdx].fn(p);
         } else {
           t = pd.card.dispatchFn(p);
         }
-        t.pendingDispatch = null;
+        t.pendingDispatch = p.pendingDispatch.slice(1);
         t.log = [...t.log, `✓ ${pd.card.name} dispatch activated`];
         return t;
       }),
@@ -239,10 +239,10 @@ export function useGameActions(): GameActions {
     () =>
       setS((p) => ({
         ...p,
-        pendingDispatch: null,
+        pendingDispatch: p.pendingDispatch.slice(1),
         log: [
           ...p.log,
-          `✗ ${p.pendingDispatch?.card?.name || ""} dispatch declined`,
+          `✗ ${p.pendingDispatch[0]?.card?.name || ""} dispatch declined`,
         ],
       })),
     [setS],

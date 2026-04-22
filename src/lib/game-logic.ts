@@ -96,7 +96,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     usedSlots: {},
     lockedSlots: {},
     drawnThisCycle: 0,
-    pendingDispatch: null,
+    pendingDispatch: [],
     appliedSyncEvents: [],
     syncNumber: 0,
     syncBudgetBase: SURVIVAL_CONFIG.eventBudgetStart,
@@ -284,7 +284,7 @@ export function drawPhase(s: GameState): GameState {
   t.actions = t.actionsMax;
   t.usedSlots = {};
   t.drawnThisCycle = 0;
-  t.pendingDispatch = null;
+  t.pendingDispatch = [];
   return t;
 }
 
@@ -355,149 +355,17 @@ export function placeCard(
   // Tutorial: detect Voss → Workshop
   if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
 
-  // Handle zone slot cycleMarket reward (create choice UI)
-  if (sl.cycleMarket && t.market.length > 0) {
-    const options: DispatchOption[] = t.market.map((mktCard, idx) => ({
-      label: [mktCard.name] as GlyphPart[],
-      check: () => true,
-      fn: (state: GameState) => cycleMarketCard(state, idx),
-    }));
-    const pending: PendingDispatch = {
-      card: { ...card, name: `${sl.name} (Market Cycle)` },
-      desc: [["W"], " ", "Select market card to refresh"] as GlyphPart[],
-      options,
-    };
-    t.pendingDispatch = pending;
-  } else if (sl.freeSlot) {
-    const occupiedKeys = Object.keys(t.usedSlots);
-    if (occupiedKeys.length > 0) {
-      const options: DispatchOption[] = occupiedKeys.map((key) => {
-        const [zid, sidxStr] = key.split(":");
-        const z = ZONES.find((z2) => z2.id === zid);
-        const sidx = parseInt(sidxStr, 10);
-        const targetSlots = getZoneSlots(t, z!);
-        const slotName = targetSlots[sidx]?.name ?? key;
-        return {
-          label: [`${z?.name ?? zid} · ${slotName}`] as GlyphPart[],
-          check: () => true,
-          fn: (state: GameState) => {
-            const { [key]: _, ...rest } = state.usedSlots;
-            return { ...state, usedSlots: rest };
-          },
-        };
-      });
-      const pending: PendingDispatch = {
-        card: { ...card, name: `${sl.name} (Free Slot)` },
-        desc: [["W"], " ", "Select a slot to free"] as GlyphPart[],
-        options,
-      };
-      t.pendingDispatch = pending;
-    }
-  } else if (sl.unlockSlot) {
-    const lockedKeys = Object.keys(t.lockedSlots);
-    if (lockedKeys.length > 0) {
-      const options: DispatchOption[] = lockedKeys.map((key) => {
-        const [zid, sidxStr] = key.split(":");
-        const z = ZONES.find((z2) => z2.id === zid);
-        const sidx = parseInt(sidxStr, 10);
-        const targetSlots = getZoneSlots(t, z!);
-        const slotName = targetSlots[sidx]?.name ?? key;
-        const reason = t.lockedSlots[key];
-        return {
-          label: [`${z?.name ?? zid} · ${slotName} (${reason})`] as GlyphPart[],
-          check: () => true,
-          fn: (state: GameState) => {
-            const { [key]: _, ...rest } = state.lockedSlots;
-            return { ...state, lockedSlots: rest };
-          },
-        };
-      });
-      const pending: PendingDispatch = {
-        card: { ...card, name: `${sl.name} (Unlock Slot)` },
-        desc: [["W"], " ", "Select a slot to unlock"] as GlyphPart[],
-        options,
-      };
-      t.pendingDispatch = pending;
-    }
-  } else if (sl.discardCard) {
-    const handOpps = t.hand.filter((c) => c.type !== "CREW");
-    if (handOpps.length > 0) {
-      const options: DispatchOption[] = handOpps.map((hc) => ({
-        label: [hc.name] as GlyphPart[],
-        check: () => true,
-        fn: (state: GameState) => ({
-          ...state,
-          hand: state.hand.filter((c) => c.id !== hc.id),
-          discard: [...state.discard, hc],
-        }),
-      }));
-      const pending: PendingDispatch = {
-        card: { ...card, name: `${sl.name} (Discard)` },
-        desc: [["X"], " ", "Choose a card to discard"] as GlyphPart[],
-        options,
-      };
-      t.pendingDispatch = pending;
-    }
-  } else if (sl.cycleCard) {
-    const handOpps = t.hand.filter((c) => c.type !== "CREW");
-    if (handOpps.length > 0) {
-      const options: DispatchOption[] = handOpps.map((hc) => ({
-        label: [hc.name] as GlyphPart[],
-        check: () => true,
-        fn: (state: GameState) =>
-          drawN(
-            {
-              ...state,
-              hand: state.hand.filter((c) => c.id !== hc.id),
-              discard: [...state.discard, hc],
-              drawnThisCycle: state.drawnThisCycle + 1,
-            },
-            1,
-          ),
-      }));
-      const pending: PendingDispatch = {
-        card: { ...card, name: `${sl.name} (Cycle)` },
-        desc: [["W"], " ", "Choose a card to discard, then draw 1"] as GlyphPart[],
-        options,
-      };
-      t.pendingDispatch = pending;
-    }
-  } else if (sl.burnCard) {
-    const burnable = [
-      ...t.hand,
-      ...t.deck,
-      ...t.discard,
-    ].filter((c) => c.type !== "CREW");
-    const seen = new Set<string>();
-    const unique = burnable.filter((c) => !seen.has(c.id) && seen.add(c.id));
-    if (unique.length > 0) {
-      const options: DispatchOption[] = unique.map((bc) => ({
-        label: [bc.name] as GlyphPart[],
-        check: () => true,
-        fn: (state: GameState) => burnFromCollection(state, bc.id),
-      }));
-      const pending: PendingDispatch = {
-        card: { ...card, name: `${sl.name} (Burn)` },
-        desc: [["X"], " ", "Choose a card to remove permanently"] as GlyphPart[],
-        options,
-      };
-      t.pendingDispatch = pending;
-    }
-  } else if (card.dispatchOptional) {
+  // 1. Card dispatch: optional cards prompt the player first; non-optional apply inline.
+  if (card.dispatchOptional) {
+    let cardPending: PendingDispatch | null = null;
     if (card.cycleMarket) {
-      // Generate market cycling options dynamically
       if (t.market.length > 0) {
         const options: DispatchOption[] = t.market.map((mktCard, idx) => ({
           label: [mktCard.name] as GlyphPart[],
           check: () => true,
           fn: (state: GameState) => cycleMarketCard(state, idx),
         }));
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.freeSlot) {
       const occupiedKeys = Object.keys(t.usedSlots);
@@ -517,12 +385,7 @@ export function placeCard(
             },
           };
         });
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.unlockSlot) {
       const lockedKeys = Object.keys(t.lockedSlots);
@@ -543,12 +406,7 @@ export function placeCard(
             },
           };
         });
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.discardCard) {
       const handOpps = t.hand.filter((c) => c.type !== "CREW");
@@ -562,12 +420,7 @@ export function placeCard(
             discard: [...state.discard, hc],
           }),
         }));
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.cycleCard) {
       const handOpps = t.hand.filter((c) => c.type !== "CREW");
@@ -586,12 +439,7 @@ export function placeCard(
               1,
             ),
         }));
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.burnCard) {
       const burnable = [
@@ -607,30 +455,147 @@ export function placeCard(
           check: () => true,
           fn: (state: GameState) => burnFromCollection(state, bc.id),
         }));
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options };
       }
     } else if (card.dispatchOptions) {
       const validOpts = card.dispatchOptions.filter((o) => o.check(t));
       if (validOpts.length > 0) {
-        const pending: PendingDispatch = {
-          card,
-          desc: card.disp,
-          options: card.dispatchOptions,
-        };
-        t.pendingDispatch = pending;
+        cardPending = { card, desc: card.disp, options: card.dispatchOptions };
       }
     } else {
       const canActivate = card.dispatchCheck ? card.dispatchCheck(t) : true;
-      if (canActivate) t.pendingDispatch = { card, desc: card.disp };
+      if (canActivate) cardPending = { card, desc: card.disp };
     }
+    if (cardPending) t.pendingDispatch = [...t.pendingDispatch, cardPending];
   } else {
     t = card.dispatchFn(t);
   }
+
+  // 2. Slot interactive effects — queued after any card optional so both resolve in sequence.
+  if (sl.cycleMarket && t.market.length > 0) {
+    const options: DispatchOption[] = t.market.map((mktCard, idx) => ({
+      label: [mktCard.name] as GlyphPart[],
+      check: () => true,
+      fn: (state: GameState) => cycleMarketCard(state, idx),
+    }));
+    const pending: PendingDispatch = {
+      card: { ...card, name: `${sl.name} (Market Cycle)` },
+      desc: [["W"], " ", "Select market card to refresh"] as GlyphPart[],
+      options,
+    };
+    t.pendingDispatch = [...t.pendingDispatch, pending];
+  } else if (sl.freeSlot) {
+    const occupiedKeys = Object.keys(t.usedSlots);
+    if (occupiedKeys.length > 0) {
+      const options: DispatchOption[] = occupiedKeys.map((key) => {
+        const [zid, sidxStr] = key.split(":");
+        const z = ZONES.find((z2) => z2.id === zid);
+        const sidx = parseInt(sidxStr, 10);
+        const targetSlots = getZoneSlots(t, z!);
+        const slotName = targetSlots[sidx]?.name ?? key;
+        return {
+          label: [`${z?.name ?? zid} · ${slotName}`] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => {
+            const { [key]: _, ...rest } = state.usedSlots;
+            return { ...state, usedSlots: rest };
+          },
+        };
+      });
+      t.pendingDispatch = [...t.pendingDispatch, {
+        card: { ...card, name: `${sl.name} (Free Slot)` },
+        desc: [["W"], " ", "Select a slot to free"] as GlyphPart[],
+        options,
+      }];
+    }
+  } else if (sl.unlockSlot) {
+    const lockedKeys = Object.keys(t.lockedSlots);
+    if (lockedKeys.length > 0) {
+      const options: DispatchOption[] = lockedKeys.map((key) => {
+        const [zid, sidxStr] = key.split(":");
+        const z = ZONES.find((z2) => z2.id === zid);
+        const sidx = parseInt(sidxStr, 10);
+        const targetSlots = getZoneSlots(t, z!);
+        const slotName = targetSlots[sidx]?.name ?? key;
+        const reason = t.lockedSlots[key];
+        return {
+          label: [`${z?.name ?? zid} · ${slotName} (${reason})`] as GlyphPart[],
+          check: () => true,
+          fn: (state: GameState) => {
+            const { [key]: _, ...rest } = state.lockedSlots;
+            return { ...state, lockedSlots: rest };
+          },
+        };
+      });
+      t.pendingDispatch = [...t.pendingDispatch, {
+        card: { ...card, name: `${sl.name} (Unlock Slot)` },
+        desc: [["W"], " ", "Select a slot to unlock"] as GlyphPart[],
+        options,
+      }];
+    }
+  } else if (sl.discardCard) {
+    const handOpps = t.hand.filter((c) => c.type !== "CREW");
+    if (handOpps.length > 0) {
+      const options: DispatchOption[] = handOpps.map((hc) => ({
+        label: [hc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) => ({
+          ...state,
+          hand: state.hand.filter((c) => c.id !== hc.id),
+          discard: [...state.discard, hc],
+        }),
+      }));
+      t.pendingDispatch = [...t.pendingDispatch, {
+        card: { ...card, name: `${sl.name} (Discard)` },
+        desc: [["Z"], " ", "Choose a card to discard"] as GlyphPart[],
+        options,
+      }];
+    }
+  } else if (sl.cycleCard) {
+    const handOpps = t.hand.filter((c) => c.type !== "CREW");
+    if (handOpps.length > 0) {
+      const options: DispatchOption[] = handOpps.map((hc) => ({
+        label: [hc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) =>
+          drawN(
+            {
+              ...state,
+              hand: state.hand.filter((c) => c.id !== hc.id),
+              discard: [...state.discard, hc],
+              drawnThisCycle: state.drawnThisCycle + 1,
+            },
+            1,
+          ),
+      }));
+      t.pendingDispatch = [...t.pendingDispatch, {
+        card: { ...card, name: `${sl.name} (Cycle)` },
+        desc: [["W"], " ", "Choose a card to discard, then draw 1"] as GlyphPart[],
+        options,
+      }];
+    }
+  } else if (sl.burnCard) {
+    const burnable = [
+      ...t.hand,
+      ...t.deck,
+      ...t.discard,
+    ].filter((c) => c.type !== "CREW");
+    const seen = new Set<string>();
+    const unique = burnable.filter((c) => !seen.has(c.id) && seen.add(c.id));
+    if (unique.length > 0) {
+      const options: DispatchOption[] = unique.map((bc) => ({
+        label: [bc.name] as GlyphPart[],
+        check: () => true,
+        fn: (state: GameState) => burnFromCollection(state, bc.id),
+      }));
+      t.pendingDispatch = [...t.pendingDispatch, {
+        card: { ...card, name: `${sl.name} (Burn)` },
+        desc: [["X"], " ", "Choose a card to remove permanently"] as GlyphPart[],
+        options,
+      }];
+    }
+  }
+
   return t;
 }
 
@@ -685,7 +650,7 @@ export function endCycle(s: GameState): GameState {
   t.logged = [];
   t.sel = null;
   t.usedSlots = {};
-  t.pendingDispatch = null;
+  t.pendingDispatch = [];
 
   if (t.cycle > 0 && t.cycle % 5 === 0) {
     t.syncCreditCardsTaken = 0;
