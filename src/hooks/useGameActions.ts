@@ -61,6 +61,13 @@ export function useGameActions(): GameActions {
   const tutHighlight = useUIStore((x) => x.tutHighlight);
   const setTutHighlight = useUIStore((x) => x.setTutHighlight);
   const setPileView = useUIStore((x) => x.setPileView);
+  const setShowMarket = useUIStore((x) => x.setShowMarket);
+
+  // Spending phase: open market overlay automatically after log resolves.
+  useEffect(() => {
+    if (phase !== "spending" || cycle === 0) return;
+    setShowMarket(true);
+  }, [phase, cycle, setShowMarket]);
 
   // Draw phase: deal cards on a short delay, then flash the deal animation.
   useEffect(() => {
