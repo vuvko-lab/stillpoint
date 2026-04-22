@@ -58,6 +58,28 @@ export function IconBurn({ color = "#d94a4a", size = "1em" }: IconProps) {
   );
 }
 
+/** Random discard — dashed border signals the target is chosen randomly. */
+export function IconRandomDiscard({ color = "#d94a4a", size = "1em" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} style={baseStyle}>
+      <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="none" stroke={color} strokeWidth="1.4" strokeDasharray="2.5 1.5" />
+      <path d="M8 5 L8 11" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M5.5 9 L8 12 L10.5 9" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Self-burn (burns after play) — same X shape as burn, muted to signal it targets this card. */
+export function IconBurnSelf({ color = "#88869d", size = "1em" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} style={baseStyle}>
+      <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="none" stroke={color} strokeWidth="1.4" />
+      <line x1="5" y1="5" x2="11" y2="11" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="11" y1="5" x2="5" y2="11" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function IconCycle({ color = "#a86dd9", size = "1em" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} style={baseStyle}>
@@ -332,11 +354,23 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
     name: "Burn",
     desc: "Remove a card from your deck permanently. Cannot be recovered.",
   },
+  Y: {
+    comp: IconRandomDiscard,
+    color: "#d94a4a",
+    name: "Discard (random)",
+    desc: "Discard a random card from hand to the discard pile.",
+  },
   Z: {
     comp: IconDiscard,
     color: "#d94a4a",
     name: "Discard",
-    desc: "Send a card to the discard pile. Reshuffled into deck later.",
+    desc: "Discard a card from hand (your choice). Reshuffled into deck later.",
+  },
+  B: {
+    comp: IconBurnSelf,
+    color: "#88869d",
+    name: "Burns itself",
+    desc: "This card removes itself from your deck permanently after use.",
   },
   W: {
     comp: IconCycle,

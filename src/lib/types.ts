@@ -15,7 +15,7 @@ import type { HexColor, ResourceKey } from "./colors";
 // ── Glyphs ─────────────────────────────────────────────────────────────
 // Tokens rendered inside card/slot dispatch and log descriptions.
 
-export type ActionKey = "D" | "X" | "Z" | "W" | "A" | "V";
+export type ActionKey = "D" | "X" | "Y" | "Z" | "B" | "W" | "A" | "V";
 
 /** Two-char faction-influence codes — gain (`+`) or spend (`-`). */
 export type InfluenceGlyph =

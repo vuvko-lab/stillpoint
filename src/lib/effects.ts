@@ -179,7 +179,7 @@ export const lockSlot = (zoneId: string, slotIdx: number, reason: string): Effec
 /** Discard a card from hand: player chooses which OPP card to send to discard (no draw). Marker effect. */
 export const discardCard = (): Effect => ({
   fn: (s) => s,
-  glyph: [["X"]],
+  glyph: [["Z"]],
   tip: "Discard 1 from hand (choose)",
 });
 
@@ -200,7 +200,7 @@ export const randomDiscard = (): Effect => ({
       discard: [...s.discard, victim],
     };
   },
-  glyph: [["X"]],
+  glyph: [["Y"]],
   tip: "Discard 1 random card from hand",
 });
 
@@ -217,7 +217,7 @@ export const randomBurnDiscard = (): Effect => ({
 
 export const burnAfterPlay = (): Effect => ({
   fn: (s) => s,
-  glyph: [["X"]],
+  glyph: [["B"]],
   tip: "Burned after play",
 });
 
