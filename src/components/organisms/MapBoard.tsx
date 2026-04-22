@@ -11,6 +11,7 @@ import type { HexColor } from "../../lib/colors";
 import type { Card, GameState } from "../../lib/types";
 import { ZONES } from "../../lib/game-data";
 import { getZoneSlots } from "../../lib/game-logic";
+import { INFLUENCE_CAP, GATED_SLOT_REQUIREMENTS } from "../../lib/game-config";
 import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
 import heleneContour from "../../assets/images/helene-contour.webp";
@@ -209,20 +210,24 @@ export function MapBoard({
                 {pos.label}
               </span>
               {isFaction && (
-                <div style={{ display: "flex", gap: 3 }}>
-                  {[0, 1, 2, 3, 4].map((p) => (
-                    <div
-                      key={p}
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: "50%",
-                        background: p < infValue ? zc : C.bg + "88",
-                        border: `1.5px solid ${p < infValue ? zc : C.bd + "66"}`,
-                        transition: "all 0.3s",
-                      }}
-                    />
-                  ))}
+                <div style={{ display: "flex", gap: 2, flexWrap: "wrap", maxWidth: 120 }}>
+                  {Array.from({ length: INFLUENCE_CAP }, (_, p) => {
+                    const gate = zone.fk ? (GATED_SLOT_REQUIREMENTS[zone.fk as keyof typeof GATED_SLOT_REQUIREMENTS] ?? 5) : 5;
+                    return (
+                      <div
+                        key={p}
+                        style={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: "50%",
+                          background: p < infValue ? zc : C.bg + "88",
+                          border: `1px solid ${p < infValue ? zc : C.bd + "66"}`,
+                          transition: "all 0.3s",
+                          marginRight: p === gate - 1 ? 3 : 0,
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
               <ZoneColorPicker
