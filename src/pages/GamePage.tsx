@@ -31,6 +31,7 @@ import { LoggedRow } from "../components/molecules/LoggedRow";
 import { HandArea } from "../components/organisms/HandArea";
 import { PileOverlay } from "../components/organisms/PileOverlay";
 import { DispatchConfirm } from "../components/organisms/DispatchConfirm";
+import { MarketOverlay } from "../components/organisms/MarketOverlay";
 import { SyncScreen } from "../components/organisms/SyncScreen";
 import { NarrativePanel } from "../components/organisms/NarrativePanel";
 import { TutorialBanner } from "../components/organisms/TutorialBanner";
@@ -64,6 +65,8 @@ export default function GamePage() {
   const setShowConfig = useUIStore((x) => x.setShowConfig);
   const showCredits = useUIStore((x) => x.showCredits);
   const showAbout = useUIStore((x) => x.showAbout);
+  const showMarket = useUIStore((x) => x.showMarket);
+  const setShowMarket = useUIStore((x) => x.setShowMarket);
   const resetUI = useUIStore((x) => x.resetUI);
 
   const fontFamily = useSettingsStore((x) => x.fontFamily);
@@ -315,7 +318,7 @@ export default function GamePage() {
               state={s}
               overhead={overhead}
               canBuy={canBuy}
-              onBuy={actions.doBuy}
+              onOpenMarket={() => setShowMarket(true)}
               onDock={actions.doDock}
               onFaction={actions.doFaction}
             />
@@ -365,6 +368,15 @@ export default function GamePage() {
               ]}
               onClose={() => setPileView(null)}
               zoneColors={zoneColors}
+            />
+          )}
+
+          {showMarket && (
+            <MarketOverlay
+              state={s}
+              zoneColors={zoneColors}
+              onBuy={(id) => { actions.doBuy(id); }}
+              onClose={() => setShowMarket(false)}
             />
           )}
 

@@ -36,6 +36,7 @@ interface UIStore {
   showMenu: boolean;
   showCredits: boolean;
   showAbout: boolean;
+  showMarket: boolean;
 
   setPileView: (v: string | null) => void;
   setCardAnim: (v: CardAnim) => void;
@@ -48,6 +49,7 @@ interface UIStore {
   setShowMenu: (v: boolean) => void;
   setShowCredits: (v: boolean) => void;
   setShowAbout: (v: boolean) => void;
+  setShowMarket: (v: boolean) => void;
   /** Reset transient UI back to initial values (used on full restart). */
   resetUI: () => void;
 }
@@ -64,6 +66,7 @@ export const useUIStore = create<UIStore>((set) => ({
   showMenu: false,
   showCredits: false,
   showAbout: false,
+  showMarket: false,
 
   setPileView: (v) => set({ pileView: v }),
   setCardAnim: (v) => set({ cardAnim: v }),
@@ -76,6 +79,7 @@ export const useUIStore = create<UIStore>((set) => ({
   setShowMenu: (v) => set({ showMenu: v }),
   setShowCredits: (v) => set({ showCredits: v }),
   setShowAbout: (v) => set({ showAbout: v }),
+  setShowMarket: (v) => set({ showMarket: v }),
   resetUI: () =>
     set({
       pileView: null,

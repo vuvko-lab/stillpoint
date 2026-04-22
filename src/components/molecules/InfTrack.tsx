@@ -1,22 +1,27 @@
 /**
- * Influence pip track — five dots filling from bottom-up as the
- * faction influence counter advances from 0 to 5.
+ * Influence pip track — dots filling from bottom-up as faction influence
+ * advances toward the gate threshold. A "+N" badge appears when influence
+ * exceeds the gate, since the cap (INFLUENCE_CAP) is higher than the gate.
  */
 
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 
+const GATE = 5;
+
 interface InfTrackProps {
   value: number;
+  max: number;
   color: string;
   color0: string;
   label: string;
 }
 
-export function InfTrack({ value, color, color0, label }: InfTrackProps) {
+export function InfTrack({ value, max, color, color0, label }: InfTrackProps) {
   const C = usePalette();
+  const overflow = Math.max(0, value - GATE);
   return (
-    <Tip tip={`${label}: ${value}/5 influence. Reach 5 to unlock gated slot.`}>
+    <Tip tip={`${label}: ${value}/${max} influence. Reach ${GATE} to unlock gated slot.`}>
       <div
         style={{
           display: "flex",
@@ -26,6 +31,11 @@ export function InfTrack({ value, color, color0, label }: InfTrackProps) {
           padding: "4px 8px 4px 4px",
         }}
       >
+        {overflow > 0 && (
+          <div style={{ fontSize: 9, fontWeight: 700, color, lineHeight: 1, marginBottom: 2 }}>
+            +{overflow}
+          </div>
+        )}
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}

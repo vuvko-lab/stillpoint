@@ -7,6 +7,7 @@
 
 import type { HexColor } from "../../lib/colors";
 import { getZoneSlots } from "../../lib/game-logic";
+import { INFLUENCE_CAP } from "../../lib/game-config";
 import type { Card, GameState, Zone } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
@@ -69,7 +70,7 @@ export function ZonePanel({
         }}
       >
         {isFaction && (
-          <InfTrack value={infValue} color={zc} color0={zc} label={zone.name} />
+          <InfTrack value={infValue} max={INFLUENCE_CAP} color={zc} color0={zc} label={zone.name} />
         )}
         <div style={{ flex: 1, padding: "10px 12px" }}>
           <div

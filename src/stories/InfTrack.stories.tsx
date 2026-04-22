@@ -12,64 +12,33 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Zero: Story = {
-  args: {
-    label: "Corporate",
-    value: 0,
-    color: "#d7ac61",
-    color0: "#a87a2a",
-  },
+  args: { label: "Corporate", value: 0, max: 20, color: "#d7ac61", color0: "#a87a2a" },
 };
 
 export const One: Story = {
-  args: {
-    label: "Local",
-    value: 1,
-    color: "#47d5a6",
-    color0: "#22946e",
-  },
+  args: { label: "Local", value: 1, max: 20, color: "#47d5a6", color0: "#22946e" },
 };
 
 export const Two: Story = {
-  args: {
-    label: "Explorer",
-    value: 2,
-    color: "#a86dd9",
-    color0: "#6b3fa0",
-  },
+  args: { label: "Explorer", value: 2, max: 20, color: "#a86dd9", color0: "#6b3fa0" },
 };
 
 export const Three: Story = {
-  args: {
-    label: "Corporate",
-    value: 3,
-    color: "#d7ac61",
-    color0: "#a87a2a",
-  },
+  args: { label: "Corporate", value: 3, max: 20, color: "#d7ac61", color0: "#a87a2a" },
 };
 
 export const Four: Story = {
-  args: {
-    label: "Local",
-    value: 4,
-    color: "#47d5a6",
-    color0: "#22946e",
-  },
+  args: { label: "Local", value: 4, max: 20, color: "#47d5a6", color0: "#22946e" },
 };
 
 export const Five: Story = {
-  args: {
-    label: "Explorer",
-    value: 5,
-    color: "#a86dd9",
-    color0: "#6b3fa0",
-  },
+  args: { label: "Explorer", value: 5, max: 20, color: "#a86dd9", color0: "#6b3fa0" },
+};
+
+export const AboveGate: Story = {
+  args: { label: "Corporate", value: 8, max: 20, color: "#d7ac61", color0: "#a87a2a" },
 };
 
 export const Maxed: Story = {
-  args: {
-    label: "Corporate",
-    value: 5,
-    color: "#d7ac61",
-    color0: "#a87a2a",
-  },
+  args: { label: "Corporate", value: 20, max: 20, color: "#d7ac61", color0: "#a87a2a" },
 };

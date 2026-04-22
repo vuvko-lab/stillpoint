@@ -29,7 +29,7 @@ interface RightPanelProps {
   state: GameState;
   overhead: number;
   canBuy: boolean;
-  onBuy: (id: string) => void;
+  onOpenMarket: () => void;
   onDock: () => void;
   onFaction: (f: "corp" | "local" | "explorer") => void;
 }
@@ -38,7 +38,7 @@ export function RightPanel({
   state: s,
   overhead,
   canBuy,
-  onBuy,
+  onOpenMarket,
   onDock,
   onFaction,
 }: RightPanelProps) {
@@ -225,17 +225,44 @@ export function RightPanel({
       </Tip>
       <div
         style={{
-          fontSize: 11,
-          fontWeight: 700,
-          color: C.muted,
-          textAlign: "center",
-          letterSpacing: "0.06em",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 2px",
         }}
       >
-        MARKET
+        <span
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            color: C.muted,
+            letterSpacing: "0.06em",
+          }}
+        >
+          MARKET
+        </span>
+        {canBuy && (
+          <button
+            onClick={onOpenMarket}
+            style={{
+              padding: "3px 10px",
+              borderRadius: 5,
+              fontSize: 11,
+              fontWeight: 700,
+              fontFamily: "inherit",
+              cursor: "pointer",
+              background: C.pri + "18",
+              border: `1px solid ${C.pri}55`,
+              color: C.pri,
+              transition: "all 0.15s",
+            }}
+          >
+            Browse →
+          </button>
+        )}
       </div>
       {s.market.map((c) => {
-        const ok = canBuy && s.req >= c.rc;
+        const affordable = s.req >= c.rc;
         const isCrew = c.type === "CREW";
         const { cost: dispCost, reward: dispReward } = splitOnArrow(c.disp);
         const hasCost = dispCost.length > 0;
@@ -243,21 +270,18 @@ export function RightPanel({
           <Tip key={c.id} block tip={c.tip}>
             <div
               data-testid={`market-card-${c.id}`}
-              data-market-ok={ok ? "true" : "false"}
-              onClick={() => ok && onBuy(c.id)}
+              data-market-ok={canBuy && affordable ? "true" : "false"}
               style={{
                 background: C.bg2,
                 borderRadius: 8,
                 width: "100%",
                 overflow: "hidden",
-                border: `1px solid ${ok ? C.pri + "55" : C.bd}`,
+                border: `1px solid ${canBuy && affordable ? C.pri + "55" : C.bd}`,
                 boxShadow: `0 2px 8px ${C.bg}66`,
-                cursor: ok ? "pointer" : "default",
-                opacity: ok ? 1 : 0.45,
+                opacity: canBuy && !affordable ? 0.45 : 1,
                 transition: "all 0.15s",
               }}
             >
-              {/* Name + Requisition cost */}
               <div
                 style={{
                   display: "flex",
@@ -273,7 +297,6 @@ export function RightPanel({
                   <Diamond value={c.rc} size={20} />
                 </Tip>
               </div>
-              {/* Badge */}
               <div style={{ padding: "0 8px 4px" }}>
                 <span
                   style={{
@@ -290,13 +313,12 @@ export function RightPanel({
                   {isCrew ? "★ CREW" : "OPP"}
                 </span>
               </div>
-              {/* Dispatch bar */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "stretch",
                   background: C.tn2 + "cc",
-                  minHeight: 32,
+                  minHeight: 30,
                   borderTop: `1px solid ${C.tn3}44`,
                 }}
               >
@@ -340,20 +362,8 @@ export function RightPanel({
                         background: `linear-gradient(to right, #e8944a18, transparent)`,
                       }}
                     >
-                      <svg
-                        viewBox="0 0 10 14"
-                        width="8"
-                        height="12"
-                        style={{ display: "block" }}
-                      >
-                        <path
-                          d="M2 1 L8 7 L2 13"
-                          fill="none"
-                          stroke={C.dim}
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
+                      <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "block" }}>
+                        <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
                   </>
@@ -373,7 +383,6 @@ export function RightPanel({
                   <RenderGlyphs parts={dispReward} size="19px" />
                 </div>
               </div>
-              {/* Log bar */}
               <div
                 style={{
                   display: "flex",
@@ -385,15 +394,7 @@ export function RightPanel({
                   fontWeight: 700,
                 }}
               >
-                <span
-                  style={{
-                    fontSize: 9,
-                    fontWeight: 700,
-                    color: C.muted,
-                    letterSpacing: "0.05em",
-                    marginRight: 2,
-                  }}
-                >
+                <span style={{ fontSize: 9, fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
                   LOG
                 </span>
                 {c.logE ? (
@@ -406,38 +407,25 @@ export function RightPanel({
           </Tip>
         );
       })}
-      {(() => {
-        const ok = canBuy && s.req >= 2 && s.reserveBought < s.reserveMax;
-        return (
-          <Tip
-            block
-            tip="Supply Requisition. Always available. 2 Req cost, adds 2M overhead. Max 2 per sync."
-          >
-            <div
-              data-testid="market-card-reserve"
-              data-market-ok={ok ? "true" : "false"}
-              onClick={() => ok && onBuy("reserve")}
-              style={{
-                padding: "6px 8px",
-                background: C.bg1,
-                borderRadius: 6,
-                width: "100%",
-                border: `1px dashed ${ok ? C.pri + "55" : C.bd}`,
-                cursor: ok ? "pointer" : "default",
-                opacity: ok ? 1 : 0.4,
-              }}
-            >
-              <div style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>
-                Supply Req.
-              </div>
-              <div style={{ fontSize: 12, color: C.pri }}>
-                <Diamond value={2} size={16} /> ({s.reserveBought}/
-                {s.reserveMax})
-              </div>
-            </div>
-          </Tip>
-        );
-      })()}
+      <Tip block tip="Supply Requisition. Always available. 2 Req cost, adds 2M overhead. Max 2 per sync.">
+        <div
+          data-testid="market-card-reserve"
+          data-market-ok="false"
+          style={{
+            padding: "6px 8px",
+            background: C.bg1,
+            borderRadius: 6,
+            width: "100%",
+            border: `1px dashed ${C.bd}`,
+            opacity: 0.5,
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>Supply Req.</div>
+          <div style={{ fontSize: 12, color: C.pri }}>
+            <Diamond value={2} size={16} /> ({s.reserveBought}/{s.reserveMax})
+          </div>
+        </div>
+      </Tip>
       {canBuy && (
         <div
           style={{
