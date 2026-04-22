@@ -4,7 +4,6 @@
  * gate string (e.g. "Corp 3") for the hover tooltip.
  */
 
-import { usePalette } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { Tip } from "./Tip";
 
@@ -13,7 +12,6 @@ interface GateHexProps {
 }
 
 export function GateHex({ gate }: GateHexProps) {
-  const C = usePalette();
   const num = gate ? gate.match(/\d+/)?.[0] || "?" : "?";
   const faction = gate ? gate.split(/\s/)[0] : "";
   return (
@@ -41,10 +39,10 @@ export function GateHex({ gate }: GateHexProps) {
           style={{ position: "absolute", inset: 0 }}
         >
           <polygon
-            points="13,0 25,7.5 25,22.5 13,30 1,22.5 1,7.5"
-            fill={C.err0 + "cc"}
-            stroke={C.err1}
-            strokeWidth="1.5"
+            points="13,1 24,8 24,22 13,29 2,22 2,8"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2"
           />
         </svg>
         <span style={{ position: "relative", zIndex: 1 }}>{num}</span>

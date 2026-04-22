@@ -166,6 +166,22 @@ export function SlotNode({
           </div>
         ) : (
           <>
+            {hasGate && (
+              <div
+                style={{
+                  width: 30,
+                  height: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "#d94a4a44",
+                  borderRight: `1px solid ${C.bd}33`,
+                  flexShrink: 0,
+                }}
+              >
+                <GateHex gate={slot.gate} />
+              </div>
+            )}
             <div
               style={{
                 minWidth: 38,
@@ -186,7 +202,6 @@ export function SlotNode({
                   parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
                 />
               )}
-              {hasGate && <GateHex gate={slot.gate} />}
             </div>
             <div
               style={{

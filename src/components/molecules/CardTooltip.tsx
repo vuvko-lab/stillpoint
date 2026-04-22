@@ -139,9 +139,10 @@ function LegendList({ rows }: { rows: LegendRow[] }) {
 
 interface Props {
   card: Card;
+  zoneColors?: Record<string, string>;
 }
 
-export function CardTooltip({ card }: Props) {
+export function CardTooltip({ card, zoneColors = {} }: Props) {
   const C = usePalette();
   const isCrew = card.type === "CREW";
 
@@ -201,6 +202,7 @@ export function CardTooltip({ card }: Props) {
         >
           {zoneRecords.map((z) => {
             const Ic = ZONE_ICONS[z.id];
+            const zc = zoneColors[z.id] || z.color;
             return (
               <span
                 key={z.id}
@@ -210,15 +212,15 @@ export function CardTooltip({ card }: Props) {
                   gap: 3,
                   padding: "1px 5px",
                   borderRadius: 3,
-                  background: z.color + "22",
-                  border: `1px solid ${z.color}44`,
+                  background: zc + "22",
+                  border: `1px solid ${zc}44`,
                   fontSize: fs(10),
                   fontWeight: 700,
-                  color: z.color,
+                  color: zc,
                   letterSpacing: "0.04em",
                 }}
               >
-                {Ic && <Ic color={z.color} size="11px" />}
+                {Ic && <Ic color={zc} size="11px" />}
                 {z.name}
               </span>
             );

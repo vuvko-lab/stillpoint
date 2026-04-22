@@ -110,7 +110,7 @@ export function CardComp({
   const hasCost = dispCost.length > 0;
 
   return (
-    <Tip tip={<CardTooltip card={card} />} wide style={{ flexShrink: 0 }}>
+    <Tip tip={<CardTooltip card={card} zoneColors={zoneColors} />} wide style={{ flexShrink: 0 }}>
       <div
         data-testid={`card-${card.id}`}
         data-card-selected={selected ? "true" : "false"}
