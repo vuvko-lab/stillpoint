@@ -1,5 +1,6 @@
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
+import { fs } from "../../lib/fs";
 
 export function CreditsPanel() {
   const C = usePalette();
@@ -76,7 +77,7 @@ export function CreditsPanel() {
               marginBottom: 16,
             }}
           >
-            <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+            <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
               Credits
             </span>
             <button
@@ -85,7 +86,7 @@ export function CreditsPanel() {
                 background: "transparent",
                 border: "none",
                 color: C.muted,
-                fontSize: 16,
+                fontSize: fs(16),
                 cursor: "pointer",
                 fontFamily: "inherit",
                 padding: "2px 6px",
@@ -96,22 +97,22 @@ export function CreditsPanel() {
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+            <div style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
               Fonts
             </div>
-            <div style={{ fontSize: 12, color: C.pri5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: fs(12), color: C.pri5, lineHeight: 1.5 }}>
               <div style={{ marginBottom: 8 }}>
                 <div style={{ fontWeight: 600, marginBottom: 2 }}>OpenDyslexic</div>
-                <div style={{ color: C.muted, fontSize: 11 }}>Abbie Gonzalez · CC BY-SA</div>
+                <div style={{ color: C.muted, fontSize: fs(11) }}>Abbie Gonzalez · CC BY-SA</div>
               </div>
             </div>
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+            <div style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
               Icons — game-icons.net (CC BY 3.0)
             </div>
-            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.6 }}>
+            <div style={{ fontSize: fs(11), color: C.pri5, lineHeight: 1.6 }}>
               <div>bouncing-spring — Lorc</div>
               <div>pokecog — Delapouite</div>
               <div>credits-currency — Skoll</div>
@@ -126,38 +127,38 @@ export function CreditsPanel() {
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+            <div style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
               Music
             </div>
-            <div style={{ fontSize: 11, color: C.pri5, lineHeight: 1.8 }}>
+            <div style={{ fontSize: fs(11), color: C.pri5, lineHeight: 1.8 }}>
               <div>
                 <a href="https://opengameart.org/content/space-ambient" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
                   Space Ambient
                 </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>Ville Seppänen · CC BY 3.0</div>
+                <div style={{ color: C.muted, fontSize: fs(10) }}>Ville Seppänen · CC BY 3.0</div>
               </div>
               <div>
                 <a href="https://opengameart.org/content/saturns-ring-gl0ryt0th3m4ch1n3" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
                   Saturn's Ring
                 </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>GloryToTheMachine · CC BY 4.0</div>
+                <div style={{ color: C.muted, fontSize: fs(10) }}>GloryToTheMachine · CC BY 4.0</div>
               </div>
               <div>
                 <a href="https://freesound.org/people/Johnnie_Holiday/sounds/569920/" target="_blank" rel="noopener noreferrer" style={{ color: C.pri, textDecoration: "none" }}>
                   Atmospheric Ambient Pad 128bpm
                 </a>
-                <div style={{ color: C.muted, fontSize: 10 }}>Johnnie_Holiday · CC BY 4.0</div>
+                <div style={{ color: C.muted, fontSize: fs(10) }}>Johnnie_Holiday · CC BY 4.0</div>
               </div>
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+            <div style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
               Game Jam
             </div>
-            <div style={{ fontSize: 12, color: C.pri5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: fs(12), color: C.pri5, lineHeight: 1.5 }}>
               Gamedev.js Jam 2026
-              <div style={{ color: C.muted, fontSize: 11 }}>Theme: MACHINES</div>
+              <div style={{ color: C.muted, fontSize: fs(11) }}>Theme: MACHINES</div>
             </div>
           </div>
         </div>

@@ -6,6 +6,7 @@
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
+import { fs } from "../../lib/fs";
 
 interface SpBtnProps {
   label: string;
@@ -25,7 +26,7 @@ export function SpBtn({ label, cost, ok, fn, tip }: SpBtnProps) {
         style={{
           padding: "4px 10px",
           borderRadius: 6,
-          fontSize: 12,
+          fontSize: fs(12),
           fontWeight: 600,
           width: "100%",
           textAlign: "left",

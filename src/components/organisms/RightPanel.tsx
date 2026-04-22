@@ -9,10 +9,10 @@ import { INFLUENCE_CAP } from "../../lib/game-config";
 import type { GameState, GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
-import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
+import { fs } from "../../lib/fs";
 
 const COST_TINT = "#e8944a22";
 
@@ -61,7 +61,7 @@ export function RightPanel({
         tip={
           s.cycle === 0
             ? "No active dock jobs during preparation cycle."
-            : `Dock Jobs: complete ${s.syncJobTarget} per sync (${s.jobsCompletedThisBlock}/${s.syncJobTarget} this block, ${daysLeft} cycles left). Miss it = STRIKE.`
+            : `Job Queue: complete ${s.syncJobTarget} per sync (${s.jobsCompletedThisBlock}/${s.syncJobTarget} this block, ${daysLeft} cycles left). Miss it = STRIKE.`
         }
       >
         <div
@@ -70,19 +70,20 @@ export function RightPanel({
           data-jobs-target={s.syncJobTarget}
           style={{
             background: C.bg1,
-            border: `1px solid ${C.bd}`,
+            border: `1px solid #d45b5b55`,
+            borderLeft: `3px solid #d45b5b`,
             borderRadius: 8,
             padding: "8px 10px",
             width: "100%",
           }}
         >
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.pri5 }}>
-            ⚓ Dock Jobs
+          <div style={{ fontSize: fs(15), fontWeight: 700, color: "#d45b5b" }}>
+            ⚓ Job Queue
           </div>
           {s.cycle === 0 ? (
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 color: C.muted,
                 marginTop: 4,
                 fontStyle: "italic",
@@ -92,13 +93,13 @@ export function RightPanel({
             </div>
           ) : (
             <>
-              <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>
-                {s.jobsCompletedThisBlock}/{s.syncJobTarget} · {daysLeft}d left
+              <div style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5, marginTop: 2 }}>
+                {s.jobsCompletedThisBlock}/{s.syncJobTarget} · <span style={{ fontSize: fs(11), fontWeight: 400, color: C.muted }}>{daysLeft}d left</span>
               </div>
               {s.activeJobs.length === 0 ? (
                 <div
                   style={{
-                    fontSize: 11,
+                    fontSize: fs(11),
                     color: C.muted,
                     marginTop: 4,
                     fontStyle: "italic",
@@ -118,7 +119,7 @@ export function RightPanel({
                   {s.activeJobs.map((job) => {
                     const pct = Math.min(100, (job.progress / job.target) * 100);
                     return (
-                      <div key={job.id} style={{ fontSize: 11 }}>
+                      <div key={job.id} style={{ fontSize: fs(13) }}>
                         <div
                           style={{
                             display: "flex",
@@ -126,8 +127,8 @@ export function RightPanel({
                             color: C.muted,
                           }}
                         >
-                          <span style={{ color: C.pri5 }}>{job.name}</span>
-                          <span>
+                          <span style={{ color: "#d45b5b", fontWeight: 600 }}>{job.name}</span>
+                          <span style={{ fontWeight: 700, color: pct >= 100 ? C.ok1 : C.pri5 }}>
                             {job.progress}/{job.target}
                           </span>
                         </div>
@@ -160,34 +161,44 @@ export function RightPanel({
       </Tip>
       <Tip
         block
-        tip={`Overhead: ${overhead}M per sync. Paid from Money at each sync (every 5 cycles). If you can't pay, lose Corporate influence.`}
+        tip={`Deck budget is ${s.deckBudget} REQ/sync. Your deck currently costs ${overhead} REQ/sync. Overbudget amount is paid from Money at each sync; if you can't pay, lose Corporate influence.`}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
             width: "100%",
-            padding: "5px 10px",
+            padding: "8px 10px",
             background: C.bg1,
             borderRadius: 6,
             border: `1px solid ${C.bd}`,
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>
-            Overhead
-          </span>
-          <span
-            style={{
-              fontSize: 14,
-              fontWeight: 700,
-              color: overhead > s.credits ? C.err1 : C.warn1,
-            }}
-          >
-            {overhead}
-            <G t="M" />
-            /sync
-          </span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>DECK BUDGET</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+              <Diamond value={s.deckBudget} size={18} />
+              <span style={{ fontSize: fs(13), fontWeight: 700, color: C.muted }}> / SYNC</span>
+            </span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>CURRENT COST</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+              <Diamond value={overhead} size={18} bg={overhead > s.deckBudget ? C.err0 : undefined} />
+              <span style={{ fontSize: fs(13), fontWeight: 700, color: C.muted }}> / SYNC</span>
+            </span>
+          </div>
+          {(() => {
+            const delta = s.deckBudget - overhead;
+            return (
+              <div style={{ fontSize: fs(12), fontWeight: 700, color: delta >= 0 ? C.ok1 : C.err1, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 3 }}>
+                {delta >= 0
+                  ? <>Under budget: <Diamond value={delta} size={16} /></>
+                  : <>Over budget: <Diamond value={-delta} size={16} bg={C.err0} /></>}
+              </div>
+            );
+          })()}
         </div>
       </Tip>
       <Tip
@@ -206,7 +217,7 @@ export function RightPanel({
             border: `1px solid ${C.bd}`,
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>
+          <span style={{ fontSize: fs(12), fontWeight: 600, color: C.muted }}>
             Strikes
           </span>
           {[0, 1, 2].map((i) => (
@@ -233,7 +244,7 @@ export function RightPanel({
       >
         <span
           style={{
-            fontSize: 11,
+            fontSize: fs(11),
             fontWeight: 700,
             color: C.muted,
             letterSpacing: "0.06em",
@@ -247,7 +258,7 @@ export function RightPanel({
             style={{
               padding: "3px 10px",
               borderRadius: 5,
-              fontSize: 11,
+              fontSize: fs(11),
               fontWeight: 700,
               fontFamily: "inherit",
               cursor: "pointer",
@@ -290,7 +301,7 @@ export function RightPanel({
                   padding: "6px 8px 3px",
                 }}
               >
-                <span style={{ fontSize: 13, fontWeight: 700, color: C.pri5 }}>
+                <span style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5 }}>
                   {c.name}
                 </span>
                 <Tip tip={`Requisition cost: ${c.rc} (Req to buy / Money per sync)`}>
@@ -300,7 +311,7 @@ export function RightPanel({
               <div style={{ padding: "0 8px 4px" }}>
                 <span
                   style={{
-                    fontSize: 9,
+                    fontSize: fs(9),
                     fontWeight: 800,
                     letterSpacing: "0.06em",
                     padding: "1px 5px",
@@ -324,7 +335,7 @@ export function RightPanel({
               >
                 <div
                   style={{
-                    fontSize: 9,
+                    fontSize: fs(9),
                     fontWeight: 700,
                     color: C.muted,
                     letterSpacing: "0.05em",
@@ -347,7 +358,7 @@ export function RightPanel({
                         marginLeft: 5,
                         background: COST_TINT,
                         borderRadius: "3px 0 0 3px",
-                        fontSize: 12,
+                        fontSize: fs(12),
                         fontWeight: 700,
                       }}
                     >
@@ -375,7 +386,7 @@ export function RightPanel({
                     alignItems: "center",
                     gap: 2,
                     padding: hasCost ? "4px 6px 4px 0" : "4px 6px 4px 5px",
-                    fontSize: 12,
+                    fontSize: fs(12),
                     fontWeight: 700,
                     flexWrap: "wrap",
                   }}
@@ -390,17 +401,17 @@ export function RightPanel({
                   gap: 3,
                   background: C.tn0 + "dd",
                   padding: "4px 8px",
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontWeight: 700,
                 }}
               >
-                <span style={{ fontSize: 9, fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
+                <span style={{ fontSize: fs(9), fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
                   LOG
                 </span>
                 {c.logE ? (
                   <RenderGlyphs parts={c.logE} size="19px" />
                 ) : (
-                  <span style={{ fontSize: 11, color: C.muted }}>—</span>
+                  <span style={{ fontSize: fs(11), color: C.muted }}>—</span>
                 )}
               </div>
             </div>
@@ -420,8 +431,8 @@ export function RightPanel({
             opacity: 0.5,
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>Supply Req.</div>
-          <div style={{ fontSize: 12, color: C.pri }}>
+          <div style={{ fontSize: fs(13), fontWeight: 600, color: C.dim }}>Supply Req.</div>
+          <div style={{ fontSize: fs(12), color: C.pri }}>
             <Diamond value={2} size={16} /> ({s.reserveBought}/{s.reserveMax})
           </div>
         </div>

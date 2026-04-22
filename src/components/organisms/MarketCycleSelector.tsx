@@ -8,6 +8,7 @@
 import type { Card } from "../../lib/types";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { CardComp } from "../molecules/CardComp";
+import { fs } from "../../lib/fs";
 
 interface MarketCycleSelectorProps {
   cards: Card[];
@@ -64,7 +65,7 @@ export function MarketCycleSelector({
             marginBottom: 12,
           }}
         >
-          <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+          <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
             Market Cycle: Select Card to Refresh ({cards.length})
           </span>
           <button
@@ -73,7 +74,7 @@ export function MarketCycleSelector({
               background: "transparent",
               border: "none",
               color: C.muted,
-              fontSize: 18,
+              fontSize: fs(18),
               cursor: "pointer",
               fontFamily: "inherit",
               padding: "4px 8px",
@@ -87,7 +88,7 @@ export function MarketCycleSelector({
             <div
               style={{
                 color: C.muted,
-                fontSize: 14,
+                fontSize: fs(14),
                 textAlign: "center",
                 padding: 24,
               }}

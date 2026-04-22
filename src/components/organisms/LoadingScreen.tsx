@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { usePalette } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import heleneUrl from "../../assets/images/helene-contour.webp";
+import { fs } from "../../lib/fs";
 
 export function LoadingScreen() {
   const [fading, setFading] = useState(false);
@@ -43,7 +44,7 @@ export function LoadingScreen() {
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <div
           style={{
-            fontSize: 24,
+            fontSize: fs(24),
             fontWeight: 700,
             color: C.pri,
             letterSpacing: "-0.01em",
@@ -52,7 +53,7 @@ export function LoadingScreen() {
         >
           DS-4 STILLPOINT
         </div>
-        <div style={{ fontSize: 13, color: C.muted }}>Dock & Supply Station 4</div>
+        <div style={{ fontSize: fs(13), color: C.muted }}>Dock & Supply Station 4</div>
       </div>
       <div
         style={{

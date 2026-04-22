@@ -5,6 +5,7 @@
  */
 
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 import { Tip } from "./Tip";
 
 interface GateHexProps {
@@ -26,7 +27,7 @@ export function GateHex({ gate }: GateHexProps) {
           justifyContent: "center",
           width: 22,
           height: 24,
-          fontSize: 10,
+          fontSize: fs(10),
           fontWeight: 800,
           color: "#fff",
           position: "relative",

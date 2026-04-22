@@ -15,6 +15,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
+import { fs } from "../../lib/fs";
 
 interface ZonePanelProps {
   zone: Zone;
@@ -93,7 +94,7 @@ export function ZonePanel({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                fontSize: 15,
+                fontSize: fs(15),
                 fontWeight: 700,
                 color: zc,
               }}
@@ -111,7 +112,7 @@ export function ZonePanel({
             />
           </div>
           {isFaction && (
-            <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
+            <div style={{ fontSize: fs(11), color: C.muted, marginBottom: 6 }}>
               +1 influence
             </div>
           )}
@@ -152,13 +153,13 @@ export function ZonePanel({
                       }}
                     >
                       <span
-                        style={{ fontSize: 13, fontWeight: 600, color: zc }}
+                        style={{ fontSize: fs(13), fontWeight: 600, color: zc }}
                       >
                         {sl.name}
                       </span>
                       <span
                         style={{
-                          fontSize: 10,
+                          fontSize: fs(10),
                           fontWeight: 700,
                           color: zc,
                           background: zc + "22",
@@ -169,7 +170,7 @@ export function ZonePanel({
                         ✓ {occupied}
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, opacity: 0.3, color: C.bd }}>
+                    <div style={{ fontSize: fs(12), opacity: 0.3, color: C.bd }}>
                       {sl.costTxt ? (
                         <RenderGlyphs
                           parts={
@@ -212,7 +213,7 @@ export function ZonePanel({
                   >
                     <span
                       style={{
-                        fontSize: 13,
+                        fontSize: fs(13),
                         fontWeight: 600,
                         color: ok ? C.pri5 : gated ? C.muted : C.pri5,
                       }}
@@ -222,7 +223,7 @@ export function ZonePanel({
                     {sl.gate && (
                       <span
                         style={{
-                          fontSize: 10,
+                          fontSize: fs(10),
                           fontWeight: 600,
                           color: C.err1,
                           background: C.err0 + "22",
@@ -234,7 +235,7 @@ export function ZonePanel({
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 12, color: C.muted }}>
+                  <div style={{ fontSize: fs(12), color: C.muted }}>
                     {sl.costTxt ? (
                       <RenderGlyphs
                         parts={

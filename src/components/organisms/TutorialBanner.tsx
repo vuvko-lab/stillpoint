@@ -8,6 +8,7 @@
 import type { Card } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
+import { fs } from "../../lib/fs";
 
 interface TutorialBannerProps {
   highlight: TutHighlight | null;
@@ -62,7 +63,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
       >
         <span
           style={{
-            fontSize: 20,
+            fontSize: fs(20),
             color: C.pri,
             animation: "tutPulse 1.5s ease-in-out infinite",
           }}
@@ -72,7 +73,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
         <div>
           <div
             style={{
-              fontSize: 14,
+              fontSize: fs(14),
               fontWeight: 600,
               color: C.pri5,
               lineHeight: 1.4,
@@ -80,7 +81,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
           >
             {text}
           </div>
-          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+          <div style={{ fontSize: fs(11), color: C.muted, marginTop: 2 }}>
             {cardSelected ? "Click the glowing slot" : "Click the glowing card"}
           </div>
         </div>

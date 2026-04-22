@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
+import { fs } from "../../lib/fs";
 
 interface MainMenuProps {
   standalone: boolean;
@@ -37,7 +38,7 @@ function MenuBtn({
         color: hov ? C.pri5 : C.muted,
         cursor: "pointer",
         textAlign: "left",
-        fontSize: 15,
+        fontSize: fs(15),
         fontFamily: "inherit",
         fontWeight: 500,
         transition: "border-color 0.15s ease, color 0.15s ease, background 0.15s ease",

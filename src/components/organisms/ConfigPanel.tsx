@@ -13,6 +13,7 @@ import type {
 } from "../../lib/colors";
 import { usePalette } from "../../stores/settings-store";
 import type { PanelAnim } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface ConfigPanelProps {
   panelAnim: PanelAnim;
@@ -153,7 +154,7 @@ export function ConfigPanel({
               marginBottom: 16,
             }}
           >
-            <span style={{ fontSize: 16, fontWeight: 700, color: C.pri }}>
+            <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
               Configuration
             </span>
             <button
@@ -162,7 +163,7 @@ export function ConfigPanel({
                 background: "transparent",
                 border: "none",
                 color: C.muted,
-                fontSize: 16,
+                fontSize: fs(16),
                 cursor: "pointer",
                 fontFamily: "inherit",
                 padding: "2px 6px",
@@ -175,7 +176,7 @@ export function ConfigPanel({
           <div style={{ marginBottom: 16 }}>
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 fontWeight: 700,
                 color: C.muted,
                 textTransform: "uppercase",
@@ -193,7 +194,7 @@ export function ConfigPanel({
                 marginBottom: 8,
               }}
             >
-              <span style={{ fontSize: 12, color: C.dim, minWidth: 32 }}>
+              <span style={{ fontSize: fs(12), color: C.dim, minWidth: 32 }}>
                 Font
               </span>
               <select
@@ -203,7 +204,7 @@ export function ConfigPanel({
                   flex: 1,
                   padding: "4px 8px",
                   borderRadius: 5,
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontFamily: "inherit",
                   cursor: "pointer",
                   background: C.bg,
@@ -217,7 +218,7 @@ export function ConfigPanel({
               </select>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: C.dim, minWidth: 32 }}>
+              <span style={{ fontSize: fs(12), color: C.dim, minWidth: 32 }}>
                 Size
               </span>
               <input
@@ -229,7 +230,7 @@ export function ConfigPanel({
                 style={{ flex: 1, minWidth: 0, accentColor: C.pri }}
               />
               <span
-                style={{ fontSize: 12, color: C.muted, minWidth: 28 }}
+                style={{ fontSize: fs(12), color: C.muted, minWidth: 28 }}
               >{`${fontSize}px`}</span>
             </div>
           </div>
@@ -237,7 +238,7 @@ export function ConfigPanel({
           <div style={{ marginBottom: 16 }}>
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 fontWeight: 700,
                 color: C.muted,
                 textTransform: "uppercase",
@@ -256,7 +257,7 @@ export function ConfigPanel({
                     flex: 1,
                     padding: "6px 8px",
                     borderRadius: 5,
-                    fontSize: 11,
+                    fontSize: fs(11),
                     fontWeight: 600,
                     fontFamily: "inherit",
                     cursor: "pointer",
@@ -275,7 +276,7 @@ export function ConfigPanel({
           <div style={{ marginBottom: 16 }}>
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 fontWeight: 700,
                 color: C.muted,
                 textTransform: "uppercase",
@@ -286,7 +287,7 @@ export function ConfigPanel({
               Music
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Volume</span>
+              <span style={{ fontSize: fs(12), color: C.dim, minWidth: 50 }}>Volume</span>
               <input
                 type="range"
                 min={0}
@@ -296,18 +297,18 @@ export function ConfigPanel({
                 onChange={(e) => onChangeMusicVolume(+e.target.value)}
                 style={{ flex: 1, minWidth: 0, accentColor: C.pri }}
               />
-              <span style={{ fontSize: 12, color: C.muted, minWidth: 32 }}>
+              <span style={{ fontSize: fs(12), color: C.muted, minWidth: 32 }}>
                 {Math.round(musicVolume * 100)}%
               </span>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Mute</span>
+              <span style={{ fontSize: fs(12), color: C.dim, minWidth: 50 }}>Mute</span>
               <button
                 onClick={() => onChangeMusicMuted(!musicMuted)}
                 style={{
                   padding: "4px 8px",
                   borderRadius: 5,
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontFamily: "inherit",
                   cursor: "pointer",
                   background: musicMuted ? C.pri + "18" : "transparent",
@@ -321,13 +322,13 @@ export function ConfigPanel({
               </button>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: C.dim, minWidth: 50 }}>Pause</span>
+              <span style={{ fontSize: fs(12), color: C.dim, minWidth: 50 }}>Pause</span>
               <button
                 onClick={() => onChangeMusicPauseOnFocusLost(!musicPauseOnFocusLost)}
                 style={{
                   padding: "4px 8px",
                   borderRadius: 5,
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontFamily: "inherit",
                   cursor: "pointer",
                   background: musicPauseOnFocusLost ? C.pri + "18" : "transparent",
@@ -345,7 +346,7 @@ export function ConfigPanel({
           <div style={{ marginBottom: 16 }}>
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 fontWeight: 700,
                 color: C.muted,
                 textTransform: "uppercase",
@@ -371,7 +372,7 @@ export function ConfigPanel({
                     style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}
                   >
                     <span
-                      style={{ fontSize: 12, color: C.dim, minWidth: 44, flexShrink: 0 }}
+                      style={{ fontSize: fs(12), color: C.dim, minWidth: 44, flexShrink: 0 }}
                     >
                       {label}
                     </span>
@@ -393,7 +394,7 @@ export function ConfigPanel({
                     />
                     <span
                       style={{
-                        fontSize: 10,
+                        fontSize: fs(10),
                         color: C.muted,
                         fontFamily: "monospace",
                         minWidth: 0,
@@ -432,7 +433,7 @@ export function ConfigPanel({
                     style={{
                       padding: "4px 10px",
                       borderRadius: 5,
-                      fontSize: 11,
+                      fontSize: fs(11),
                       fontWeight: 600,
                       fontFamily: "inherit",
                       background: active ? preset.pri + "18" : "transparent",
@@ -456,7 +457,7 @@ export function ConfigPanel({
                 width: "100%",
                 padding: "8px 12px",
                 borderRadius: 6,
-                fontSize: 13,
+                fontSize: fs(13),
                 fontWeight: 600,
                 fontFamily: "inherit",
                 background: C.err0 + "15",

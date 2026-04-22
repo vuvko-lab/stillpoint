@@ -5,10 +5,11 @@
  * next render after the user switches preset.
  */
 
-import { usePalette } from "../../stores/settings-store";
+import { usePalette, useSettingsStore } from "../../stores/settings-store";
 
 export function GlobalStyles() {
   const C = usePalette();
+  const fontSize = useSettingsStore((x) => x.fontSize);
   return (
     <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -25,6 +26,7 @@ export function GlobalStyles() {
         src:url('fonts/OpenDyslexic-BoldItalic.otf') format('opentype');
         font-weight:700;font-style:italic;font-display:swap;}
       :root{
+        --fs-base:${fontSize}px;
         --c-bg:${C.bg};--c-bg1:${C.bg1};--c-bg2:${C.bg2};
         --c-pri:${C.pri};--c-pri1:${C.pri1};--c-pri3:${C.pri3};--c-pri5:${C.pri5};
         --c-muted:${C.muted};--c-dim:${C.dim};--c-bd:${C.bd};

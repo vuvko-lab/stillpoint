@@ -11,6 +11,7 @@ import { Tip } from "../atoms/Tip";
 import { G } from "../atoms/G";
 import { Diamond } from "../atoms/Diamond";
 import { IconMenu } from "../atoms/icons";
+import { fs } from "../../lib/fs";
 
 interface HeaderBarProps {
   state: GameState;
@@ -77,7 +78,7 @@ export function HeaderBar({
       <Tip tip="DS-4 STILLPOINT. Dock & Supply Station 4. Helene, Trojan Moon of Dione, Saturn System.">
         <div
           style={{
-            fontSize: 18,
+            fontSize: fs(18),
             fontWeight: 700,
             color: C.pri,
             letterSpacing: "-0.01em",
@@ -90,7 +91,7 @@ export function HeaderBar({
         style={{
           display: "flex",
           gap: 12,
-          fontSize: 13,
+          fontSize: fs(13),
           fontWeight: 500,
           flexWrap: "wrap",
           alignItems: "center",
@@ -133,7 +134,7 @@ export function HeaderBar({
         style={{
           display: "flex",
           gap: 10,
-          fontSize: 13,
+          fontSize: fs(13),
           fontWeight: 600,
           alignItems: "center",
         }}
@@ -173,7 +174,7 @@ export function HeaderBar({
           style={{
             padding: "3px 8px",
             borderRadius: 5,
-            fontSize: 11,
+            fontSize: fs(11),
             fontWeight: 600,
             fontFamily: "inherit",
             background: C.bg1,
@@ -189,7 +190,7 @@ export function HeaderBar({
           style={{
             padding: "3px 8px",
             borderRadius: 5,
-            fontSize: 11,
+            fontSize: fs(11),
             fontWeight: 600,
             fontFamily: "inherit",
             background: showConfig ? C.pri + "20" : C.bg1,

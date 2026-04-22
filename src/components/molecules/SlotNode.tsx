@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { Card, GameState, Slot, Zone } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
@@ -77,7 +78,7 @@ export function SlotNode({
             opacity: 0.35,
           }}
         >
-          <span style={{ fontSize: 10, color: C.muted, fontWeight: 600 }}>
+          <span style={{ fontSize: fs(10), color: C.muted, fontWeight: 600 }}>
             🔒 Locked
           </span>
         </div>
@@ -101,7 +102,7 @@ export function SlotNode({
           >
             <div
               style={{
-                fontSize: 12,
+                fontSize: fs(12),
                 fontWeight: 700,
                 color: C.muted,
                 marginBottom: 3,
@@ -109,7 +110,7 @@ export function SlotNode({
             >
               {slot.name}
             </div>
-            <div style={{ fontSize: 11, color: C.muted, fontStyle: "italic" }}>
+            <div style={{ fontSize: fs(11), color: C.muted, fontStyle: "italic" }}>
               Unavailable this cycle. Corporate permissions still configuring.
             </div>
           </div>
@@ -156,7 +157,7 @@ export function SlotNode({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 12,
+              fontSize: fs(12),
               fontWeight: 700,
               color: zc,
             }}
@@ -175,7 +176,7 @@ export function SlotNode({
                 gap: 2,
                 height: "100%",
                 borderRight: `1px solid ${C.bd}33`,
-                fontSize: 12,
+                fontSize: fs(12),
                 fontWeight: 700,
                 background: hasCost ? "#e8944a28" : "transparent",
               }}
@@ -195,7 +196,7 @@ export function SlotNode({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 2,
-                fontSize: 12,
+                fontSize: fs(12),
                 fontWeight: 700,
               }}
             >
@@ -224,7 +225,7 @@ export function SlotNode({
         >
           <div
             style={{
-              fontSize: 13,
+              fontSize: fs(13),
               fontWeight: 700,
               color: zc,
               marginBottom: 6,
@@ -237,7 +238,7 @@ export function SlotNode({
               display: "flex",
               flexDirection: "column",
               gap: 4,
-              fontSize: 12,
+              fontSize: fs(12),
             }}
           >
             {hasCost && (
@@ -254,7 +255,7 @@ export function SlotNode({
                 display: "flex",
                 alignItems: "center",
                 gap: 4,
-                fontSize: 10,
+                fontSize: fs(10),
                 fontWeight: 600,
                 color: C.err1,
                 marginTop: 5,
@@ -264,7 +265,7 @@ export function SlotNode({
             </div>
           )}
           {occupied && (
-            <div style={{ fontSize: 11, color: zc, marginTop: 4 }}>
+            <div style={{ fontSize: fs(11), color: zc, marginTop: 4 }}>
               Dispatched: {occupied}
             </div>
           )}

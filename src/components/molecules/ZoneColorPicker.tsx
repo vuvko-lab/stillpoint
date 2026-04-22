@@ -6,6 +6,7 @@
 
 import { useRef } from "react";
 import type { HexColor } from "../../lib/colors";
+import { fs } from "../../lib/fs";
 
 interface ZoneColorPickerProps {
   zoneId: string;
@@ -34,7 +35,7 @@ export function ZoneColorPicker({
     >
       <span
         style={{
-          fontSize: 14,
+          fontSize: fs(14),
           color: currentColor,
           opacity: 0.7,
           transition: "opacity 0.15s",
@@ -42,12 +43,12 @@ export function ZoneColorPicker({
         onMouseEnter={(e) => {
           const el = e.currentTarget;
           el.style.opacity = "1";
-          el.style.fontSize = "16px";
+          el.style.fontSize = fs(16);
         }}
         onMouseLeave={(e) => {
           const el = e.currentTarget;
           el.style.opacity = "0.7";
-          el.style.fontSize = "14px";
+          el.style.fontSize = fs(14);
         }}
       >
         ⚙

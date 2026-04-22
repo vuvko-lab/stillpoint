@@ -5,6 +5,7 @@
 
 import { usePalette } from "../../stores/settings-store";
 import type { BoardView } from "../../stores/ui-store";
+import { fs } from "../../lib/fs";
 
 interface BoardViewToggleProps {
   value: BoardView;
@@ -39,7 +40,7 @@ export function BoardViewToggle({ value, onChange }: BoardViewToggleProps) {
           onClick={() => onChange(v)}
           style={{
             padding: "3px 10px",
-            fontSize: 10,
+            fontSize: fs(10),
             fontWeight: 600,
             fontFamily: "inherit",
             cursor: "pointer",

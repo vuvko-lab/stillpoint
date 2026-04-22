@@ -8,6 +8,7 @@
 import type { Card, GlyphPart } from "../../lib/types";
 import { ZONES } from "../../lib/game-data";
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 import {
   ACTION_ICONS,
   FACTION_META,
@@ -77,7 +78,7 @@ function Section({
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <div
         style={{
-          fontSize: 9,
+          fontSize: fs(9),
           fontWeight: 700,
           letterSpacing: "0.12em",
           color: C.muted,
@@ -85,7 +86,7 @@ function Section({
       >
         {label}
       </div>
-      <div style={{ fontSize: 12, lineHeight: 1.4 }}>{children}</div>
+      <div style={{ fontSize: fs(12), lineHeight: 1.4 }}>{children}</div>
     </div>
   );
 }
@@ -123,7 +124,7 @@ function LegendList({ rows }: { rows: LegendRow[] }) {
                 <Ic color={entry.color} size="14px" />
               )}
             </span>
-            <div style={{ fontSize: 11, lineHeight: 1.35 }}>
+            <div style={{ fontSize: fs(11), lineHeight: 1.35 }}>
               <span style={{ color: entry.color, fontWeight: 600 }}>
                 {entry.name}
               </span>
@@ -172,7 +173,7 @@ export function CardTooltip({ card }: Props) {
       <div>
         <div
           style={{
-            fontSize: 15,
+            fontSize: fs(15),
             fontWeight: 700,
             color: card.accent,
             lineHeight: 1.1,
@@ -181,7 +182,7 @@ export function CardTooltip({ card }: Props) {
           {card.name}
         </div>
         {isCrew && card.title && (
-          <div style={{ fontSize: 11, color: C.dim, marginTop: 2 }}>
+          <div style={{ fontSize: fs(11), color: C.dim, marginTop: 2 }}>
             {card.title}
           </div>
         )}
@@ -211,7 +212,7 @@ export function CardTooltip({ card }: Props) {
                   borderRadius: 3,
                   background: z.color + "22",
                   border: `1px solid ${z.color}44`,
-                  fontSize: 10,
+                  fontSize: fs(10),
                   fontWeight: 700,
                   color: z.color,
                   letterSpacing: "0.04em",
@@ -257,7 +258,7 @@ export function CardTooltip({ card }: Props) {
       {card.tip && (
         <div
           style={{
-            fontSize: 11,
+            fontSize: fs(11),
             fontStyle: "italic",
             color: C.dim,
             paddingTop: 6,

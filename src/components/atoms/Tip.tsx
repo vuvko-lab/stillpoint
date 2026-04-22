@@ -1,6 +1,7 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { CSSProperties, ReactNode } from "react";
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface TipProps {
   tip?: ReactNode;
@@ -43,7 +44,7 @@ export function Tip({
           style={{
             padding: wide ? "10px 12px" : "5px 10px",
             borderRadius: 6,
-            fontSize: 12,
+            fontSize: fs(12),
             fontWeight: 500,
             lineHeight: 1.4,
             background: C.bg2,

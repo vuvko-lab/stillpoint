@@ -5,6 +5,7 @@
  */
 
 import type { ReactNode } from "react";
+import { fs } from "../../lib/fs";
 import {
   ACTION_ICONS,
   FACTION_META,
@@ -59,7 +60,7 @@ export function DescribeGlyphs({
               mode={inf.mode}
               size={iconSize}
             />
-            <span style={{ color: C.muted, fontSize: 11 }}>[{label}]</span>
+            <span style={{ color: C.muted, fontSize: fs(11) }}>[{label}]</span>
           </span>,
         );
         continue;
@@ -76,7 +77,7 @@ export function DescribeGlyphs({
             <span style={{ fontWeight: 700, color }}>{n}</span>
           )}
           <Ic color={color} size={`${iconSize}px`} />
-          <span style={{ color: C.muted, fontSize: 11 }}>[{name}]</span>
+          <span style={{ color: C.muted, fontSize: fs(11) }}>[{name}]</span>
         </span>,
       );
     } else if (typeof p === "string") {
@@ -84,7 +85,7 @@ export function DescribeGlyphs({
       if (!trimmed || trimmed === "," || trimmed === "or") continue;
       if (trimmed === "=>") {
         frags.push(
-          <span key={i} style={{ color: C.muted, fontSize: 12 }}>
+          <span key={i} style={{ color: C.muted, fontSize: fs(12) }}>
             ▸
           </span>,
         );
@@ -109,7 +110,7 @@ export function DescribeGlyphs({
       }}
     >
       {prefix && (
-        <span style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>
+        <span style={{ color: C.muted, fontSize: fs(11), fontWeight: 600 }}>
           {prefix}
         </span>
       )}

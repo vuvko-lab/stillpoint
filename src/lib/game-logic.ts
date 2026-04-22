@@ -19,6 +19,7 @@ import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
 import { addToDiscard } from "./effects";
 import {
+  DECK_OVERHEAD_BUDGET,
   DOCK_STARTING_TARGET,
   HAND_SIZE,
   INFLUENCE_CAP,
@@ -106,6 +107,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     freedSlotCosts: {},
     syncDebug: null,
     survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : 0,
+    deckBudget: DECK_OVERHEAD_BUDGET,
     log: [],
     sel: null,
   };
@@ -153,8 +155,6 @@ function jobToSlots(job: ActiveJob): Slot[] {
       ...(sd.extraGlyph ?? []),
       ...(sd.extraGlyph?.length ? ([" "] as GlyphPart[]) : []),
       ...progressGlyph,
-      " ",
-      `(${job.progress}/${job.target})`,
     ];
     return {
       name: job.name,
@@ -179,8 +179,6 @@ function jobToSlot(job: ActiveJob): Slot {
     ...(job.progressPerDispatch === 1
       ? ([["V"]] as GlyphPart[])
       : ([["V", job.progressPerDispatch]] as GlyphPart[])),
-    " ",
-    `(${job.progress}/${job.target})`,
   ];
   const check = (st: GameState): boolean => (job.costCheck ? job.costCheck(st) : true);
   const pay = (st: GameState): GameState => (job.costPay ? job.costPay(st) : st);
@@ -740,15 +738,18 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   }
 
   const oh = calcOH(t);
-  if (t.credits >= oh) {
-    t.credits -= oh;
-    t.log = [...t.log, `💰 Paid ${oh}M overhead`];
+  const overBudget = Math.max(0, oh - t.deckBudget);
+  if (overBudget === 0) {
+    t.log = [...t.log, `✓ Deck within budget (${oh}/${t.deckBudget} REQ)`];
+  } else if (t.credits >= overBudget) {
+    t.credits -= overBudget;
+    t.log = [...t.log, `💰 Paid ${overBudget}M overbudget (${oh}/${t.deckBudget} REQ)`];
   } else {
-    const d = oh - t.credits;
+    const d = overBudget - t.credits;
     t.credits = 0;
     const loss = Math.ceil(d * SURVIVAL_CONFIG.overheadPenaltyRatio);
     t.corpInf = Math.max(0, t.corpInf - loss);
-    t.log = [...t.log, `⚠ Overhead ${oh}M, short ${d}M! -${loss} Corp`];
+    t.log = [...t.log, `⚠ Overbudget ${oh}/${t.deckBudget} REQ, short ${d}M! -${loss} Corp`];
     if (t.corpInf <= 0 && d > 0) {
       t.strikes++;
       t.log = [...t.log, `⚠ STRIKE (unpaid debt)!`];

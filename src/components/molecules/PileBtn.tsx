@@ -6,6 +6,7 @@
 
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
+import { fs } from "../../lib/fs";
 
 interface PileBtnProps {
   count: number;
@@ -38,11 +39,11 @@ export function PileBtn({ count, label, icon, onClick, tip }: PileBtnProps) {
           position: "relative",
         }}
       >
-        <div style={{ fontSize: 22, lineHeight: 1, marginBottom: 2 }}>{icon}</div>
-        <div style={{ fontSize: 18, fontWeight: 700, color: C.pri }}>{count}</div>
+        <div style={{ fontSize: fs(22), lineHeight: 1, marginBottom: 2 }}>{icon}</div>
+        <div style={{ fontSize: fs(18), fontWeight: 700, color: C.pri }}>{count}</div>
         <div
           style={{
-            fontSize: 9,
+            fontSize: fs(9),
             fontWeight: 600,
             color: C.muted,
             textTransform: "uppercase",

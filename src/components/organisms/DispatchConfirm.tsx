@@ -8,6 +8,7 @@ import type { GameState, PendingDispatch } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { MarketCycleSelector } from "./MarketCycleSelector";
+import { fs } from "../../lib/fs";
 
 interface DispatchConfirmProps {
   pending: PendingDispatch | null;
@@ -69,7 +70,7 @@ export function DispatchConfirm({
       >
         <div
           style={{
-            fontSize: 15,
+            fontSize: fs(15),
             fontWeight: 700,
             color: C.pri5,
             marginBottom: 4,
@@ -77,7 +78,7 @@ export function DispatchConfirm({
         >
           {pending.card.name}
         </div>
-        <div style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>
+        <div style={{ fontSize: fs(12), color: C.muted, marginBottom: 12 }}>
           {hasOptions ? "Choose dispatch effect:" : "Activate dispatch effect?"}
         </div>
 
@@ -102,7 +103,7 @@ export function DispatchConfirm({
                     padding: "10px 16px",
                     borderRadius: 8,
                     fontFamily: "inherit",
-                    fontSize: 14,
+                    fontSize: fs(14),
                     fontWeight: 600,
                     cursor: canDo ? "pointer" : "default",
                     background: canDo ? C.pri + "15" : "transparent",
@@ -119,7 +120,7 @@ export function DispatchConfirm({
         ) : (
           <div
             style={{
-              fontSize: 16,
+              fontSize: fs(16),
               fontWeight: 600,
               color: C.pri5,
               marginBottom: 16,
@@ -142,7 +143,7 @@ export function DispatchConfirm({
                 padding: "8px 24px",
                 borderRadius: 8,
                 fontFamily: "inherit",
-                fontSize: 14,
+                fontSize: fs(14),
                 fontWeight: 700,
                 cursor: "pointer",
                 background: C.pri + "20",
@@ -160,7 +161,7 @@ export function DispatchConfirm({
               padding: "8px 24px",
               borderRadius: 8,
               fontFamily: "inherit",
-              fontSize: 14,
+              fontSize: fs(14),
               fontWeight: 700,
               cursor: "pointer",
               background: "transparent",

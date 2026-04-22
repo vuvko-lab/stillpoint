@@ -8,6 +8,7 @@ import type { Card } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { fs } from "../../lib/fs";
 
 interface LoggedRowProps {
   logged: Card[];
@@ -28,7 +29,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
     >
       <span
         style={{
-          fontSize: 12,
+          fontSize: fs(12),
           fontWeight: 600,
           color: C.muted,
           alignSelf: "center",
@@ -40,7 +41,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
         <Tip key={c.id + i} tip={c.tip || `${c.name}: logged this cycle.`}>
           <span
             style={{
-              fontSize: 12,
+              fontSize: fs(12),
               fontWeight: 500,
               color: C.dim,
               padding: "2px 8px",

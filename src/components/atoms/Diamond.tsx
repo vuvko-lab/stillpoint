@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface DiamondProps {
   value: ReactNode;
@@ -29,7 +30,7 @@ export function Diamond({
         justifyContent: "center",
         width: size,
         height: size,
-        fontSize: size * 0.55,
+        fontSize: fs(size * 0.55),
         fontWeight: 700,
         color,
         background: bg ?? C.info0,

@@ -157,7 +157,6 @@ export default function GamePage() {
           color: C.pri5,
           display: "flex",
           fontFamily,
-          fontSize,
         }}
       >
         <GlobalStyles />
@@ -207,7 +206,6 @@ export default function GamePage() {
         gap: 5,
         overflow: "hidden",
         fontFamily,
-        fontSize,
       }}
     >
       <GlobalStyles />

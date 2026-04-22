@@ -18,6 +18,7 @@ import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
+import { fs } from "../../lib/fs";
 
 const FRAME_COLOR = "rgba(80, 160, 230, 0.3)";
 const GRID_MINOR = "rgba(60, 130, 200, 0.08)";
@@ -195,7 +196,7 @@ export function MapBoard({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 4,
-                  fontSize: 12,
+                  fontSize: fs(12),
                   fontWeight: 700,
                   color: zc,
                   letterSpacing: "0.04em",

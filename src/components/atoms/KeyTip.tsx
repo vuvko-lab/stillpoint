@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { KEYWORDS } from "../../lib/game-data";
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface KeyTipProps {
   k: string;
@@ -69,7 +70,7 @@ export function KeyTip({ k, children }: KeyTipProps) {
         >
           <div
             style={{
-              fontSize: 13,
+              fontSize: fs(13),
               fontWeight: 700,
               color: kw.color,
               marginBottom: 4,
@@ -79,7 +80,7 @@ export function KeyTip({ k, children }: KeyTipProps) {
           </div>
           <div
             style={{
-              fontSize: 12,
+              fontSize: fs(12),
               lineHeight: 1.5,
               color: C.pri5,
               fontWeight: 400,

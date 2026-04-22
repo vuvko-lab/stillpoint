@@ -152,6 +152,8 @@ export interface GameState {
   syncDebug: { roll: number; budget: number; totalCost: number; maxEvents: number } | null;
   /** Survival mode: base budget for job selection. Starts at 2, +2 per sync. */
   survivalJobBudgetBase: number;
+  /** REQ/sync allowance before overbudget penalty kicks in. Starts at DECK_OVERHEAD_BUDGET. */
+  deckBudget: number;
   sel: Card | null;
   log: string[];
 }

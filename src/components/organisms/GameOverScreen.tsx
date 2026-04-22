@@ -5,6 +5,7 @@
  */
 
 import { usePalette } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface GameOverScreenProps {
   terminated: boolean;
@@ -26,7 +27,7 @@ export function GameOverScreen({ terminated, onRestart }: GameOverScreenProps) {
     >
       <div
         style={{
-          fontSize: 26,
+          fontSize: fs(26),
           fontWeight: 700,
           color: terminated ? C.err1 : C.ok1,
         }}
@@ -42,7 +43,7 @@ export function GameOverScreen({ terminated, onRestart }: GameOverScreenProps) {
           color: C.pri,
           borderRadius: 8,
           fontFamily: "inherit",
-          fontSize: 16,
+          fontSize: fs(16),
           fontWeight: 600,
           cursor: "pointer",
         }}

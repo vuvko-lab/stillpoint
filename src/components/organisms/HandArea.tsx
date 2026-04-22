@@ -17,6 +17,7 @@ import { Diamond } from "../atoms/Diamond";
 import { PileBtn } from "../molecules/PileBtn";
 import { CardComp, CARD_H, PEEK_HIDE } from "../molecules/CardComp";
 import type { Card } from "../../lib/types";
+import { fs } from "../../lib/fs";
 
 interface HandAreaProps {
   state: GameState;
@@ -72,7 +73,7 @@ export function HandArea({
               <span
                 key={i}
                 style={{
-                  fontSize: 12,
+                  fontSize: fs(12),
                   color: i < remaining ? C.ok1 : noActions ? C.err1 : C.dim,
                   transition: "color 0.2s",
                 }}
@@ -83,7 +84,7 @@ export function HandArea({
           </div>
           <div
             style={{
-              fontSize: 13,
+              fontSize: fs(13),
               fontWeight: 500,
               color: noActions ? C.warn1 : C.muted,
               marginBottom: 4,
@@ -196,7 +197,7 @@ export function HandArea({
                 {s.phase === "dispatch" && potentialLogReq > 0 && (
                   <div
                     style={{
-                      fontSize: 10,
+                      fontSize: fs(10),
                       color: C.muted,
                       whiteSpace: "nowrap",
                     }}
@@ -223,7 +224,7 @@ export function HandArea({
                   padding: "8px 16px",
                   borderRadius: 8,
                   fontFamily: "inherit",
-                  fontSize: 14,
+                  fontSize: fs(14),
                   fontWeight: 700,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
@@ -248,7 +249,7 @@ export function HandArea({
                   padding: "8px 12px",
                   borderRadius: 8,
                   fontFamily: "inherit",
-                  fontSize: 13,
+                  fontSize: fs(13),
                   fontWeight: 700,
                   cursor: "pointer",
                   whiteSpace: "nowrap",

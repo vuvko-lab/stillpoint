@@ -8,6 +8,7 @@
 import type { Narrative, NarrativeChoice } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import type { PanelAnim } from "../../stores/settings-store";
+import { fs } from "../../lib/fs";
 
 interface NarrativePanelProps {
   narrative: Narrative | null;
@@ -83,7 +84,7 @@ export function NarrativePanel({
           {narrative.speaker && (
             <div
               style={{
-                fontSize: 11,
+                fontSize: fs(11),
                 fontWeight: 700,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
@@ -98,7 +99,7 @@ export function NarrativePanel({
             data-testid="narr-title"
             data-narr-id={narrative.id}
             style={{
-              fontSize: 22,
+              fontSize: fs(22),
               fontWeight: 700,
               color: C.pri5,
               lineHeight: 1.2,
@@ -112,7 +113,7 @@ export function NarrativePanel({
             <p
               key={i}
               style={{
-                fontSize: 15,
+                fontSize: fs(15),
                 lineHeight: 1.65,
                 color: C.dim,
                 marginBottom: 14,
@@ -140,7 +141,7 @@ export function NarrativePanel({
                 padding: "12px 16px",
                 borderRadius: 6,
                 fontFamily: "inherit",
-                fontSize: 14,
+                fontSize: fs(14),
                 fontWeight: 600,
                 cursor: "pointer",
                 textAlign: "left",
