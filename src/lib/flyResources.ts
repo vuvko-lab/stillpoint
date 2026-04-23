@@ -59,9 +59,12 @@ function spawnParticle(
   const dx = toX - fromX;
   const dy = toY - fromY;
   const tl = gsap.timeline({ delay: delay / 1000, onComplete: () => el.remove() });
-  tl.to(el, { x: dx / 2, y: dy / 2 - 50, duration: 0.25, ease: "power2.out" })
-    .to(el, { x: dx, y: dy, duration: 0.3, ease: "power2.in" })
-    .to(el, { scale: 0.3, opacity: 0, duration: 0.18 }, "-=0.18");
+  // Phase 1: scale up at source (0–500ms)
+  tl.to(el, { scale: 2, duration: 0.5, ease: "power2.out" });
+  // Phase 2: travel to target while shrinking (500–1500ms)
+  tl.to(el, { x: dx, y: dy, scale: 1, duration: 1.0, ease: "power2.inOut" });
+  // Phase 3: fade out overlapping last 200ms of phase 2
+  tl.to(el, { opacity: 0, duration: 0.2 }, "-=0.2");
 }
 
 export function emitResourceFlies(

@@ -53,6 +53,12 @@ const FACTION_ZONES = ["corp", "local", "explore"] as const;
 const FACTION_KEYS = ["corp", "local", "explorer"] as const;
 const ALL_ZONES = ["corp", "local", "explore", "market", "connect"] as const;
 
+/** True if the zone already has any sync modification (extra cost or any locked slot). */
+function isZoneModified(z: string, s: GameState): boolean {
+  if (s.zoneExtraCosts[z]) return true;
+  return Object.keys(s.lockedSlots).some((key) => key.startsWith(`${z}:`));
+}
+
 /** Slot keys whose static cost is small enough to be waived by the gate-removal event. */
 const REMOVABLE_GATE_SLOTS: string[] = [
   "market:1", // Bargain Bin — 2M
@@ -68,14 +74,17 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     title: "Emergency Surcharge",
     cost: 1,
     condition: (s) =>
-      ALL_ZONES.some((z) => !s.zoneExtraCosts[z]),
+      ALL_ZONES.some((z) => !isZoneModified(z, s)),
     apply: (s) => {
-      const zones = ALL_ZONES.filter((z) => !s.zoneExtraCosts[z]);
+      const zones = ALL_ZONES.filter((z) => !isZoneModified(z, s));
       const zone = zones[Math.floor(Math.random() * zones.length)];
       return {
         state: {
           ...s,
-          zoneExtraCosts: { ...s.zoneExtraCosts, [zone]: { creditCost: 1, label: "1M" } },
+          zoneExtraCosts: {
+            ...s.zoneExtraCosts,
+            [zone]: { ...s.zoneExtraCosts[zone], creditCost: 1, label: "1M" },
+          },
         },
         desc: `All ${zone.toUpperCase()} slots now require 1 extra Credit to use this period.`,
       };
@@ -87,14 +96,17 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     title: "Material Levy",
     cost: 1,
     condition: (s) =>
-      FACTION_ZONES.some((z) => !s.zoneExtraCosts[z]),
+      FACTION_ZONES.some((z) => !isZoneModified(z, s)),
     apply: (s) => {
-      const zones = FACTION_ZONES.filter((z) => !s.zoneExtraCosts[z]);
+      const zones = FACTION_ZONES.filter((z) => !isZoneModified(z, s));
       const zone = zones[Math.floor(Math.random() * zones.length)];
       return {
         state: {
           ...s,
-          zoneExtraCosts: { ...s.zoneExtraCosts, [zone]: { scrapCost: 1, label: "1S" } },
+          zoneExtraCosts: {
+            ...s.zoneExtraCosts,
+            [zone]: { ...s.zoneExtraCosts[zone], scrapCost: 1, label: "1S" },
+          },
         },
         desc: `All ${zone.toUpperCase()} faction slots now require 1 extra Scrap to use this period.`,
       };
@@ -121,6 +133,7 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     cost: 2,
     condition: (s) =>
       ALL_ZONES.some((z) => {
+        if (isZoneModified(z, s)) return false;
         const zone = ZONES.find((x) => x.id === z);
         if (!zone) return false;
         return zone.slots.some((sl, i) => !s.lockedSlots[`${z}:${i}`] && !sl.gate);
@@ -128,6 +141,7 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     apply: (s) => {
       const candidates: string[] = [];
       for (const z of ALL_ZONES) {
+        if (isZoneModified(z, s)) continue;
         const zone = ZONES.find((x) => x.id === z);
         if (!zone) continue;
         zone.slots.forEach((sl, i) => {
@@ -149,16 +163,9 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     title: "Zone Shutdown",
     cost: 3,
     condition: (s) =>
-      ALL_ZONES.some((z) => {
-        const zone = ZONES.find((x) => x.id === z);
-        if (!zone) return false;
-        return zone.slots.some((_, i) => !s.lockedSlots[`${z}:${i}`]);
-      }),
+      ALL_ZONES.some((z) => !isZoneModified(z, s)),
     apply: (s) => {
-      const eligible = ALL_ZONES.filter((z) => {
-        const zone = ZONES.find((x) => x.id === z);
-        return zone && zone.slots.some((_, i) => !s.lockedSlots[`${z}:${i}`]);
-      });
+      const eligible = ALL_ZONES.filter((z) => !isZoneModified(z, s));
       const zoneId = eligible[Math.floor(Math.random() * eligible.length)];
       const zone = ZONES.find((x) => x.id === zoneId)!;
       const newLocked = { ...s.lockedSlots };
@@ -231,7 +238,13 @@ export function selectSyncEvents(s: GameState): {
         (!e.condition || e.condition(current)),
     );
     if (!eligible.length) break;
-    const e = eligible[Math.floor(Math.random() * eligible.length)];
+    const totalWeight = eligible.reduce((sum, e) => sum + Math.max(e.cost, 0.5), 0);
+    let weightRoll = Math.random() * totalWeight;
+    let e = eligible[eligible.length - 1];
+    for (const candidate of eligible) {
+      weightRoll -= Math.max(candidate.cost, 0.5);
+      if (weightRoll <= 0) { e = candidate; break; }
+    }
     const { state: newState, desc } = e.apply(current);
     current = newState;
     selected.push({ id: e.id, title: e.title, desc, cost: e.cost });

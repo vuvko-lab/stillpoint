@@ -41,10 +41,12 @@ export function SlotNode({
   const [expanded, setExpanded] = useState(false);
   const sk = `${zone.id}:${slotIdx}`;
   const occupied = state.usedSlots[sk];
+  const eventLocked = state.lockedSlots[sk];
+  const extraCost = state.zoneExtraCosts[zone.id];
   const locked =
     state.cycle === 0 && (zone.type === "faction" || zone.id === "docks");
   const canAccess =
-    !locked && !!sel && (zone.id === "docks" || sel.zones.includes(zone.id));
+    !locked && !eventLocked && !!sel && (zone.id === "docks" || sel.zones.includes(zone.id));
   const workshopBlocked = zone.id === "shop" && !!sel && sel.type !== "CREW";
   const ok =
     canAccess &&
@@ -112,6 +114,61 @@ export function SlotNode({
             </div>
             <div style={{ fontSize: fs(11), color: C.muted, fontStyle: "italic" }}>
               Unavailable this cycle. Corporate permissions still configuring.
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (eventLocked) {
+    return (
+      <div
+        onMouseEnter={() => setExpanded(true)}
+        onMouseLeave={() => setExpanded(false)}
+        style={{ position: "relative", zIndex: expanded ? 50 : 1 }}
+      >
+        <div
+          style={{
+            width: SLOT_W,
+            height: 40,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 6,
+            background: C.bg + "ee",
+            border: `2px solid ${C.err0}44`,
+            backdropFilter: "blur(4px)",
+            opacity: 0.5,
+          }}
+        >
+          <span style={{ fontSize: fs(10), color: C.err1, fontWeight: 600 }}>
+            🔒 {eventLocked}
+          </span>
+        </div>
+        {expanded && (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "calc(100% + 6px)",
+              transform: "translateX(-50%)",
+              minWidth: 180,
+              padding: "8px 12px",
+              borderRadius: 8,
+              background: C.bg1 + "f8",
+              border: `1px solid ${C.bd}55`,
+              backdropFilter: "blur(8px)",
+              boxShadow: `0 8px 24px ${C.bg}cc`,
+              zIndex: 60,
+              pointerEvents: "none",
+            }}
+          >
+            <div style={{ fontSize: fs(12), fontWeight: 700, color: C.err1, marginBottom: 3 }}>
+              {slot.name}
+            </div>
+            <div style={{ fontSize: fs(11), color: C.muted, fontStyle: "italic" }}>
+              {eventLocked}: slot restricted until next sync.
             </div>
           </div>
         )}
@@ -194,13 +251,18 @@ export function SlotNode({
                 borderRight: `1px solid ${C.bd}33`,
                 fontSize: fs(12),
                 fontWeight: 700,
-                background: hasCost ? "#e8944a28" : "transparent",
+                background: hasCost || extraCost ? "#e8944a28" : "transparent",
               }}
             >
               {hasCost && (
                 <RenderGlyphs
                   parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
                 />
+              )}
+              {extraCost && (
+                <span style={{ fontSize: fs(10), color: "#e8944a", fontWeight: 700 }}>
+                  +{extraCost.label}
+                </span>
               )}
             </div>
             <div
@@ -261,6 +323,11 @@ export function SlotNode({
                 prefix="Pay"
                 parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
               />
+            )}
+            {extraCost && (
+              <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600 }}>
+                + {extraCost.label} (event surcharge)
+              </div>
             )}
             <DescribeGlyphs prefix="Get" parts={slot.reward} />
           </div>

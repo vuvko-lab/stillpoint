@@ -30,7 +30,7 @@ export const PEEK_HIDE = 80;
 
 const COST_TINT = "#e8944a22";
 
-export type CardAnim = "" | "deal" | "dispatch" | "log";
+export type CardAnim = "" | "deal" | "dispatch" | "log" | "discard";
 
 /** Split a dispatch glyph array on "=>" into (cost, reward). */
 function splitOnArrow(parts: GlyphPart[]): { cost: GlyphPart[]; reward: GlyphPart[] } {
@@ -80,7 +80,9 @@ export function CardComp({
         ? "card-dispatch"
         : anim === "log"
           ? "card-log"
-          : "";
+          : anim === "discard"
+            ? "card-discard"
+            : "";
   const tutClass = tutGlow ? "tut-glow" : "";
 
   const rootStyle: CSSProperties = {

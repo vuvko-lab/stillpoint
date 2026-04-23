@@ -102,7 +102,6 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     syncBudgetBase: SURVIVAL_CONFIG.eventBudgetStart,
     syncMaxEvents: SURVIVAL_CONFIG.eventMaxEventsStart,
     syncCreditCardsTaken: 0,
-    syncFactionCardsTaken: { corp: false, local: false, explorer: false },
     zoneExtraCosts: {},
     freedSlotCosts: {},
     syncDebug: null,
@@ -655,7 +654,6 @@ export function endCycle(s: GameState): GameState {
 
   if (t.cycle > 0 && t.cycle % 5 === 0) {
     t.syncCreditCardsTaken = 0;
-    t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
     const { events, state: afterEvents, debug } = selectSyncEvents(t);
     t = afterEvents;
     t.appliedSyncEvents = events;
@@ -732,7 +730,6 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
     t = { ...t, syncJobTarget: t.activeJobs.length };
   }
   t.syncCreditCardsTaken = 0;
-  t.syncFactionCardsTaken = { corp: false, local: false, explorer: false };
   t.zoneExtraCosts = {};
   t.freedSlotCosts = {};
   t.reserveBought = 0;
@@ -768,11 +765,10 @@ export function takeSyncFactionCard(
   faction: "corp" | "local" | "explorer",
 ): GameState {
   const fk = faction === "corp" ? "corpInf" : faction === "local" ? "localInf" : "explorerInf";
-  if (s[fk] < 4 || s.syncFactionCardsTaken[faction]) return s;
+  if (s[fk] < 4) return s;
   let t: GameState = { ...s, [fk]: s[fk] - 4 };
   const card = createFactionSupportCard(faction);
   t = addToDiscard(card).fn(t);
-  t.syncFactionCardsTaken = { ...t.syncFactionCardsTaken, [faction]: true };
   return t;
 }
 
@@ -799,17 +795,7 @@ export function buyCard(s: GameState, id: string): GameState {
     const bought: Card = { ...c, id: `${c.id}_${Date.now()}` };
     t.discard.push(bought);
     t.collection = [...t.collection, bought];
-    let newMarket = t.market.filter((_, j) => j !== i);
-    let newMarketDeck = [...t.marketDeck];
-    // Draw replacement from marketDeck
-    if (newMarketDeck.length > 0) {
-      const replacement = newMarketDeck.pop();
-      if (replacement) {
-        newMarket = [...newMarket, replacement];
-      }
-    }
-    t.market = newMarket;
-    t.marketDeck = newMarketDeck;
+    t.market = t.market.filter((_, j) => j !== i);
     t.log = [...t.log, `⊕ ${c.name} (${c.rc}R)`];
   }
   return t;

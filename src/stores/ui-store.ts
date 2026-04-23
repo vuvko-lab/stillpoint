@@ -10,7 +10,7 @@ import { create } from "zustand";
 import type { Narrative } from "../lib/types";
 
 export type BoardView = "map" | "list";
-export type CardAnim = "" | "deal" | "dispatch" | "log";
+export type CardAnim = "" | "deal" | "dispatch" | "log" | "discard";
 
 /**
  * Scripted tutorial spotlight. `cardId` restricts which hand card may be
@@ -27,6 +27,8 @@ export interface TutHighlight {
 interface UIStore {
   pileView: string | null;
   cardAnim: CardAnim;
+  newCardIds: string[];
+  discardingCardId: string | null;
   dispatchId: string | null;
   narrative: Narrative | null;
   tutHighlight: TutHighlight | null;
@@ -40,6 +42,8 @@ interface UIStore {
 
   setPileView: (v: string | null) => void;
   setCardAnim: (v: CardAnim) => void;
+  setNewCardIds: (v: string[]) => void;
+  setDiscardingCardId: (v: string | null) => void;
   setDispatchId: (v: string | null) => void;
   setNarrative: (v: Narrative | null) => void;
   setTutHighlight: (v: TutHighlight | null) => void;
@@ -57,6 +61,8 @@ interface UIStore {
 export const useUIStore = create<UIStore>((set) => ({
   pileView: null,
   cardAnim: "",
+  newCardIds: [],
+  discardingCardId: null,
   dispatchId: null,
   narrative: null,
   tutHighlight: null,
@@ -70,6 +76,8 @@ export const useUIStore = create<UIStore>((set) => ({
 
   setPileView: (v) => set({ pileView: v }),
   setCardAnim: (v) => set({ cardAnim: v }),
+  setNewCardIds: (v) => set({ newCardIds: v }),
+  setDiscardingCardId: (v) => set({ discardingCardId: v }),
   setDispatchId: (v) => set({ dispatchId: v }),
   setNarrative: (v) => set({ narrative: v }),
   setTutHighlight: (v) => set({ tutHighlight: v }),
@@ -84,6 +92,8 @@ export const useUIStore = create<UIStore>((set) => ({
     set({
       pileView: null,
       cardAnim: "",
+      newCardIds: [],
+      discardingCardId: null,
       dispatchId: null,
       narrative: null,
       tutHighlight: null,

@@ -45,6 +45,7 @@ const LIST_GROUPS: readonly (readonly string[])[] = [
 export default function GamePage() {
   const s = useGameStore((x) => x.state);
   const resetGame = useGameStore((x) => x.reset);
+  const resetVersion = useGameStore((x) => x.resetVersion);
 
   const screen = useUIStore((x) => x.screen);
   useMusic(screen);
@@ -55,6 +56,8 @@ export default function GamePage() {
   const pileView = useUIStore((x) => x.pileView);
   const setPileView = useUIStore((x) => x.setPileView);
   const cardAnim = useUIStore((x) => x.cardAnim);
+  const newCardIds = useUIStore((x) => x.newCardIds);
+  const discardingCardId = useUIStore((x) => x.discardingCardId);
   const dispatchId = useUIStore((x) => x.dispatchId);
   const narrative = useUIStore((x) => x.narrative);
   const setNarrative = useUIStore((x) => x.setNarrative);
@@ -271,6 +274,7 @@ export default function GamePage() {
 
             {boardView === "map" ? (
               <MapBoard
+                key={resetVersion}
                 state={s}
                 sel={s.sel}
                 onPlace={actions.doPlace}
@@ -327,6 +331,8 @@ export default function GamePage() {
           <HandArea
             state={s}
             cardAnim={cardAnim}
+            newCardIds={newCardIds}
+            discardingCardId={discardingCardId}
             dispatchId={dispatchId}
             tutHighlight={tutHighlight}
             zoneColors={zoneColors}

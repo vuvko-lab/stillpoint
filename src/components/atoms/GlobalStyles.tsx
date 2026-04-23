@@ -55,9 +55,15 @@ export function GlobalStyles() {
         50%{opacity:1;transform:scale(1);filter:brightness(1.4)}
         100%{opacity:0;transform:scale(0.9) translateX(80px)}
       }
+      @keyframes discardOut{
+        0%{opacity:1;transform:scale(1) translateY(0)}
+        30%{opacity:0.8;transform:scale(0.95) translateY(8px)}
+        100%{opacity:0;transform:scale(0.7) translateY(60px)}
+      }
       .card-deal{animation:dealIn 0.45s cubic-bezier(.2,.8,.3,1) backwards}
       .card-dispatch{animation:dispatchOut 0.35s ease-in forwards;pointer-events:none}
       .card-log{animation:logReveal 0.5s ease-in forwards;pointer-events:none}
+      .card-discard{animation:discardOut 0.35s ease-in forwards;pointer-events:none}
       @keyframes tutPulse{
         0%,100%{box-shadow:0 0 8px var(--tut-color,#ade2ff)55}
         50%{box-shadow:0 0 24px var(--tut-color,#ade2ff)aa,0 0 48px var(--tut-color,#ade2ff)44}

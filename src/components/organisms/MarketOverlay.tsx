@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { GameState } from "../../lib/types";
 import type { HexColor } from "../../lib/colors";
 import { usePalette } from "../../stores/settings-store";
@@ -16,8 +17,17 @@ interface MarketOverlayProps {
 
 export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOverlayProps) {
   const C = usePalette();
+  const [purchasingId, setPurchasingId] = useState<string | null>(null);
 
   const canAfford = (rc: number) => s.req >= rc;
+
+  const handleBuy = (id: string) => {
+    setPurchasingId(id);
+    setTimeout(() => {
+      onBuy(id);
+      setPurchasingId(null);
+    }, 350);
+  };
 
   return (
     <div
@@ -121,10 +131,10 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                 return (
                   <div key={c.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                     <div style={{ opacity: ok ? 1 : 0.45, transition: "opacity 0.15s" }}>
-                      <CardComp card={c} zoneColors={zoneColors} />
+                      <CardComp card={c} zoneColors={zoneColors} anim={purchasingId === c.id ? "dispatch" : ""} />
                     </div>
                     <button
-                      onClick={() => ok && onBuy(c.id)}
+                      onClick={() => ok && !purchasingId && handleBuy(c.id)}
                       disabled={!ok}
                       style={{
                         width: "100%",
@@ -181,7 +191,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                       </div>
                     </div>
                     <button
-                      onClick={() => ok && onBuy("reserve")}
+                      onClick={() => ok && !purchasingId && handleBuy("reserve")}
                       disabled={!ok}
                       style={{
                         width: "100%",

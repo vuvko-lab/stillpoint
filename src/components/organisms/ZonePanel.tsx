@@ -116,6 +116,11 @@ export function ZonePanel({
               +1 influence
             </div>
           )}
+          {state.zoneExtraCosts[zone.id] && (
+            <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600, marginBottom: 4 }}>
+              ⚠ +{state.zoneExtraCosts[zone.id].label} surcharge (event)
+            </div>
+          )}
 
           {getZoneSlots(state, zone).map((sl, i) => {
             const sk = `${zone.id}:${i}`;

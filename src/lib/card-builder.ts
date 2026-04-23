@@ -23,6 +23,7 @@ import type {
   DispatchSpec,
   Effect,
   GuardedEffect,
+  LogOptionalEffect,
   PickOneOption,
 } from "./effects";
 
@@ -174,6 +175,19 @@ export function newCard(input: NewCardInput): Card {
   if (cycleCard) card.cycleCard = true;
   if (burnCard) card.burnCard = true;
   if (burnAfterPlay) card.burnAfterPlay = true;
+
+  if ((log as LogOptionalEffect).optional) {
+    const realLogFn = log.fn;
+    const logGlyph = logE ?? log.glyph;
+    card.logFn = (s) => ({
+      ...s,
+      pendingDispatch: [
+        ...s.pendingDispatch,
+        { card: { ...card, dispatchFn: realLogFn }, desc: logGlyph, kind: "log" as const },
+      ],
+    });
+  }
+
   return card;
 }
 

@@ -5,6 +5,7 @@
  * the parent.
  */
 
+import { useState } from "react";
 import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
@@ -31,6 +32,20 @@ export function HeaderBar({
   onOpenMenu,
 }: HeaderBarProps) {
   const C = usePalette();
+  const [eventsOpen, setEventsOpen] = useState(false);
+
+  const extraCostZones = Object.keys(s.zoneExtraCosts).map(
+    (z) => `${z.toUpperCase()}: +${s.zoneExtraCosts[z].label}`,
+  );
+  const lockedZones = [
+    ...new Set(Object.keys(s.lockedSlots).map((k) => k.split(":")[0])),
+  ].map((z) => {
+    const key = Object.keys(s.lockedSlots).find((k) => k.startsWith(`${z}:`))!;
+    return `${z.toUpperCase()}: ${s.lockedSlots[key]}`;
+  });
+  const activeEventLines = [...extraCostZones, ...lockedZones];
+  const activeEventCount = activeEventLines.length;
+
   const deckCount =
     s.crew.length +
     s.deck.length +
@@ -128,6 +143,53 @@ export function HeaderBar({
               <Diamond value={s.req} size={22} />
             </span>
           </Tip>
+        )}
+        {activeEventCount > 0 && (
+          <div style={{ position: "relative" }}>
+            <Tip tip={activeEventLines.join(" | ")}>
+              <button
+                onClick={() => setEventsOpen((v) => !v)}
+                style={{
+                  padding: "2px 7px",
+                  borderRadius: 5,
+                  fontSize: fs(11),
+                  fontWeight: 700,
+                  fontFamily: "inherit",
+                  background: "#e8944a22",
+                  border: `1px solid #e8944a88`,
+                  color: "#e8944a",
+                  cursor: "pointer",
+                }}
+              >
+                ⚠ {activeEventCount}
+              </button>
+            </Tip>
+            {eventsOpen && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "calc(100% + 6px)",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  minWidth: 200,
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  background: "#1a1040f8",
+                  border: `1px solid #e8944a55`,
+                  backdropFilter: "blur(8px)",
+                  boxShadow: "0 8px 24px #030230cc",
+                  zIndex: 920,
+                  pointerEvents: "none",
+                }}
+              >
+                {activeEventLines.map((line, i) => (
+                  <div key={i} style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600, lineHeight: 1.6 }}>
+                    {line}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
       <div

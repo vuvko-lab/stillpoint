@@ -22,6 +22,8 @@ import { fs } from "../../lib/fs";
 interface HandAreaProps {
   state: GameState;
   cardAnim: CardAnim;
+  newCardIds: string[];
+  discardingCardId: string | null;
   dispatchId: string | null;
   tutHighlight: TutHighlight | null;
   zoneColors: Record<string, HexColor>;
@@ -35,6 +37,8 @@ interface HandAreaProps {
 export function HandArea({
   state: s,
   cardAnim,
+  newCardIds,
+  discardingCardId,
   dispatchId,
   tutHighlight,
   zoneColors,
@@ -129,14 +133,19 @@ export function HandArea({
         >
           {s.hand.map((c, i) => {
             const isDispatching = dispatchId === c.id;
+            const isDiscarding = discardingCardId === c.id;
+            const isDealingNew = cardAnim === "deal" && newCardIds.length > 0 && newCardIds.includes(c.id);
+            const isDealingAll = cardAnim === "deal" && newCardIds.length === 0;
             const anim: CardAnim = isDispatching
               ? "dispatch"
-              : cardAnim === "deal"
-                ? "deal"
-                : cardAnim === "log"
-                  ? "log"
-                  : "";
-            const delay = cardAnim === "deal" ? i * 0.08 : 0;
+              : isDiscarding
+                ? "discard"
+                : isDealingNew || isDealingAll
+                  ? "deal"
+                  : cardAnim === "log"
+                    ? "log"
+                    : "";
+            const delay = (isDealingNew || isDealingAll) ? i * 0.08 : 0;
             const isTutTarget =
               !!tutHighlight && tutHighlight.cardId === c.id;
             const isTutDimmed =

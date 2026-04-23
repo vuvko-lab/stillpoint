@@ -77,6 +77,7 @@ export interface PlacedCard {
 export interface PendingDispatchBase {
   card: Card;
   desc: GlyphPart[];
+  kind?: "dispatch" | "log";
 }
 
 export interface PendingDispatchWithOptions extends PendingDispatchBase {
@@ -142,8 +143,6 @@ export interface GameState {
   syncMaxEvents: number;
   /** How many Emergency Credit cards taken during the current sync screen. Max 2. */
   syncCreditCardsTaken: number;
-  /** Which faction support cards have been taken during the current sync screen. */
-  syncFactionCardsTaken: Record<string, boolean>;
   /** Zone-level extra resource costs applied by events; keyed by zoneId. Cleared each sync. */
   zoneExtraCosts: Record<string, { creditCost?: number; scrapCost?: number; label: string }>;
   /** Slot keys whose resource cost is bypassed for this sync period. */

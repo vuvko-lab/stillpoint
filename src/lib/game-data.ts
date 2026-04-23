@@ -35,6 +35,7 @@ import {
   hasScrap,
   hasTech,
   ifElse,
+  logOptional,
   noop,
   optional,
   payMoney,
@@ -43,7 +44,6 @@ import {
   payTech,
   pickOne,
   pipe,
-  randomBurnDiscard,
   randomDiscard,
   spendInf,
 } from "./effects";
@@ -309,9 +309,9 @@ const mkScrapDealer = (id: string): Card =>
   newCard({
     id, type: "OPP", name: "Scrap Dealer",
     zones: ["market", "docks", "local"], rc: 3, accent: C.warn1,
-    dispatch: pipe(randomBurnDiscard(), addMoney(3)),
+    dispatch: pipe(burn(1), addMoney(3)),
     log: addScrap(1),
-    tip: "Dispatch: burn 1 random card from discard, gain 3 Money. Log for 1 Scrap.",
+    tip: "Dispatch: burn 1 card from your collection (your choice), gain 3 Money. Log for 1 Scrap.",
   });
 
 /** Full 30-card market deck. Shuffled at game start; 4 dealt to the market row. */
@@ -570,7 +570,7 @@ export const CREDIT_CARD_DEF = newCard({
   rc: -3,
   accent: C.warn1,
   dispatch: pipe(randomDiscard(), burnAfterPlay()),
-  log: ifElse(hasMoney(1), payMoney(1), spendInf("corpInf", 1)),
+  log: logOptional(ifElse(hasMoney(1), payMoney(1), spendInf("corpInf", 1))),
   tip: "Emergency Credit. DISP: discard random card (then burns). LOG: pay 1M or -1 Corp inf.",
 });
 

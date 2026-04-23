@@ -47,6 +47,16 @@ export type DispatchSpec =
   | { kind: "optional"; inner: GuardedEffect }
   | { kind: "pickOne"; options: PickOneOption[]; header?: GlyphPart[] };
 
+export interface LogOptionalEffect extends Effect {
+  optional: true;
+}
+
+/** Wraps a log effect so it shows a confirm panel during the log phase instead of firing inline. */
+export const logOptional = (inner: Effect): LogOptionalEffect => ({
+  ...inner,
+  optional: true,
+});
+
 const signed = (n: number): string => (n >= 0 ? `+${n}` : `${n}`);
 
 /** Icon-first glyph tuple: just the icon when n===1, icon+number when n>1. */

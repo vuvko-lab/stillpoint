@@ -15,6 +15,7 @@ import type { GameState, StateFn } from "../lib/types";
 
 interface GameStore {
   state: GameState;
+  resetVersion: number;
   /** Apply a pure state transition. Mirrors `setState(fn)`. */
   apply: (fn: StateFn) => void;
   /** Replace state with a fresh `initState()`. */
@@ -23,6 +24,8 @@ interface GameStore {
 
 export const useGameStore = create<GameStore>((set) => ({
   state: initState(),
+  resetVersion: 0,
   apply: (fn) => set((store) => ({ state: fn(store.state) })),
-  reset: (mode: "story" | "survival" = "story") => set({ state: initState(mode) }),
+  reset: (mode: "story" | "survival" = "story") =>
+    set((store) => ({ state: initState(mode), resetVersion: store.resetVersion + 1 })),
 }));

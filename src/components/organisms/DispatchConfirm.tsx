@@ -79,7 +79,7 @@ export function DispatchConfirm({
           {pending.card.name}
         </div>
         <div style={{ fontSize: fs(12), color: C.muted, marginBottom: 12 }}>
-          {hasOptions ? "Choose dispatch effect:" : "Activate dispatch effect?"}
+          {hasOptions ? "Choose dispatch effect:" : pending.kind === "log" ? "Activate log effect?" : "Activate dispatch effect?"}
         </div>
 
         {hasOptions && options ? (

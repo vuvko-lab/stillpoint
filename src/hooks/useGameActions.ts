@@ -55,6 +55,8 @@ export function useGameActions(): GameActions {
 
   const cardAnim = useUIStore((x) => x.cardAnim);
   const setCardAnim = useUIStore((x) => x.setCardAnim);
+  const setNewCardIds = useUIStore((x) => x.setNewCardIds);
+  const setDiscardingCardId = useUIStore((x) => x.setDiscardingCardId);
   const dispatchId = useUIStore((x) => x.dispatchId);
   const setDispatchId = useUIStore((x) => x.setDispatchId);
   const narrative = useUIStore((x) => x.narrative);
@@ -218,7 +220,8 @@ export function useGameActions(): GameActions {
   );
 
   const doDispatchAccept = useCallback(
-    (optIdx?: number) =>
+    (optIdx?: number) => {
+      const prevState = useGameStore.getState().state;
       setS((p) => {
         if (!p.pendingDispatch.length) return p;
         const pd = p.pendingDispatch[0];
@@ -229,10 +232,25 @@ export function useGameActions(): GameActions {
           t = pd.card.dispatchFn(p);
         }
         t.pendingDispatch = p.pendingDispatch.slice(1);
-        t.log = [...t.log, `✓ ${pd.card.name} dispatch activated`];
+        t.log = [...t.log, `✓ ${pd.card.name} ${pd.kind === "log" ? "log" : "dispatch"} activated`];
         return t;
-      }),
-    [setS],
+      });
+      const nextState = useGameStore.getState().state;
+      const prevIds = new Set(prevState.hand.map((c) => c.id));
+      const newIds = nextState.hand.filter((c) => !prevIds.has(c.id)).map((c) => c.id);
+      if (newIds.length > 0) {
+        setNewCardIds(newIds);
+        setCardAnim("deal");
+        setTimeout(() => { setNewCardIds([]); setCardAnim(""); }, 600);
+      }
+      const nextIds = new Set(nextState.hand.map((c) => c.id));
+      const discardedId = prevState.hand.find((c) => !nextIds.has(c.id))?.id ?? null;
+      if (discardedId) {
+        setDiscardingCardId(discardedId);
+        setTimeout(() => setDiscardingCardId(null), 350);
+      }
+    },
+    [setS, setNewCardIds, setCardAnim, setDiscardingCardId],
   );
 
   const doDispatchDecline = useCallback(

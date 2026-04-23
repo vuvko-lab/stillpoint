@@ -217,8 +217,7 @@ export function SyncScreen({ state, onResolve, onTakeCreditCard, onTakeFactionCa
               {/* Faction Support */}
               {factions.map((f) => {
                 const inf = state[FACTION_INF_KEY[f]];
-                const taken = !!state.syncFactionCardsTaken[f];
-                const disabled = inf < 4 || taken;
+                const disabled = inf < 4;
                 return (
                   <button
                     key={f}
@@ -239,7 +238,7 @@ export function SyncScreen({ state, onResolve, onTakeCreditCard, onTakeFactionCa
                   >
                     {FACTION_LABELS[f]} Support (costs 4 {FACTION_LABELS[f]} inf, −3 OH)
                     <span style={{ float: "right", opacity: 0.6 }}>
-                      {inf} inf {taken ? "· taken" : ""}
+                      {inf} inf
                     </span>
                   </button>
                 );
