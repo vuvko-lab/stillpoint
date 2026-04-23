@@ -5,9 +5,11 @@
  * every store alongside the narrative seen-set.
  */
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { ZONES } from "../lib/game-data";
 import { calcOH } from "../lib/deck";
+import { saveGame } from "../lib/save-load";
+import { track } from "../lib/analytics";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
 import { usePalette, useSettingsStore } from "../stores/settings-store";
@@ -33,6 +35,7 @@ import { PileOverlay } from "../components/organisms/PileOverlay";
 import { DispatchConfirm } from "../components/organisms/DispatchConfirm";
 import { MarketOverlay } from "../components/organisms/MarketOverlay";
 import { SyncScreen } from "../components/organisms/SyncScreen";
+import { PromotionScreen } from "../components/organisms/PromotionScreen";
 import { NarrativePanel } from "../components/organisms/NarrativePanel";
 import { TutorialBanner } from "../components/organisms/TutorialBanner";
 
@@ -44,7 +47,9 @@ const LIST_GROUPS: readonly (readonly string[])[] = [
 
 export default function GamePage() {
   const s = useGameStore((x) => x.state);
+  const applyState = useGameStore((x) => x.apply);
   const resetGame = useGameStore((x) => x.reset);
+  const loadFromSave = useGameStore((x) => x.loadFromSave);
   const resetVersion = useGameStore((x) => x.resetVersion);
 
   const screen = useUIStore((x) => x.screen);
@@ -126,6 +131,17 @@ export default function GamePage() {
     setScreen("menu");
   }, [resetGame, resetUI, resetNarrativeSeen, setScreen]);
 
+  const makeContinue = useCallback((mode: "story" | "survival") => () => {
+    import("../lib/save-load").then(({ loadGame }) => {
+      const saved = loadGame(mode);
+      if (!saved) return;
+      loadFromSave(saved);
+      resetUI();
+      setScreen("game");
+      setShowMenu(false);
+    });
+  }, [loadFromSave, resetUI, setScreen, setShowMenu]);
+
   const onChangePanelAnim = useCallback(
     (v: typeof panelAnim) => {
       setPanelAnim(v);
@@ -138,7 +154,32 @@ export default function GamePage() {
   const C = usePalette();
   const overhead = calcOH(s);
   const canBuy = s.phase === "spending";
-  const gameOver = s.strikes >= 3 || s.cycle > 30;
+  const gameOver = s.strikes >= 3 || (!s.cycleCapLifted && s.cycle > 30);
+  const showPromotion = s.phase === "sync" && s.cycle === 30 && !s.cycleCapLifted;
+
+  // Save on every new cycle (cycle > 0, not during tutorial)
+  const prevCycleRef = useRef(s.cycle);
+  useEffect(() => {
+    if (s.cycle > 0 && s.cycle !== prevCycleRef.current && !gameOver) {
+      prevCycleRef.current = s.cycle;
+      saveGame(s);
+    }
+  }, [s.cycle]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Track game over once
+  const gameOverTrackedRef = useRef(false);
+  useEffect(() => {
+    if (gameOver && !gameOverTrackedRef.current) {
+      gameOverTrackedRef.current = true;
+      track({
+        kind: "game_over",
+        mode: s.mode,
+        cycles: s.cycle,
+        cause: s.strikes >= 3 ? "strikes" : "cycle_limit",
+      });
+    }
+    if (!gameOver) gameOverTrackedRef.current = false;
+  }, [gameOver]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Loading screen
   if (screen === "loading") {
@@ -168,6 +209,8 @@ export default function GamePage() {
           onStartStory={startStory}
           onStartSurvival={startSurvival}
           onFullRestart={doFullRestart}
+          onContinueStory={makeContinue("story")}
+          onContinueSurvival={makeContinue("survival")}
         />
         {showConfig && (
           <ConfigPanel
@@ -213,14 +256,16 @@ export default function GamePage() {
     >
       <GlobalStyles />
 
-      <HeaderBar
-        state={s}
-        canBuy={canBuy}
-        showConfig={showConfig}
-        onOpenDeck={() => setPileView("deck")}
-        onToggleConfig={() => setShowConfig(!showConfig)}
-        onOpenMenu={() => setShowMenu(!showMenu)}
-      />
+      <div style={{ position: "relative", zIndex: 1010, flexShrink: 0 }}>
+        <HeaderBar
+          state={s}
+          canBuy={canBuy}
+          showConfig={showConfig}
+          onOpenDeck={() => setPileView("deck")}
+          onToggleConfig={() => setShowConfig(!showConfig)}
+          onOpenMenu={() => setShowMenu(!showMenu)}
+        />
+      </div>
 
       {showConfig && (
         <ConfigPanel
@@ -250,6 +295,8 @@ export default function GamePage() {
           onStartStory={startStory}
           onStartSurvival={startSurvival}
           onFullRestart={doFullRestart}
+          onContinueStory={makeContinue("story")}
+          onContinueSurvival={makeContinue("survival")}
         />
       )}
 
@@ -391,12 +438,18 @@ export default function GamePage() {
             onDecline={actions.doDispatchDecline}
           />
 
-          {s.phase === "sync" && (
+          {showPromotion && (
+            <PromotionScreen
+              onContinue={() => applyState((st) => ({ ...st, cycleCapLifted: true }))}
+            />
+          )}
+
+          {s.phase === "sync" && !showPromotion && (
             <SyncScreen
               state={s}
               onResolve={actions.doResolveSync}
-              onTakeCreditCard={actions.doTakeSyncCreditCard}
-              onTakeFactionCard={actions.doTakeSyncFactionCard}
+              onTakeShopItem={actions.doTakeSyncShopItem}
+              onRefundShopItem={actions.doRefundSyncShopItem}
             />
           )}
 

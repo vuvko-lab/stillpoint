@@ -12,6 +12,41 @@
 
 import type { HexColor, ResourceKey } from "./colors";
 
+// ── Shop ────────────────────────────────────────────────────────────────
+
+export type ShopKind = "budget" | "card" | "upgrade" | "board";
+
+export interface SyncShopDef {
+  id: string;
+  kind: ShopKind;
+  title: string;
+  desc: string;
+  costLabel: string;
+  rewardLabel: string;
+  costGlyph: GlyphPart[];
+  rewardGlyph: GlyphPart[];
+  /** 0 = unlimited (affordability is the only gate). */
+  maxPerSync: number;
+  check: StatePredicate;
+
+  // kind: "budget" | "card"
+  apply?: StateFn;
+  // kind: "budget" only — refund one purchase
+  refund?: StateFn;
+
+  // kind: "upgrade" — player picks a target card
+  pay?: StateFn;
+  targetable?: (card: Card) => boolean;
+  applyToCard?: (card: Card) => Card;
+
+  // kind: "board" — permanent extra slot on a zone
+  boardZoneId?: string;
+  makeBoardSlot?: () => Slot;
+
+  /** For card-kind items: a preview card instance to show in reward tooltips. */
+  rewardCard?: Card;
+}
+
 // ── Glyphs ─────────────────────────────────────────────────────────────
 // Tokens rendered inside card/slot dispatch and log descriptions.
 
@@ -141,8 +176,14 @@ export interface GameState {
   syncBudgetBase: number;
   /** Max events per sync; starts at 1, increases by 1 each sync. */
   syncMaxEvents: number;
-  /** How many Emergency Credit cards taken during the current sync screen. Max 2. */
-  syncCreditCardsTaken: number;
+  /** Credits → budget conversion bonus; reset to 0 after sync resolves. */
+  syncBudgetBonus: number;
+  /** Per-sync purchase counts keyed by shop item id; reset after sync resolves. */
+  syncShopPurchases: Record<string, number>;
+  /** Permanent card patches this session: cardId → [upgradeId, ...]. */
+  cardUpgrades: Record<string, string[]>;
+  /** Permanent board slot additions this session: shop item ids. */
+  boardUpgradeIds: string[];
   /** Zone-level extra resource costs applied by events; keyed by zoneId. Cleared each sync. */
   zoneExtraCosts: Record<string, { creditCost?: number; scrapCost?: number; label: string }>;
   /** Slot keys whose resource cost is bypassed for this sync period. */
@@ -153,6 +194,8 @@ export interface GameState {
   survivalJobBudgetBase: number;
   /** REQ/sync allowance before overbudget penalty kicks in. Starts at DECK_OVERHEAD_BUDGET. */
   deckBudget: number;
+  /** Set true when player acknowledges the cycle-30 promotion panel — lifts the cycle cap. */
+  cycleCapLifted: boolean;
   sel: Card | null;
   log: string[];
 }
@@ -209,6 +252,8 @@ export interface DispatchOption {
   label: GlyphPart[];
   check: StatePredicate;
   fn: StateFn;
+  /** When this option represents a specific card, attach it for rich display. */
+  card?: Card;
 }
 
 export interface Card {

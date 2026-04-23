@@ -5,9 +5,10 @@
  */
 
 import type { GameState, PendingDispatch } from "../../lib/types";
-import { usePalette } from "../../stores/settings-store";
+import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { MarketCycleSelector } from "./MarketCycleSelector";
+import { PileOverlay } from "./PileOverlay";
 import { fs } from "../../lib/fs";
 
 interface DispatchConfirmProps {
@@ -24,6 +25,7 @@ export function DispatchConfirm({
   onDecline,
 }: DispatchConfirmProps) {
   const C = usePalette();
+  const zoneColors = useSettingsStore((x) => x.zoneColors);
   if (!pending) return null;
   const options = "options" in pending ? pending.options : undefined;
   const hasOptions = !!options && options.length > 0;
@@ -36,6 +38,25 @@ export function DispatchConfirm({
         cards={state.market}
         onSelect={(idx) => onAccept(idx)}
         onCancel={onDecline}
+      />
+    );
+  }
+
+  // When all options represent individual cards, use the card pile picker.
+  const isCardPick = hasOptions && options!.every((o) => !!o.card);
+  if (isCardPick && options) {
+    const cards = options.map((o) => o.card!);
+    return (
+      <PileOverlay
+        title={`${pending.card.name} — pick a card`}
+        cards={cards}
+        zoneColors={zoneColors}
+        zIndex={1050}
+        onClose={onDecline}
+        onSelect={(card) => {
+          const idx = options.findIndex((o) => o.card!.id === card.id);
+          if (idx >= 0) onAccept(idx);
+        }}
       />
     );
   }

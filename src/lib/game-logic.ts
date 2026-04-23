@@ -11,13 +11,12 @@
 
 import {
   CREW, OPP, MKT, ZONES,
-  CREDIT_CARD_DEF,
-  createFactionSupportCard,
   SUPPLY_REQ_DEF,
 } from "./game-data";
+import { SYNC_SHOP, getBoardUpgradeSlots } from "./sync-shop";
 import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
-import { addToDiscard } from "./effects";
+import { track } from "./analytics";
 import {
   DECK_OVERHEAD_BUDGET,
   DOCK_STARTING_TARGET,
@@ -101,12 +100,16 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     syncNumber: 0,
     syncBudgetBase: SURVIVAL_CONFIG.eventBudgetStart,
     syncMaxEvents: SURVIVAL_CONFIG.eventMaxEventsStart,
-    syncCreditCardsTaken: 0,
+    syncBudgetBonus: 0,
+    syncShopPurchases: {},
+    cardUpgrades: {},
+    boardUpgradeIds: [],
     zoneExtraCosts: {},
     freedSlotCosts: {},
     syncDebug: null,
     survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : 0,
     deckBudget: DECK_OVERHEAD_BUDGET,
+    cycleCapLifted: false,
     log: [],
     sel: null,
   };
@@ -141,8 +144,9 @@ export function drawJobs(s: GameState, n: number): GameState {
  * array; the Docks zone is dynamic — one or more slots per active job.
  */
 export function getZoneSlots(s: GameState, zone: Zone): Slot[] {
-  if (zone.id !== "docks") return zone.slots;
-  return s.activeJobs.flatMap((job) => jobToSlots(job));
+  if (zone.id === "docks") return s.activeJobs.flatMap((job) => jobToSlots(job));
+  const extra = getBoardUpgradeSlots(s.boardUpgradeIds, zone.id);
+  return extra.length ? [...zone.slots, ...extra] : zone.slots;
 }
 
 function jobToSlots(job: ActiveJob): Slot[] {
@@ -351,6 +355,7 @@ export function placeCard(
   t.used++;
   t.sel = null;
   t.log = [...t.log, `→ ${card.name} · ${zone.name}: ${sl.name}`];
+  track({ kind: "dispatched", cycle: t.cycle, card: card.name, cardId: card.id, zone: zone.name, slot: sl.name });
   // Tutorial: detect Voss → Workshop
   if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
 
@@ -427,11 +432,10 @@ export function placeCard(
       const options: DispatchOption[] = handOpps.map((hc) => ({
         label: [hc.name] as GlyphPart[],
         check: () => true,
-        fn: (state: GameState) => ({
-          ...state,
-          hand: state.hand.filter((c) => c.id !== hc.id),
-          discard: [...state.discard, hc],
-        }),
+        fn: (state: GameState) => {
+          track({ kind: "hand_discarded", cycle: state.cycle, card: hc.name, cardId: hc.id });
+          return { ...state, hand: state.hand.filter((c) => c.id !== hc.id), discard: [...state.discard, hc] };
+        },
       }));
       t.pendingDispatch = [...t.pendingDispatch, {
         card: { ...card, name: `${sl.name} (Discard)` },
@@ -474,7 +478,11 @@ export function placeCard(
       const options: DispatchOption[] = unique.map((bc) => ({
         label: [bc.name] as GlyphPart[],
         check: () => true,
-        fn: (state: GameState) => burnFromCollection(state, bc.id),
+        card: bc,
+        fn: (state: GameState) => {
+          track({ kind: "burned", cycle: state.cycle, card: bc.name, cardId: bc.id, source: "effect" });
+          return burnFromCollection(state, bc.id);
+        },
       }));
       t.pendingDispatch = [...t.pendingDispatch, {
         card: { ...card, name: `${sl.name} (Burn)` },
@@ -543,6 +551,7 @@ export function placeCard(
         const options: DispatchOption[] = handOpps.map((hc) => ({
           label: [hc.name] as GlyphPart[],
           check: () => true,
+          card: hc,
           fn: (state: GameState) => ({
             ...state,
             hand: state.hand.filter((c) => c.id !== hc.id),
@@ -557,6 +566,7 @@ export function placeCard(
         const options: DispatchOption[] = handOpps.map((hc) => ({
           label: [hc.name] as GlyphPart[],
           check: () => true,
+          card: hc,
           fn: (state: GameState) =>
             drawN(
               {
@@ -580,7 +590,11 @@ export function placeCard(
         const options: DispatchOption[] = unique.map((bc) => ({
           label: [bc.name] as GlyphPart[],
           check: () => true,
-          fn: (state: GameState) => burnFromCollection(state, bc.id),
+          card: bc,
+          fn: (state: GameState) => {
+            track({ kind: "burned", cycle: state.cycle, card: bc.name, cardId: bc.id, source: "effect" });
+            return burnFromCollection(state, bc.id);
+          },
         }));
         cardPending = { card, desc: card.disp, options };
       }
@@ -626,6 +640,7 @@ export function logPhase(s: GameState): GameState {
   t.hand = [];
   t.sel = null;
   t.log = [...t.log, `✦ Log ${t.logged.length} cards → +${reqDelta} Req`];
+  for (const c of t.logged) track({ kind: "logged", cycle: t.cycle, card: c.name, cardId: c.id });
   return t;
 }
 
@@ -653,7 +668,8 @@ export function endCycle(s: GameState): GameState {
   t.pendingDispatch = [];
 
   if (t.cycle > 0 && t.cycle % 5 === 0) {
-    t.syncCreditCardsTaken = 0;
+    t.syncBudgetBonus = 0;
+    t.syncShopPurchases = {};
     const { events, state: afterEvents, debug } = selectSyncEvents(t);
     t = afterEvents;
     t.appliedSyncEvents = events;
@@ -672,8 +688,7 @@ export function endCycle(s: GameState): GameState {
 
 /**
  * Apply dock audit + overhead, then advance to the next cycle.
- * Any Emergency Credit / Faction Support cards were already applied live
- * on the sync screen via takeSyncCreditCard / takeSyncFactionCard.
+ * Any shop purchases from the sync screen were already applied live.
  */
 export function resolveSyncAndAdvance(s: GameState): GameState {
   let t = { ...s };
@@ -702,7 +717,7 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   }
 
   const oh = calcOH(t);
-  const overBudget = Math.max(0, oh - t.deckBudget);
+  const overBudget = Math.max(0, oh - t.deckBudget - t.syncBudgetBonus);
   if (overBudget === 0) {
     t.log = [...t.log, `✓ Deck within budget (${oh}/${t.deckBudget} REQ)`];
   } else if (t.credits >= overBudget) {
@@ -729,7 +744,8 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
     t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
     t = { ...t, syncJobTarget: t.activeJobs.length };
   }
-  t.syncCreditCardsTaken = 0;
+  t.syncBudgetBonus = 0;
+  t.syncShopPurchases = {};
   t.zoneExtraCosts = {};
   t.freedSlotCosts = {};
   t.reserveBought = 0;
@@ -750,26 +766,56 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   return t;
 }
 
-/** Take an Emergency Credit card during the sync screen (max 2 per sync). */
-export function takeSyncCreditCard(s: GameState): GameState {
-  if (s.syncCreditCardsTaken >= 2) return s;
-  const card = { ...CREDIT_CARD_DEF, id: `credit_${Date.now()}` };
-  let t = addToDiscard(card).fn(s);
-  t.syncCreditCardsTaken++;
-  return t;
+/**
+ * Purchase a sync shop item, optionally targeting a card (for "upgrade" kind).
+ * Guards are enforced here; the UI is expected to disable unavailable items.
+ */
+export function takeSyncShopItem(
+  s: GameState,
+  itemId: string,
+  targetCardId?: string,
+): GameState {
+  const item = SYNC_SHOP.find((i) => i.id === itemId);
+  if (!item) return s;
+  if (!item.check(s)) return s;
+  const purchases = s.syncShopPurchases[itemId] ?? 0;
+  if (item.kind !== "board" && item.maxPerSync > 0 && purchases >= item.maxPerSync) return s;
+
+  let t: GameState;
+
+  if (item.kind === "budget" || item.kind === "card") {
+    t = item.apply!(s);
+  } else if (item.kind === "upgrade") {
+    if (!targetCardId) return s;
+    const ci = s.collection.findIndex((c) => c.id === targetCardId);
+    if (ci === -1) return s;
+    t = item.pay!(s);
+    const patched = item.applyToCard!(t.collection[ci]);
+    t = {
+      ...t,
+      collection: t.collection.map((c, i) => (i === ci ? patched : c)),
+      cardUpgrades: {
+        ...t.cardUpgrades,
+        [targetCardId]: [...(t.cardUpgrades[targetCardId] ?? []), itemId],
+      },
+    };
+  } else {
+    // board
+    t = item.pay!(s);
+    t = { ...t, boardUpgradeIds: [...t.boardUpgradeIds, itemId] };
+  }
+
+  return { ...t, syncShopPurchases: { ...t.syncShopPurchases, [itemId]: purchases + 1 } };
 }
 
-/** Spend 4 faction influence to take a Faction Support card (once per faction per sync). */
-export function takeSyncFactionCard(
-  s: GameState,
-  faction: "corp" | "local" | "explorer",
-): GameState {
-  const fk = faction === "corp" ? "corpInf" : faction === "local" ? "localInf" : "explorerInf";
-  if (s[fk] < 4) return s;
-  let t: GameState = { ...s, [fk]: s[fk] - 4 };
-  const card = createFactionSupportCard(faction);
-  t = addToDiscard(card).fn(t);
-  return t;
+/** Refund the most recent Credit Budget purchase (budget kind only). */
+export function refundSyncShopItem(s: GameState, itemId: string): GameState {
+  const item = SYNC_SHOP.find((i) => i.id === itemId);
+  if (!item || item.kind !== "budget" || !item.refund) return s;
+  const purchases = s.syncShopPurchases[itemId] ?? 0;
+  if (purchases === 0) return s;
+  const t = item.refund(s);
+  return { ...t, syncShopPurchases: { ...t.syncShopPurchases, [itemId]: purchases - 1 } };
 }
 
 /**
@@ -797,6 +843,7 @@ export function buyCard(s: GameState, id: string): GameState {
     t.collection = [...t.collection, bought];
     t.market = t.market.filter((_, j) => j !== i);
     t.log = [...t.log, `⊕ ${c.name} (${c.rc}R)`];
+    track({ kind: "market_bought", cycle: t.cycle, card: c.name, cardId: c.id, rc: c.rc });
   }
   return t;
 }

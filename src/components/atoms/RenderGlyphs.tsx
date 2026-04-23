@@ -53,7 +53,8 @@ export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
           const inf = parseInf(code);
           if (inf) {
             const meta = FACTION_META[inf.faction];
-            const tipText = `${inf.mode === "gain" ? "Gain" : "Spend"} ${meta.name} influence — ${meta.desc}`;
+            const showN = n !== undefined && n > 1;
+            const tipText = `${inf.mode === "gain" ? "Gain" : "Spend"} ${n ?? 1} ${meta.name} influence — ${meta.desc}`;
             return (
               <Tip key={i} tip={tipText}>
                 <span
@@ -69,6 +70,17 @@ export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
                     mode={inf.mode}
                     size={pxSize}
                   />
+                  {showN && (
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: meta.color,
+                        fontSize: "0.9em",
+                      }}
+                    >
+                      {n}
+                    </span>
+                  )}
                 </span>
               </Tip>
             );

@@ -15,6 +15,8 @@ interface PileOverlayProps {
   cards: Card[];
   onClose: () => void;
   zoneColors?: Record<string, HexColor>;
+  onSelect?: (card: Card) => void;
+  zIndex?: number;
 }
 
 export function PileOverlay({
@@ -22,6 +24,8 @@ export function PileOverlay({
   cards,
   onClose,
   zoneColors = {},
+  onSelect,
+  zIndex = 1000,
 }: PileOverlayProps) {
   const C = usePalette();
   return (
@@ -30,7 +34,7 @@ export function PileOverlay({
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: 1000,
+        zIndex,
         background: "rgba(3,2,48,0.88)",
         backdropFilter: "blur(4px)",
         display: "flex",
@@ -106,11 +110,23 @@ export function PileOverlay({
               }}
             >
               {cards.map((c, i) => (
-                <CardComp
+                <div
                   key={c.id + "-pile-" + i}
-                  card={c}
-                  zoneColors={zoneColors}
-                />
+                  onClick={onSelect ? (e) => { e.stopPropagation(); onSelect(c); } : undefined}
+                  style={{
+                    cursor: onSelect ? "pointer" : "default",
+                    borderRadius: 10,
+                    outline: onSelect ? `2px solid transparent` : undefined,
+                    transition: "outline-color 0.15s",
+                  }}
+                  onMouseEnter={onSelect ? (e) => { (e.currentTarget as HTMLDivElement).style.outlineColor = C.pri; } : undefined}
+                  onMouseLeave={onSelect ? (e) => { (e.currentTarget as HTMLDivElement).style.outlineColor = "transparent"; } : undefined}
+                >
+                  <CardComp
+                    card={c}
+                    zoneColors={zoneColors}
+                  />
+                </div>
               ))}
             </div>
           )}
