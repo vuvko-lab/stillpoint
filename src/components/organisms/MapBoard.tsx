@@ -17,6 +17,7 @@ import type { TutHighlight } from "../../stores/ui-store";
 import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { Tip } from "../atoms/Tip";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 
@@ -193,25 +194,27 @@ export function MapBoard({
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  fontSize: fs(12),
-                  fontWeight: 700,
-                  color: zc,
-                  letterSpacing: "0.04em",
-                  textShadow: `0 1px 4px ${C.bg}`,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {(() => {
-                  const Ic = ZONE_ICONS[zone.id];
-                  return Ic ? <Ic color={zc} size="14px" /> : null;
-                })()}
-                {pos.label}
-              </span>
+              <Tip tip={zone.tip}>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontSize: fs(12),
+                    fontWeight: 700,
+                    color: zc,
+                    letterSpacing: "0.04em",
+                    textShadow: `0 1px 4px ${C.bg}`,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {(() => {
+                    const Ic = ZONE_ICONS[zone.id];
+                    return Ic ? <Ic color={zc} size="14px" /> : null;
+                  })()}
+                  {pos.label}
+                </span>
+              </Tip>
               {isFaction && (
                 <div style={{ display: "flex", gap: 2, flexWrap: "wrap", maxWidth: 120 }}>
                   {Array.from({ length: INFLUENCE_CAP }, (_, p) => {

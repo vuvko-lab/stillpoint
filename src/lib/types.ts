@@ -20,7 +20,6 @@ export interface SyncShopDef {
   id: string;
   kind: ShopKind;
   title: string;
-  desc: string;
   costLabel: string;
   rewardLabel: string;
   costGlyph: GlyphPart[];
@@ -284,7 +283,6 @@ export interface Card {
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;
-  tip: string;
 }
 
 // ── Board ──────────────────────────────────────────────────────────────
@@ -302,7 +300,6 @@ export interface Slot {
   check: StatePredicate;
   pay: StateFn;
   fx: StateFn;
-  tip: string;
   cycleMarket?: boolean;
   freeSlot?: boolean;
   unlockSlot?: boolean;

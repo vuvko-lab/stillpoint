@@ -47,12 +47,11 @@ export const ZONES: Zone[] = [
     fk: "corpInf",
     color: FC.corp,
     color0: FC0.corp,
-    tip: "Dispatch here for +1 Corporate influence. Money and authority.",
+    tip: "Dispatch here for +1 Corporate influence. Unlocks contracts and budget access.",
     slots: [
       newSlot({
         name: "File for a Budget",
         reward: addMoney(2),
-        tip: "Free action. Gain 2 Money. No cost, always available.",
       }),
       newSlot({
         name: "Research Contract",
@@ -60,7 +59,6 @@ export const ZONES: Zone[] = [
         gate: hasInf("corpInf", 2),
         gateLabel: `Corp ≥ 2`,
         reward: pipe(addMoney(7), addActions(1)),
-        tip: `Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ 2.`,
       }),
       newSlot({
         name: "Look for Sponsorship",
@@ -68,7 +66,6 @@ export const ZONES: Zone[] = [
         gate: hasInf("corpInf", 5),
         gateLabel: "Corp ≥ 5",
         reward: pipe(addMoney(8), addParts(2)),
-        tip: "",
       }),
     ],
   },
@@ -80,12 +77,11 @@ export const ZONES: Zone[] = [
     fk: "localInf",
     color: FC.local,
     color0: FC0.local,
-    tip: "Dispatch here for +1 Local influence. Community and scrap.",
+    tip: "Dispatch here for +1 Local influence. Community ties and resource recovery.",
     slots: [
       newSlot({
         name: "Community Aid",
         reward: pipe(addScrap(1), cycleMarket()),
-        tip: "Free. Gain 1 Scrap and cycle a market card (choose 1 to refresh).",
       }),
       newSlot({
         name: "Local Provider",
@@ -93,7 +89,6 @@ export const ZONES: Zone[] = [
         gate: hasInf("localInf", 3),
         gateLabel: `Local ≥ 3`,
         reward: pipe(addScrap(3), addReq(2)),
-        tip: `Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ 3.`,
       }),
       // newSlot({
       //   name: "",
@@ -108,12 +103,11 @@ export const ZONES: Zone[] = [
     fk: "explorerInf",
     color: FC.explore,
     color0: FC0.explore,
-    tip: "Dispatch here for +1 Explorer influence. Research and card draw.",
+    tip: "Dispatch here for +1 Explorer influence. Science teams. Field data and deck cycling.",
     slots: [
       newSlot({
         name: "Field Research",
         reward: pipe(cycleMarket(), draw(1)),
-        tip: "Cycle a market card (choose 1 to refresh) then draw 1 card.",
       }),
       newSlot({
         name: "Deep Analysis",
@@ -121,7 +115,6 @@ export const ZONES: Zone[] = [
         gate: hasInf("explorerInf", 2),
         gateLabel: `Exp ≥ 2`,
         reward: pipe(draw(2), burn(1)),
-        tip: `Spend 1 Tech. Draw 2 cards, then choose one card from your collection to permanently remove. Requires Explorer ≥ 2.`,
       }),
     ],
   },
@@ -131,24 +124,21 @@ export const ZONES: Zone[] = [
     icon: "🏪",
     type: "common",
     color: C.pri,
-    tip: "Public economy. Anyone can walk in. Time and money.",
+    tip: "Trade hub. Money, parts, and occasional tech finds.",
     slots: [
       newSlot({
         name: "Browse",
         reward: pipe(addMoney(1), addParts(1)),
-        tip: "Gain 1 Money and 1 Part. Reliable early-game action.",
       }),
       newSlot({
         name: "Bargain Bin",
         cost: guard(hasMoney(2), payMoney(2), { gateLabel: "2 M" }),
         reward: pipe(addScrap(3), addReq(1)),
-        tip: "Spend 2 Money for 3 Scrap and 1 Req. Good Scrap source.",
       }),
       newSlot({
         name: "Premium Stock",
         cost: guard(hasMoney(5), payMoney(5), { gateLabel: "5 M" }),
         reward: pipe(addTech(1), draw(2)),
-        tip: "Spend 5 Money for 1 Tech and draw 2 cards. Expensive but powerful.",
       }),
     ],
   },
@@ -158,18 +148,16 @@ export const ZONES: Zone[] = [
     icon: "🤝",
     type: "common",
     color: C.pri,
-    tip: "Hidden economy. Favors and back channels.",
+    tip: "Network contacts. Scrap, Req, and card draw.",
     slots: [
       newSlot({
         name: "Ask Around",
         reward: pipe(addScrap(1), addReq(1)),
-        tip: "Gain 1 Scrap and 1 Req. Safe, flexible action.",
       }),
       newSlot({
         name: "Pull Strings",
         cost: guard(hasParts(2), payParts(2), { gateLabel: "2 P" }),
         reward: pipe(draw(1), addMoney(4)),
-        tip: "Spend 2 Parts. Draw 1 card to hand and gain 4 Money.",
       }),
     ],
   },
@@ -179,13 +167,12 @@ export const ZONES: Zone[] = [
     icon: "⚒",
     type: "special",
     color: C.dim,
-    tip: "Crew only. Convert raw materials into refined ones.",
+    tip: "Crew only. Convert Scrap into Parts.",
     slots: [
       newSlot({
         name: "Fabricate",
         cost: guard(hasScrap(3), payScrap(3), { gateLabel: "3 S" }),
         reward: addParts(4),
-        tip: "Spend 3 Scrap to gain 4 Part.",
       }),
     ],
   },
@@ -195,7 +182,7 @@ export const ZONES: Zone[] = [
     icon: "⚓",
     type: "docks",
     color: C.pri,
-    tip: "Universal access. Every card can dispatch here. Jobs are drawn from the deck each cycle — dispatch onto one to advance it, complete it to claim its reward.",
+    tip: "Complete dock jobs to earn Req and resources.",
     slots: [],
   },
 ];

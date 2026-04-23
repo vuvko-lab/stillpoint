@@ -12,25 +12,15 @@ import {
   FACTION_META,
   IconInfluence,
   RESOURCE_ICONS,
-  type FactionKey,
 } from "./icons";
 import type { GlyphPart } from "../../lib/types";
+import { parseInf } from "../../lib/glyph-utils";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "./Tip";
 
 interface RenderGlyphsProps {
   parts: GlyphPart[] | null | undefined;
   size?: string | number;
-}
-
-/** Parse a 2-char influence code like "corp+" → {faction, mode}. */
-function parseInf(
-  code: string,
-): { faction: FactionKey; mode: "gain" | "spend" } | null {
-  if (!code.endsWith("+") && !code.endsWith("-")) return null;
-  const faction = code.slice(0, -1) as FactionKey;
-  if (!(faction in FACTION_META)) return null;
-  return { faction, mode: code.endsWith("+") ? "gain" : "spend" };
 }
 
 export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {

@@ -62,7 +62,6 @@ export interface NewCardInput {
   accent: HexColor;
   dispatch: DispatchSpec;
   log: Effect;
-  tip: string;
   /** Override the auto-derived dispatch glyph — use for arrow-joined labels. */
   disp?: GlyphPart[];
   /** Override the auto-derived log glyph. `null` suppresses the badge. */
@@ -80,7 +79,6 @@ export function newCard(input: NewCardInput): Card {
     accent,
     dispatch,
     log,
-    tip,
     disp: dispOverride,
     logE: logEOverride,
   } = input;
@@ -162,7 +160,6 @@ export function newCard(input: NewCardInput): Card {
     logE,
     logFn: log.fn,
     accent,
-    tip,
   };
   if (title !== undefined) card.title = title;
   if (dispatchOptional) card.dispatchOptional = true;
@@ -199,11 +196,10 @@ export interface NewSlotInput {
   gate?: StatePredicate;
   gateLabel?: string;
   reward: Effect;
-  tip: string;
 }
 
 export function newSlot(input: NewSlotInput): Slot {
-  const { name, cost, gate, gateLabel, reward, tip } = input;
+  const { name, cost, gate, gateLabel, reward } = input;
   const costCheck = cost?.check ?? always;
   const extraGate = gate ?? always;
   const check: StatePredicate = (s) => costCheck(s) && extraGate(s);
@@ -223,7 +219,6 @@ export function newSlot(input: NewSlotInput): Slot {
     check,
     pay,
     fx: reward.fn,
-    tip,
   };
   if (gateLabel) slot.gate = gateLabel;
   if (cycleMarket) slot.cycleMarket = true;

@@ -5,7 +5,6 @@
  * (player picks a target card), and permanent board upgrades.
  */
 
-import * as Tooltip from "@radix-ui/react-tooltip";
 import { useMemo, useState } from "react";
 import { calcOH } from "../../lib/deck";
 import { SYNC_SHOP } from "../../lib/sync-shop";
@@ -14,6 +13,7 @@ import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { SURVIVAL_CONFIG } from "../../lib/sync-events";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { Tip } from "../atoms/Tip";
 import { CardComp } from "../molecules/CardComp";
 import { CardTooltip } from "../molecules/CardTooltip";
 import { PileOverlay } from "./PileOverlay";
@@ -72,51 +72,38 @@ function ShopBtn({
   );
 }
 
+function CardPreviewBody({ card, zoneColors }: { card: Card; zoneColors: Record<string, string> }) {
+  return (
+    <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ flexShrink: 0 }}>
+        <CardComp card={card} zoneColors={zoneColors} />
+      </div>
+      <div style={{ width: 300, overflowY: "auto", maxHeight: 400 }}>
+        <CardTooltip card={card} zoneColors={zoneColors} />
+      </div>
+    </div>
+  );
+}
+
 function CardNameLink({ card }: { card: Card }) {
   const C = usePalette();
   const zoneColors = useSettingsStore((x) => x.zoneColors);
   return (
-    <Tooltip.Root delayDuration={80}>
-      <Tooltip.Trigger asChild>
-        <span
-          style={{
-            color: C.pri,
-            textDecoration: "underline",
-            textDecorationColor: C.pri + "77",
-            fontSize: "inherit",
-            fontFamily: "inherit",
-            fontWeight: 600,
-            cursor: "default",
-          }}
-        >
-          {card.name}
-        </span>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          side="top"
-          sideOffset={6}
-          style={{
-            display: "flex",
-            gap: 12,
-            background: C.bg2,
-            border: `1px solid ${C.pri}55`,
-            borderRadius: 8,
-            padding: 12,
-            zIndex: 2000,
-            boxShadow: `0 8px 32px ${C.bg}cc`,
-          }}
-        >
-          <div style={{ flexShrink: 0 }}>
-            <CardComp card={card} zoneColors={zoneColors} />
-          </div>
-          <div style={{ width: 300, overflowY: "auto", maxHeight: 400 }}>
-            <CardTooltip card={card} zoneColors={zoneColors} />
-          </div>
-          <Tooltip.Arrow style={{ fill: C.bg2 }} />
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <Tip tip={<CardPreviewBody card={card} zoneColors={zoneColors} />} maxWidth={620}>
+      <span
+        style={{
+          color: C.pri,
+          textDecoration: "underline",
+          textDecorationColor: C.pri + "77",
+          fontSize: "inherit",
+          fontFamily: "inherit",
+          fontWeight: 600,
+          cursor: "default",
+        }}
+      >
+        {card.name}
+      </span>
+    </Tip>
   );
 }
 

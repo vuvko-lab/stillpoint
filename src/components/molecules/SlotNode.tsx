@@ -1,11 +1,9 @@
 /**
  * Fixed-width slot node used on the spatial map board. Left half shows
- * the cost (or gate hex), right half the reward. Hover expands a
- * verbose popover; locked slots render a translucent "🔒 Locked" pill
- * during the tutorial cycle.
+ * the cost (or gate hex), right half the reward. Hovering shows a Tip
+ * with full cost/reward descriptions; locked slots show a brief note.
  */
 
-import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { Card, GameState, Slot, Zone } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
@@ -13,6 +11,7 @@ import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
+import { Tip } from "../atoms/Tip";
 
 export const SLOT_W = 140;
 
@@ -27,6 +26,52 @@ interface SlotNodeProps {
   tutTarget?: boolean;
 }
 
+export function SlotPopoverBody({
+  slot,
+  zoneColor,
+  occupied,
+  extraCost,
+}: {
+  slot: Slot;
+  zoneColor: string;
+  occupied: string | undefined;
+  extraCost: { label: string } | undefined;
+}) {
+  const C = usePalette();
+  const hasCost = slot.costTxt && slot.costTxt !== "Free";
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ fontSize: fs(13), fontWeight: 700, color: zoneColor }}>
+        {slot.name}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: fs(12) }}>
+        {hasCost && (
+          <DescribeGlyphs
+            prefix="Pay"
+            parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
+          />
+        )}
+        {extraCost && (
+          <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600 }}>
+            + {extraCost.label} (event surcharge)
+          </div>
+        )}
+        <DescribeGlyphs prefix="Get" parts={slot.reward} />
+      </div>
+      {!!slot.gate && (
+        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: fs(10), fontWeight: 600, color: C.err1 }}>
+          <GateHex gate={slot.gate} /> <span>Requires: {slot.gate}</span>
+        </div>
+      )}
+      {occupied && (
+        <div style={{ fontSize: fs(11), color: zoneColor }}>
+          Dispatched: {occupied}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SlotNode({
   zone,
   slot,
@@ -38,7 +83,6 @@ export function SlotNode({
   tutTarget = false,
 }: SlotNodeProps) {
   const C = usePalette();
-  const [expanded, setExpanded] = useState(false);
   const sk = `${zone.id}:${slotIdx}`;
   const occupied = state.usedSlots[sk];
   const eventLocked = state.lockedSlots[sk];
@@ -61,11 +105,7 @@ export function SlotNode({
 
   if (locked) {
     return (
-      <div
-        onMouseEnter={() => setExpanded(true)}
-        onMouseLeave={() => setExpanded(false)}
-        style={{ position: "relative", zIndex: expanded ? 50 : 1 }}
-      >
+      <Tip tip={`${slot.name} — unavailable this cycle. Corporate permissions still configuring.`}>
         <div
           style={{
             width: SLOT_W,
@@ -84,50 +124,13 @@ export function SlotNode({
             🔒 Locked
           </span>
         </div>
-        {expanded && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "calc(100% + 6px)",
-              transform: "translateX(-50%)",
-              minWidth: 180,
-              padding: "8px 12px",
-              borderRadius: 8,
-              background: C.bg1 + "f8",
-              border: `1px solid ${C.bd}55`,
-              backdropFilter: "blur(8px)",
-              boxShadow: `0 8px 24px ${C.bg}cc`,
-              zIndex: 60,
-              pointerEvents: "none",
-            }}
-          >
-            <div
-              style={{
-                fontSize: fs(12),
-                fontWeight: 700,
-                color: C.muted,
-                marginBottom: 3,
-              }}
-            >
-              {slot.name}
-            </div>
-            <div style={{ fontSize: fs(11), color: C.muted, fontStyle: "italic" }}>
-              Unavailable this cycle. Corporate permissions still configuring.
-            </div>
-          </div>
-        )}
-      </div>
+      </Tip>
     );
   }
 
   if (eventLocked) {
     return (
-      <div
-        onMouseEnter={() => setExpanded(true)}
-        onMouseLeave={() => setExpanded(false)}
-        style={{ position: "relative", zIndex: expanded ? 50 : 1 }}
-      >
+      <Tip tip={`${slot.name} — ${eventLocked}: slot restricted until next sync.`}>
         <div
           style={{
             width: SLOT_W,
@@ -146,33 +149,7 @@ export function SlotNode({
             🔒 {eventLocked}
           </span>
         </div>
-        {expanded && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "calc(100% + 6px)",
-              transform: "translateX(-50%)",
-              minWidth: 180,
-              padding: "8px 12px",
-              borderRadius: 8,
-              background: C.bg1 + "f8",
-              border: `1px solid ${C.bd}55`,
-              backdropFilter: "blur(8px)",
-              boxShadow: `0 8px 24px ${C.bg}cc`,
-              zIndex: 60,
-              pointerEvents: "none",
-            }}
-          >
-            <div style={{ fontSize: fs(12), fontWeight: 700, color: C.err1, marginBottom: 3 }}>
-              {slot.name}
-            </div>
-            <div style={{ fontSize: fs(11), color: C.muted, fontStyle: "italic" }}>
-              {eventLocked}: slot restricted until next sync.
-            </div>
-          </div>
-        )}
-      </div>
+      </Tip>
     );
   }
 
@@ -192,167 +169,105 @@ export function SlotNode({
     ["--tut-color" as keyof CSSProperties]: zc,
   } as CSSProperties;
 
+  const popover = (
+    <SlotPopoverBody
+      slot={slot}
+      zoneColor={zc}
+      occupied={occupied}
+      extraCost={extraCost}
+    />
+  );
+
   return (
-    <div
-      data-testid={`slot-${zone.id}-${slotIdx}`}
-      data-slot-occupied={occupied ? "true" : "false"}
-      data-slot-ok={ok ? "true" : "false"}
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={() => setExpanded(false)}
-      onClick={() => (ok || tutTarget) && onPlace(zone.id, slotIdx)}
-      style={{
-        position: "relative",
-        cursor: ok || tutTarget ? "pointer" : "default",
-        zIndex: tutTarget ? 810 : expanded ? 50 : 1,
-      }}
-    >
-      <div className={tutTarget ? "tut-glow" : ""} style={nodeStyle}>
-        {occupied ? (
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: fs(12),
-              fontWeight: 700,
-              color: zc,
-            }}
-          >
-            ✓ {occupied}
-          </div>
-        ) : (
-          <>
-            {hasGate && (
-              <div
-                style={{
-                  width: 30,
-                  height: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: "#d94a4a44",
-                  borderRight: `1px solid ${C.bd}33`,
-                  flexShrink: 0,
-                }}
-              >
-                <GateHex gate={slot.gate} />
-              </div>
-            )}
-            <div
-              style={{
-                minWidth: 38,
-                padding: "0 4px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 2,
-                height: "100%",
-                borderRight: `1px solid ${C.bd}33`,
-                fontSize: fs(12),
-                fontWeight: 700,
-                background: hasCost || extraCost ? "#e8944a28" : "transparent",
-              }}
-            >
-              {hasCost && (
-                <RenderGlyphs
-                  parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
-                />
-              )}
-              {extraCost && (
-                <span style={{ fontSize: fs(10), color: "#e8944a", fontWeight: 700 }}>
-                  +{extraCost.label}
-                </span>
-              )}
-            </div>
+    <Tip tip={popover} wide>
+      <div
+        data-testid={`slot-${zone.id}-${slotIdx}`}
+        data-slot-occupied={occupied ? "true" : "false"}
+        data-slot-ok={ok ? "true" : "false"}
+        onClick={() => (ok || tutTarget) && onPlace(zone.id, slotIdx)}
+        style={{
+          position: "relative",
+          cursor: ok || tutTarget ? "pointer" : "default",
+          zIndex: tutTarget ? 810 : 1,
+        }}
+      >
+        <div className={tutTarget ? "tut-glow" : ""} style={nodeStyle}>
+          {occupied ? (
             <div
               style={{
                 flex: 1,
-                padding: "0 6px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 2,
                 fontSize: fs(12),
                 fontWeight: 700,
+                color: zc,
               }}
             >
-              <RenderGlyphs parts={slot.reward} />
+              ✓ {occupied}
             </div>
-          </>
-        )}
-      </div>
-      {expanded && (
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "calc(100% + 6px)",
-            transform: "translateX(-50%)",
-            minWidth: 220,
-            padding: "8px 12px",
-            borderRadius: 8,
-            background: C.bg1 + "f8",
-            border: `1px solid ${zc}55`,
-            backdropFilter: "blur(8px)",
-            boxShadow: `0 8px 24px ${C.bg}cc`,
-            zIndex: 60,
-            pointerEvents: "none",
-          }}
-        >
-          <div
-            style={{
-              fontSize: fs(13),
-              fontWeight: 700,
-              color: zc,
-              marginBottom: 6,
-            }}
-          >
-            {slot.name}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-              fontSize: fs(12),
-            }}
-          >
-            {hasCost && (
-              <DescribeGlyphs
-                prefix="Pay"
-                parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
-              />
-            )}
-            {extraCost && (
-              <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600 }}>
-                + {extraCost.label} (event surcharge)
+          ) : (
+            <>
+              {hasGate && (
+                <div
+                  style={{
+                    width: 30,
+                    height: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: "#d94a4a44",
+                    borderRight: `1px solid ${C.bd}33`,
+                    flexShrink: 0,
+                  }}
+                >
+                  <GateHex gate={slot.gate} />
+                </div>
+              )}
+              <div
+                style={{
+                  minWidth: 38,
+                  padding: "0 4px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 2,
+                  height: "100%",
+                  borderRight: `1px solid ${C.bd}33`,
+                  fontSize: fs(12),
+                  fontWeight: 700,
+                  background: hasCost || extraCost ? "#e8944a28" : "transparent",
+                }}
+              >
+                {hasCost && (
+                  <RenderGlyphs
+                    parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
+                  />
+                )}
+                {extraCost && (
+                  <span style={{ fontSize: fs(10), color: "#e8944a", fontWeight: 700 }}>
+                    +{extraCost.label}
+                  </span>
+                )}
               </div>
-            )}
-            <DescribeGlyphs prefix="Get" parts={slot.reward} />
-          </div>
-          {hasGate && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                fontSize: fs(10),
-                fontWeight: 600,
-                color: C.err1,
-                marginTop: 5,
-              }}
-            >
-              <GateHex gate={slot.gate} /> <span>Requires: {slot.gate}</span>
-            </div>
-          )}
-          {occupied && (
-            <div style={{ fontSize: fs(11), color: zc, marginTop: 4 }}>
-              Dispatched: {occupied}
-            </div>
+              <div
+                style={{
+                  flex: 1,
+                  padding: "0 6px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 2,
+                  fontSize: fs(12),
+                  fontWeight: 700,
+                }}
+              >
+                <RenderGlyphs parts={slot.reward} />
+              </div>
+            </>
           )}
         </div>
-      )}
-    </div>
+      </div>
+    </Tip>
   );
 }

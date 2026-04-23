@@ -13,6 +13,7 @@ import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
+import { SlotPopoverBody } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
@@ -89,22 +90,24 @@ export function ZonePanel({
               marginBottom: 2,
             }}
           >
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: fs(15),
-                fontWeight: 700,
-                color: zc,
-              }}
-            >
-              {(() => {
-                const Ic = ZONE_ICONS[zone.id];
-                return Ic ? <Ic color={zc} size="16px" /> : null;
-              })()}
-              {zone.name}
-            </span>
+            <Tip tip={zone.tip}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: fs(15),
+                  fontWeight: 700,
+                  color: zc,
+                }}
+              >
+                {(() => {
+                  const Ic = ZONE_ICONS[zone.id];
+                  return Ic ? <Ic color={zc} size="16px" /> : null;
+                })()}
+                {zone.name}
+              </span>
+            </Tip>
             <ZoneColorPicker
               zoneId={zone.id}
               currentColor={zc}
@@ -194,7 +197,7 @@ export function ZonePanel({
             }
 
             return (
-              <Tip key={i} block tip={sl.tip}>
+              <Tip key={i} block tip={<SlotPopoverBody slot={sl} zoneColor={zc} occupied={occupied} extraCost={state.zoneExtraCosts[zone.id]} />} wide>
                 <div
                   onClick={() => ok && onPlace(zone.id, i)}
                   style={{

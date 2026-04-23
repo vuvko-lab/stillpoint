@@ -22,6 +22,7 @@ import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardArt } from "../atoms/CardArt";
 import { ZONE_ICONS } from "../atoms/icons";
+import { ZONES } from "../../lib/game-data";
 import { CardTooltip } from "./CardTooltip";
 
 export const CARD_W = 200;
@@ -233,8 +234,9 @@ export function CardComp({
             {zones.map((z) => {
               const zc = zoneColors[z] || "#888";
               const Ic = ZONE_ICONS[z];
+              const zoneName = ZONES.find((zn) => zn.id === z)?.name ?? z;
               return (
-                <Tip key={z} tip={`Zone: ${z}`}>
+                <Tip key={z} tip={`Zone: ${zoneName}`}>
                   <div
                     style={{
                       width: 20,

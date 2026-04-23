@@ -279,7 +279,7 @@ export function RightPanel({
         const { cost: dispCost, reward: dispReward } = splitOnArrow(c.disp);
         const hasCost = dispCost.length > 0;
         return (
-          <Tip key={c.id} block tip={c.tip}>
+          <Tip key={c.id} block>
             <div
               data-testid={`market-card-${c.id}`}
               data-market-ok={canBuy && affordable ? "true" : "false"}

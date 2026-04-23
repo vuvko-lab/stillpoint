@@ -9,6 +9,7 @@ interface TipProps {
   style?: CSSProperties;
   block?: boolean;
   wide?: boolean;
+  maxWidth?: number;
 }
 
 export function Tip({
@@ -17,6 +18,7 @@ export function Tip({
   style = {},
   block = false,
   wide = false,
+  maxWidth,
 }: TipProps) {
   const C = usePalette();
 
@@ -51,7 +53,7 @@ export function Tip({
             border: `1px solid ${C.pri}55`,
             color: C.pri5,
             boxShadow: `0 4px 16px ${C.bg}cc`,
-            maxWidth: wide ? 340 : 260,
+            maxWidth: maxWidth ?? (wide ? 340 : 260),
             zIndex: 2000,
           }}
         >

@@ -18,21 +18,13 @@ import {
   type FactionKey,
   type IconEntry,
 } from "../atoms/icons";
+import { parseInf } from "../../lib/glyph-utils";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 
 interface LegendRow {
   key: string;
   entry: IconEntry;
   inf?: { faction: FactionKey; mode: "gain" | "spend" };
-}
-
-function parseInf(
-  code: string,
-): { faction: FactionKey; mode: "gain" | "spend" } | null {
-  if (!code.endsWith("+") && !code.endsWith("-")) return null;
-  const faction = code.slice(0, -1) as FactionKey;
-  if (!(faction in FACTION_META)) return null;
-  return { faction, mode: code.endsWith("+") ? "gain" : "spend" };
 }
 
 /** Dedupe glyphs in source order, keep only codes we can describe. */
@@ -257,19 +249,6 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
         )}
       </Section>
 
-      {card.tip && (
-        <div
-          style={{
-            fontSize: fs(11),
-            fontStyle: "italic",
-            color: C.dim,
-            paddingTop: 6,
-            borderTop: `1px solid ${C.bd}33`,
-          }}
-        >
-          {card.tip}
-        </div>
-      )}
     </div>
   );
 }

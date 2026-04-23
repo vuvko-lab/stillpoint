@@ -170,7 +170,6 @@ function jobToSlots(job: ActiveJob): Slot[] {
         const t2 = sd.extraFn ? sd.extraFn(st) : st;
         return advanceActiveJob(t2, job.id, sd.progressPerDispatch);
       },
-      tip: job.tip,
     };
   });
 }
@@ -194,7 +193,6 @@ function jobToSlot(job: ActiveJob): Slot {
     check,
     pay,
     fx,
-    tip: job.tip,
   };
 }
 

@@ -38,7 +38,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
         LOGGED:
       </span>
       {logged.map((c, i) => (
-        <Tip key={c.id + i} tip={c.tip || `${c.name}: logged this cycle.`}>
+        <Tip key={c.id + i} tip={`${c.name}: logged this cycle.`}>
           <span
             style={{
               fontSize: fs(12),

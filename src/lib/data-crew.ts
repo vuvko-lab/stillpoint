@@ -35,7 +35,6 @@ export const CREW: Card[] = [
     accent: C.info1,
     dispatch: pipe(addParts(1), ),
     log: pipe(addScrap(1), addMoney(1), addReq(1)),
-    tip: "",
   }),
   newCard({
     id: "chen",
@@ -50,7 +49,6 @@ export const CREW: Card[] = [
     ),
     disp: [["M", 2], "=>", ["D", 2]],
     log: addReq(2),
-    tip: "",
   }),
 ];
 
@@ -65,7 +63,6 @@ const volunteerStarter = (id: string): Card =>
     dispatch: noop(),
     disp: ["—"],
     log: addInf("localInf", 1),
-    tip: "Starter. No dispatch bonus. Log grants Local influence.",
   });
 
 const automationStarter = (id: string): Card =>
@@ -79,7 +76,6 @@ const automationStarter = (id: string): Card =>
     dispatch: noop(),
     disp: ["—"],
     log: addReq(1),
-    tip: "Starter. No dispatch bonus. Log for 1 Req only.",
   });
 
 const routineStarter = (id: string): Card =>
@@ -93,7 +89,6 @@ const routineStarter = (id: string): Card =>
     dispatch: noop(),
     disp: ["—"],
     log: addReq(2),
-    tip: "Starter. No dispatch bonus. Log for 2 Req — your best Req starter.",
   });
 
 /** Starter opportunity deck dealt at game start. */
