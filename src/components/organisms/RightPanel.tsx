@@ -12,6 +12,7 @@ import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
+import { IconDocks } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 
 const COST_TINT = "#e8944a22";
@@ -77,8 +78,8 @@ export function RightPanel({
             width: "100%",
           }}
         >
-          <div style={{ fontSize: fs(15), fontWeight: 700, color: "#d45b5b" }}>
-            ⚓ Job Queue
+          <div style={{ fontSize: fs(15), fontWeight: 700, color: "#d45b5b", display: "flex", alignItems: "center", gap: 5 }}>
+            <IconDocks color="#d45b5b" size="1em" /> Job Queue
           </div>
           {s.cycle === 0 ? (
             <div

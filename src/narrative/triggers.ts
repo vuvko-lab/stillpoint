@@ -14,6 +14,10 @@ export interface NarrativeTrigger {
 
 export const NARRATIVE_TRIGGERS: NarrativeTrigger[] = [
   {
+    knot: "survival_intro",
+    trigger: (s) => s.mode === "survival" && s.cycle === 1 && s.phase === "dispatch" && s.used === 0,
+  },
+  {
     knot: "tut_intro",
     trigger: (s) => s.tutStep === 0 && s.phase === "tutorial",
   },
@@ -36,6 +40,7 @@ export const NARRATIVE_TRIGGERS: NarrativeTrigger[] = [
   {
     knot: "sync1_pass",
     trigger: (s) =>
+      s.mode === "story" &&
       s.tutStep >= 99 &&
       s.cycle === 6 &&
       s.phase === "dispatch" &&
@@ -45,6 +50,7 @@ export const NARRATIVE_TRIGGERS: NarrativeTrigger[] = [
   {
     knot: "sync1_fail",
     trigger: (s) =>
+      s.mode === "story" &&
       s.tutStep >= 99 &&
       s.cycle === 6 &&
       s.phase === "dispatch" &&

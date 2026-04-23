@@ -29,7 +29,7 @@ export const SURVIVAL_JOB_BUDGET_START = 2;
 export const SURVIVAL_JOB_BUDGET_PER_SYNC = 2;
 
 // ── Overhead Budget ────────────────────────────────────────────────────────
-export const DECK_OVERHEAD_BUDGET = 16; // REQ/sync budget before penalty risk
+export const DECK_OVERHEAD_BUDGET = 25; // REQ/sync budget before penalty risk
 
 // ── Sync Audit ─────────────────────────────────────────────────────────────
 export const SYNC_CYCLE_INTERVAL = 5;  // every N cycles

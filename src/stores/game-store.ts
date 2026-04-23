@@ -20,6 +20,8 @@ interface GameStore {
   apply: (fn: StateFn) => void;
   /** Replace state with a fresh `initState()`. */
   reset: (mode?: "story" | "survival") => void;
+  /** Replace state with a previously saved game. */
+  loadFromSave: (saved: GameState) => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -28,4 +30,6 @@ export const useGameStore = create<GameStore>((set) => ({
   apply: (fn) => set((store) => ({ state: fn(store.state) })),
   reset: (mode: "story" | "survival" = "story") =>
     set((store) => ({ state: initState(mode), resetVersion: store.resetVersion + 1 })),
+  loadFromSave: (saved: GameState) =>
+    set((store) => ({ state: saved, resetVersion: store.resetVersion + 1 })),
 }));

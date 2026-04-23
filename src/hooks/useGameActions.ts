@@ -21,8 +21,8 @@ import {
   logPhase,
   placeCard,
   resolveSyncAndAdvance,
-  takeSyncCreditCard,
-  takeSyncFactionCard,
+  takeSyncShopItem,
+  refundSyncShopItem,
 } from "../lib/game-logic";
 import { INFLUENCE_CAP } from "../lib/game-config";
 import type { Card, GameState } from "../lib/types";
@@ -39,8 +39,8 @@ export interface GameActions {
   doLog: () => void;
   doEnd: () => void;
   doResolveSync: () => void;
-  doTakeSyncCreditCard: () => void;
-  doTakeSyncFactionCard: (faction: FactionKey) => void;
+  doTakeSyncShopItem: (itemId: string, targetCardId?: string) => void;
+  doRefundSyncShopItem: (itemId: string) => void;
   doBuy: (id: string) => void;
   doDock: () => void;
   doFaction: (f: FactionKey) => void;
@@ -175,13 +175,13 @@ export function useGameActions(): GameActions {
     [narrative, setS],
   );
 
-  const doTakeSyncCreditCard = useCallback(
-    () => { setS((p) => takeSyncCreditCard(p)); },
+  const doTakeSyncShopItem = useCallback(
+    (itemId: string, targetCardId?: string) => { setS((p) => takeSyncShopItem(p, itemId, targetCardId)); },
     [setS],
   );
 
-  const doTakeSyncFactionCard = useCallback(
-    (faction: FactionKey) => { setS((p) => takeSyncFactionCard(p, faction)); },
+  const doRefundSyncShopItem = useCallback(
+    (itemId: string) => { setS((p) => refundSyncShopItem(p, itemId)); },
     [setS],
   );
 
@@ -272,8 +272,8 @@ export function useGameActions(): GameActions {
     doLog,
     doEnd,
     doResolveSync,
-    doTakeSyncCreditCard,
-    doTakeSyncFactionCard,
+    doTakeSyncShopItem,
+    doRefundSyncShopItem,
     doBuy,
     doDock,
     doFaction,

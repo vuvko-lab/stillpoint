@@ -17,6 +17,7 @@ import {
   addReq,
   addScrap,
   addTech,
+  and,
   guard,
   hasMoney,
   hasParts,
@@ -29,7 +30,7 @@ import {
   pipe,
 } from "./effects";
 import type { Effect, GuardedEffect } from "./effects";
-import type { GameState, GlyphPart, Job, JobSlotDef } from "./types";
+import type { GlyphPart, Job, JobSlotDef } from "./types";
 
 export interface NewJobInput {
   id: string;
@@ -157,7 +158,7 @@ export const SRV_JOB_POOL: Job[] = [
         progressPerDispatch: 1,
       }),
       s({
-        costCheck: (st: GameState) => hasScrap(2)(st) && hasParts(2)(st),
+        costCheck: and(hasScrap(2), hasParts(2)),
         costPay: pipe(payScrap(2), payParts(2)).fn,
         costGlyph: [...glyphS(2), ...glyphP(2)],
         costLabel: "2S 2P",
@@ -184,7 +185,7 @@ export const SRV_JOB_POOL: Job[] = [
         progressPerDispatch: 1,
       }),
       s({
-        costCheck: (st: GameState) => hasScrap(2)(st) && hasMoney(1)(st),
+        costCheck: and(hasScrap(2), hasMoney(1)),
         costPay: pipe(payScrap(2), payMoney(1)).fn,
         costGlyph: [...glyphS(2), ...glyphM(1)],
         costLabel: "2S 1M",
@@ -211,7 +212,7 @@ export const SRV_JOB_POOL: Job[] = [
         progressPerDispatch: 1,
       }),
       s({
-        costCheck: (st: GameState) => hasScrap(1)(st) && hasMoney(4)(st),
+        costCheck: and(hasScrap(1), hasMoney(4)),
         costPay: pipe(payScrap(1), payMoney(4)).fn,
         costGlyph: [...glyphS(1), ...glyphM(4)],
         costLabel: "1S 4M",
@@ -258,14 +259,14 @@ export const SRV_JOB_POOL: Job[] = [
     tip: "Build station hardware. 8 progress to complete; pays 3M + 2 Tech.",
     jobSlots: [
       s({
-        costCheck: (st: GameState) => hasScrap(1)(st) && hasParts(1)(st),
+        costCheck: and(hasScrap(1), hasParts(1)),
         costPay: pipe(payScrap(1), payParts(1)).fn,
         costGlyph: [...glyphS(1), ...glyphP(1)],
         costLabel: "1S 1P",
         progressPerDispatch: 1,
       }),
       s({
-        costCheck: (st: GameState) => hasScrap(5)(st) && hasParts(4)(st),
+        costCheck: and(hasScrap(5), hasParts(4)),
         costPay: pipe(payScrap(5), payParts(4)).fn,
         costGlyph: [...glyphS(5), ...glyphP(4)],
         costLabel: "5S 4P",
@@ -333,7 +334,7 @@ export const SRV_JOB_POOL: Job[] = [
         extraGlyph: glyphS(4),
       }),
       s({
-        costCheck: (st: GameState) => hasMoney(6)(st) && hasScrap(2)(st),
+        costCheck: and(hasMoney(6), hasScrap(2)),
         costPay: pipe(payMoney(6), payScrap(2)).fn,
         costGlyph: [...glyphM(6), ...glyphS(2)],
         costLabel: "6M 2S",

@@ -101,6 +101,12 @@ export const addActions = (n: number): Effect => ({
   tip: `${signed(n)} Action${n === 1 ? "" : "s"}`,
 });
 
+export const addSyncBudget = (n: number): Effect => ({
+  fn: (s) => ({ ...s, syncBudgetBonus: s.syncBudgetBonus + n }),
+  glyph: ["+", n.toString(), " budget"],
+  tip: `+${n} sync budget`,
+});
+
 // ── Influence (clamped to 5) ───────────────────────────────────────────
 
 const INF_FACTION: Record<InfluenceKey, "corp" | "local" | "explore"> = {
@@ -314,6 +320,10 @@ export const hasInf =
   (key: InfluenceKey, n: number): StatePredicate =>
   (s) =>
     s[key] >= n;
+
+/** Combine multiple predicates with AND — all must pass. */
+export const and = (...checks: StatePredicate[]): StatePredicate =>
+  (s) => checks.every((c) => c(s));
 
 // ── Combinators ────────────────────────────────────────────────────────
 

@@ -9,6 +9,7 @@ import { DEFAULT_PALETTE as C } from "./colors";
 import { newCard } from "./card-builder";
 import {
   addInf,
+  addMoney,
   addParts,
   addReq,
   addScrap,
@@ -32,24 +33,24 @@ export const CREW: Card[] = [
     zones: ["market", "local", "shop", "docks"],
     rc: 5,
     accent: C.info1,
-    dispatch: addParts(1),
-    log: pipe(addScrap(1), addReq(1)),
-    tip: "Crew. Reliable mechanic. Dispatch for Parts, Log for Scrap + Req.",
+    dispatch: pipe(addParts(1), ),
+    log: pipe(addScrap(1), addMoney(1), addReq(1)),
+    tip: "",
   }),
   newCard({
     id: "chen",
     type: "CREW",
     name: "Chen",
     title: "Maintenance Lead",
-    zones: ["market", "connect", "corp", "local", "explore", "shop", "docks"],
+    zones: ["market", "connect", "corp", "explore", "shop", "docks"],
     rc: 5,
     accent: C.ok1,
     dispatch: optional(
-      guard(hasMoney(2), pipe(payMoney(2), draw(1)), { gateLabel: "2 M" }),
+      guard(hasMoney(2), pipe(payMoney(2), draw(2)), { gateLabel: "2 M" }),
     ),
-    disp: [["M", 2], "=>", ["D"]],
+    disp: [["M", 2], "=>", ["D", 2]],
     log: addReq(2),
-    tip: "Crew. Goes anywhere. Optionally spend 2M to draw 1 card, or just Log for 2 Req.",
+    tip: "",
   }),
 ];
 

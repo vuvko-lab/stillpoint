@@ -6,6 +6,7 @@
  */
 
 import type { GameState } from "./types";
+import { track } from "./analytics";
 
 /**
  * Draw `n` cards from `state.deck` into `state.hand`, reshuffling the
@@ -57,6 +58,7 @@ export function cycleMarketCard(
   state: GameState,
   marketIndex: number,
 ): GameState {
+  const removed = state.market[marketIndex];
   const newMarket = state.market.filter((_, i) => i !== marketIndex);
   const newMarketDeck = [...state.marketDeck];
   let replacement: any = null;
@@ -65,6 +67,8 @@ export function cycleMarketCard(
     const popped = newMarketDeck.pop();
     replacement = popped ? { ...popped } : null;
   }
+
+  if (removed) track({ kind: "market_discarded", cycle: state.cycle, card: removed.name, cardId: removed.id });
 
   return {
     ...state,

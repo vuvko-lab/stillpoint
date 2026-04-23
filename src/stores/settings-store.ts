@@ -23,11 +23,11 @@ export type PanelAnim = "slide" | "faderise" | "curtain";
 
 /** Starting accent color for each zone. Users can edit these via the picker. */
 export const DEFAULT_ZONE_COLORS: Record<string, HexColor> = {
-  corp: "#d7ac61",
-  local: "#47d5a6",
+  corp: "#FFA348",
+  local: "#57E389",
   explore: "#a86dd9",
-  market: "#e8944a",
-  connect: "#a86dd9",
+  market: "#62A0EA",
+  connect: "#F6F5F4",
   shop: "#8ba85c",
   docks: "#d45b5b",
 };

@@ -27,6 +27,17 @@ function arm_voss_spotlight()
 function tut_voss_done_continue()
 function tut_sync_complete()
 
+beat survival_intro
+  title("Assignment Briefing")
+  corporate_relay: You are a new middle manager for a remote dock and supply station — DS-4 Stillpoint, on the Helene moon in Saturn's Trojan cluster.
+  corporate_relay: Your goal is to survive the ever-increasing demands for dock jobs and the random events that come with running a station at the edge of the network.
+  corporate_relay: Be aware of your budget constraints. They can bite you as hard as a failed task.
+  corporate_relay: After three strikes from the upper management you will be fired.
+  corporate_relay: Surviving for 30 cycles will make a strong promotion case and get you off this backwater station. Good luck.
+  choice
+    Great. Let's get to work.
+      -> .
+
 beat tut_intro
   title("Transfer Orders")
   chen: A woman in a worn maintenance jumpsuit meets you at the airlock. She doesn't smile, but there's something steady in the way she looks at you.

@@ -10,7 +10,6 @@
  */
 
 import { DEFAULT_PALETTE as C, FC, FC0 } from "./colors";
-import { GATED_SLOT_REQUIREMENTS } from "./game-config";
 import { newSlot } from "./card-builder";
 import {
   addActions,
@@ -19,6 +18,7 @@ import {
   addReq,
   addScrap,
   addTech,
+  and,
   burn,
   cycleMarket,
   draw,
@@ -33,6 +33,7 @@ import {
   payScrap,
   payTech,
   pipe,
+  spendInf,
 } from "./effects";
 import type { Zone } from "./types";
 
@@ -49,17 +50,25 @@ export const ZONES: Zone[] = [
     tip: "Dispatch here for +1 Corporate influence. Money and authority.",
     slots: [
       newSlot({
-        name: "File Report",
+        name: "File for a Budget",
         reward: addMoney(2),
         tip: "Free action. Gain 2 Money. No cost, always available.",
       }),
       newSlot({
-        name: "Executive Contract",
+        name: "Research Contract",
         cost: guard(hasTech(2), payTech(2), { gateLabel: "2 T" }),
-        gate: hasInf("corpInf", GATED_SLOT_REQUIREMENTS.corpInf),
-        gateLabel: `Corp ≥ ${GATED_SLOT_REQUIREMENTS.corpInf}`,
+        gate: hasInf("corpInf", 2),
+        gateLabel: `Corp ≥ 2`,
         reward: pipe(addMoney(7), addActions(1)),
-        tip: `Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ ${GATED_SLOT_REQUIREMENTS.corpInf}.`,
+        tip: `Spend 2 Tech for massive payout: 7 Money + extra dispatch action this turn. Requires Corporate influence ≥ 2.`,
+      }),
+      newSlot({
+        name: "Look for Sponsorship",
+        cost: guard(and(hasMoney(4), hasInf("corpInf", 2)), pipe(payMoney(4), spendInf("corpInf", 2))),
+        gate: hasInf("corpInf", 5),
+        gateLabel: "Corp ≥ 5",
+        reward: pipe(addMoney(8), addParts(2)),
+        tip: "",
       }),
     ],
   },
@@ -79,13 +88,16 @@ export const ZONES: Zone[] = [
         tip: "Free. Gain 1 Scrap and cycle a market card (choose 1 to refresh).",
       }),
       newSlot({
-        name: "Elder Council",
+        name: "Local Provider",
         cost: guard(hasParts(1), payParts(1), { gateLabel: "1 P" }),
-        gate: hasInf("localInf", GATED_SLOT_REQUIREMENTS.localInf),
-        gateLabel: `Local ≥ ${GATED_SLOT_REQUIREMENTS.localInf}`,
+        gate: hasInf("localInf", 3),
+        gateLabel: `Local ≥ 3`,
         reward: pipe(addScrap(3), addReq(2)),
-        tip: `Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ ${GATED_SLOT_REQUIREMENTS.localInf}.`,
+        tip: `Spend 1 Part for 3 Scrap and 2 Req. Requires Local influence ≥ 3.`,
       }),
+      // newSlot({
+      //   name: "",
+      // }),
     ],
   },
   {
@@ -101,15 +113,15 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Field Research",
         reward: pipe(cycleMarket(), draw(1)),
-        tip: "Free. Cycle a market card (choose 1 to refresh) then draw 1 card.",
+        tip: "Cycle a market card (choose 1 to refresh) then draw 1 card.",
       }),
       newSlot({
         name: "Deep Analysis",
-        cost: guard(hasTech(3), payTech(3), { gateLabel: "3 T" }),
-        gate: hasInf("explorerInf", GATED_SLOT_REQUIREMENTS.explorerInf),
-        gateLabel: `Exp ≥ ${GATED_SLOT_REQUIREMENTS.explorerInf}`,
+        cost: guard(hasTech(1), payTech(1), { gateLabel: "1 T" }),
+        gate: hasInf("explorerInf", 2),
+        gateLabel: `Exp ≥ 2`,
         reward: pipe(draw(2), burn(1)),
-        tip: `Spend 3 Tech. Draw 2 cards, then choose one card from your collection to permanently remove. Deck thinning + refill. Requires Explorer ≥ ${GATED_SLOT_REQUIREMENTS.explorerInf}.`,
+        tip: `Spend 1 Tech. Draw 2 cards, then choose one card from your collection to permanently remove. Requires Explorer ≥ 2.`,
       }),
     ],
   },
@@ -124,7 +136,7 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Browse",
         reward: pipe(addMoney(1), addParts(1)),
-        tip: "Free. Gain 1 Money and 1 Part. Reliable early-game action.",
+        tip: "Gain 1 Money and 1 Part. Reliable early-game action.",
       }),
       newSlot({
         name: "Bargain Bin",
@@ -151,13 +163,13 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Ask Around",
         reward: pipe(addScrap(1), addReq(1)),
-        tip: "Free. Gain 1 Scrap and 1 Req. Safe, flexible action.",
+        tip: "Gain 1 Scrap and 1 Req. Safe, flexible action.",
       }),
       newSlot({
         name: "Pull Strings",
         cost: guard(hasParts(2), payParts(2), { gateLabel: "2 P" }),
-        reward: pipe(draw(1), addMoney(2)),
-        tip: "Spend 2 Parts. Draw 1 card to hand and gain 2 Money.",
+        reward: pipe(draw(1), addMoney(4)),
+        tip: "Spend 2 Parts. Draw 1 card to hand and gain 4 Money.",
       }),
     ],
   },
@@ -171,9 +183,9 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Fabricate",
-        cost: guard(hasScrap(1), payScrap(1), { gateLabel: "1 S" }),
-        reward: addParts(1),
-        tip: "Spend 1 Scrap to gain 1 Part. Only crew cards can be dispatched here.",
+        cost: guard(hasScrap(3), payScrap(3), { gateLabel: "3 S" }),
+        reward: addParts(4),
+        tip: "Spend 3 Scrap to gain 4 Part.",
       }),
     ],
   },

@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import { fs } from "../../lib/fs";
+import { hasSave, getSaveInfo } from "../../lib/save-load";
 
 interface MainMenuProps {
   standalone: boolean;
   onStartStory: () => void;
   onStartSurvival: () => void;
   onFullRestart: () => void;
+  onContinueStory?: () => void;
+  onContinueSurvival?: () => void;
 }
 
 function MenuBtn({
@@ -50,13 +53,21 @@ function MenuBtn({
   );
 }
 
-export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRestart }: MainMenuProps) {
+export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRestart, onContinueStory, onContinueSurvival }: MainMenuProps) {
   const C = usePalette();
   const panelAnim = useSettingsStore((s) => s.panelAnim);
   const setShowConfig = useUIStore((x) => x.setShowConfig);
   const setShowCredits = useUIStore((x) => x.setShowCredits);
   const setShowAbout = useUIStore((x) => x.setShowAbout);
   const setShowMenu = useUIStore((x) => x.setShowMenu);
+
+  const [storySave, setStorySave] = useState<{ cycle: number; savedAt: number } | null>(null);
+  const [survivalSave, setSurvivalSave] = useState<{ cycle: number; savedAt: number } | null>(null);
+
+  useEffect(() => {
+    setStorySave(hasSave("story") ? getSaveInfo("story") : null);
+    setSurvivalSave(hasSave("survival") ? getSaveInfo("survival") : null);
+  }, []);
 
   const closeMenu = () => {
     if (!standalone) {
@@ -100,6 +111,21 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 0, paddingTop: 100 }}>
+          {storySave && onContinueStory && (
+            <MenuBtn
+              label={`Continue Story — Cycle ${storySave.cycle}`}
+              onClick={() => { onContinueStory(); closeMenu(); }}
+            />
+          )}
+          {survivalSave && onContinueSurvival && (
+            <MenuBtn
+              label={`Continue Survival — Cycle ${survivalSave.cycle}`}
+              onClick={() => { onContinueSurvival(); closeMenu(); }}
+            />
+          )}
+          {(storySave || survivalSave) && (
+            <div style={{ height: 1, background: C.bd + "44", margin: "4px 16px" }} />
+          )}
           <MenuBtn label="Story Mode" onClick={() => { onStartStory(); closeMenu(); }} />
           <MenuBtn label="Survival Mode" onClick={() => { onStartSurvival(); closeMenu(); }} />
           <div
