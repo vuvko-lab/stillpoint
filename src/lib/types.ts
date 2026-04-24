@@ -1,20 +1,23 @@
 /**
- * Shared TypeScript types for game data and state.
+ * Shared types for game data and state.
  *
- * No Zod schemas yet — the game data in [game-data.ts](./game-data.ts) is
- * trusted literal data defined in-repo, so runtime validation would add
- * cost without safety benefit. Zod will land in Phase 2+ at the real
- * trust boundary (localStorage save/load) where external-input
- * validation is warranted per [CLAUDE-frontend.md][1].
- *
- * [1]: ../../docs/CLAUDE-frontend.md
+ * Zod-first where it buys safety: every scalar union and pure-data shape
+ * is declared as a Zod schema and the TS type is derived via `z.infer<>`.
+ * Runtime shapes that carry functions (`Card`, `Slot`, `GameState`,
+ * `Job`, `PendingDispatch`, …) remain TS interfaces — Zod cannot
+ * meaningfully validate functions, and wrapping them in `z.custom()`
+ * would be a rubber stamp that costs iteration speed without adding
+ * safety. The real trust boundary is save/load; [./save-load.ts](./save-load.ts)
+ * owns the `SavedState` Zod schema that validates persisted data on load.
  */
 
-import type { HexColor, ResourceKey } from "./colors";
+import { z } from "zod";
+import type { HexColor } from "./colors";
 
 // ── Shop ────────────────────────────────────────────────────────────────
 
-export type ShopKind = "budget" | "card" | "upgrade" | "board";
+export const ShopKindSchema = z.enum(["budget", "card", "upgrade", "board"]);
+export type ShopKind = z.infer<typeof ShopKindSchema>;
 
 export interface SyncShopDef {
   id: string;
@@ -49,19 +52,33 @@ export interface SyncShopDef {
 // ── Glyphs ─────────────────────────────────────────────────────────────
 // Tokens rendered inside card/slot dispatch and log descriptions.
 
-export type ActionKey = "D" | "X" | "Y" | "Z" | "B" | "W" | "A" | "V";
+export const ActionKeySchema = z.enum(["D", "X", "Y", "Z", "B", "W", "A", "V"]);
+export type ActionKey = z.infer<typeof ActionKeySchema>;
 
 /** Two-char faction-influence codes — gain (`+`) or spend (`-`). */
-export type InfluenceGlyph =
-  | "corp+"
-  | "corp-"
-  | "local+"
-  | "local-"
-  | "explore+"
-  | "explore-";
+export const InfluenceGlyphSchema = z.enum([
+  "corp+",
+  "corp-",
+  "local+",
+  "local-",
+  "explore+",
+  "explore-",
+]);
+export type InfluenceGlyph = z.infer<typeof InfluenceGlyphSchema>;
+
+/**
+ * Resource keys mirrored from [./colors.ts](./colors.ts) so `GlyphTag` can
+ * be built from a single Zod union. Keep in sync with `ResourceKey` there.
+ */
+export const ResourceKeyGlyphSchema = z.enum(["S", "P", "T", "M", "R"]);
 
 /** Tag usable in a glyph tuple: a resource, an action, or a faction influence. */
-export type GlyphTag = ResourceKey | ActionKey | InfluenceGlyph;
+export const GlyphTagSchema = z.union([
+  ResourceKeyGlyphSchema,
+  ActionKeySchema,
+  InfluenceGlyphSchema,
+]);
+export type GlyphTag = z.infer<typeof GlyphTagSchema>;
 
 /**
  * A single visual fragment in a dispatch/log/reward array.
@@ -69,22 +86,41 @@ export type GlyphTag = ResourceKey | ActionKey | InfluenceGlyph;
  *  - `[ResourceKey]` — small colored resource letter (e.g. `["S"]`)
  *  - `[ActionKey]` / `[ActionKey, number]` — action icon (±count)
  *  - `["R", number]` — Requisition diamond
+ *
+ * Schema runs as mutable tuples; the runtime type is declared `readonly`
+ * so literal-array constants in [./game-data.ts](./game-data.ts) stay assignable.
  */
+export const GlyphPartSchema = z.union([
+  z.string(),
+  z.tuple([GlyphTagSchema]),
+  z.tuple([GlyphTagSchema, z.number()]),
+]);
 export type GlyphPart =
   | string
   | readonly [GlyphTag]
   | readonly [GlyphTag, number];
 
 /** A keyword tooltip definition. */
-export interface Keyword {
-  title: string;
-  color: HexColor;
-  desc: string;
-}
+export const KeywordSchema = z.object({
+  title: z.string(),
+  color: z.string(),
+  desc: z.string(),
+});
+export type Keyword = z.infer<typeof KeywordSchema>;
 
 // ── State ──────────────────────────────────────────────────────────────
 
-export type GamePhase = "tutorial" | "draw" | "dispatch" | "spending" | "sync";
+export const GamePhaseSchema = z.enum([
+  "tutorial",
+  "draw",
+  "dispatch",
+  "spending",
+  "sync",
+]);
+export type GamePhase = z.infer<typeof GamePhaseSchema>;
+
+export const GameModeSchema = z.enum(["story", "survival"]);
+export type GameMode = z.infer<typeof GameModeSchema>;
 
 export interface SyncEventDef {
   id: string;
@@ -95,12 +131,13 @@ export interface SyncEventDef {
   apply: (s: GameState) => { state: GameState; desc: string };
 }
 
-export interface AppliedSyncEvent {
-  id: string;
-  title: string;
-  desc: string;
-  cost: number;
-}
+export const AppliedSyncEventSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  desc: z.string(),
+  cost: z.number(),
+});
+export type AppliedSyncEvent = z.infer<typeof AppliedSyncEventSchema>;
 
 export interface PlacedCard {
   card: Card;
@@ -124,7 +161,7 @@ export interface GameState {
   cycle: number;
   phase: GamePhase;
   tutStep: number;
-  mode: "story" | "survival";
+  mode: GameMode;
   /**
    * Canonical list of every card the player owns — the union of crew +
    * all starters + every market card purchased. Only mutated on buy /
@@ -244,7 +281,8 @@ export interface ActiveJob extends Job {
 
 // ── Cards ──────────────────────────────────────────────────────────────
 
-export type CardType = "CREW" | "OPP";
+export const CardTypeSchema = z.enum(["CREW", "OPP"]);
+export type CardType = z.infer<typeof CardTypeSchema>;
 
 /** One of the two branches of a multi-choice dispatch (e.g. Trade Negotiation). */
 export interface DispatchOption {
@@ -288,7 +326,8 @@ export interface Card {
 
 // ── Board ──────────────────────────────────────────────────────────────
 
-export type ZoneType = "faction" | "common" | "special" | "docks";
+export const ZoneTypeSchema = z.enum(["faction", "common", "special", "docks"]);
+export type ZoneType = z.infer<typeof ZoneTypeSchema>;
 
 export interface Slot {
   name: string;
@@ -310,7 +349,8 @@ export interface Slot {
 }
 
 /** `fk` is the GameState field holding this zone's influence (factions only). */
-export type InfluenceKey = "corpInf" | "localInf" | "explorerInf";
+export const InfluenceKeySchema = z.enum(["corpInf", "localInf", "explorerInf"]);
+export type InfluenceKey = z.infer<typeof InfluenceKeySchema>;
 
 export interface Zone {
   id: string;

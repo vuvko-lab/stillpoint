@@ -39,9 +39,9 @@ export function HeaderBar({
   );
   const lockedZones = [
     ...new Set(Object.keys(s.lockedSlots).map((k) => k.split(":")[0])),
-  ].map((z) => {
-    const key = Object.keys(s.lockedSlots).find((k) => k.startsWith(`${z}:`))!;
-    return `${z.toUpperCase()}: ${s.lockedSlots[key]}`;
+  ].flatMap((z) => {
+    const key = Object.keys(s.lockedSlots).find((k) => k.startsWith(`${z}:`));
+    return key ? [`${z.toUpperCase()}: ${s.lockedSlots[key]}`] : [];
   });
   const activeEventLines = [...extraCostZones, ...lockedZones];
   const activeEventCount = activeEventLines.length;

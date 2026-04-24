@@ -4,8 +4,13 @@
  * Cards and jobs carry non-serializable functions (dispatchFn, logFn, etc.).
  * Strategy: persist only card IDs + a baseId that maps back to the template.
  * On load, clone the template and replace the id with the saved instance id.
+ *
+ * Every load path runs through [./types.ts](./types.ts) Zod schemas +
+ * the local `SavedStateSchema` below. `JSON.parse` output is validated
+ * before any field is read — no `as any`, no blind structural trust.
  */
 
+import { z } from "zod";
 import {
   CREW, OPP, MKT,
   CREDIT_CARD_DEF, SUPPLY_REQ_DEF,
@@ -15,61 +20,123 @@ import {
 } from "./game-data";
 import { SYNC_SHOP } from "./sync-shop";
 import { JOBS, SRV_JOB_POOL } from "./jobs";
-import type { Card, GameState, Job, ActiveJob } from "./types";
+import {
+  AppliedSyncEventSchema,
+  GameModeSchema,
+  GamePhaseSchema,
+  type Card,
+  type GameMode,
+  type GameState,
+  type Job,
+  type ActiveJob,
+} from "./types";
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
-export const SAVE_KEY: Record<"story" | "survival", string> = {
+export const SAVE_KEY: Record<GameMode, string> = {
   story: "stillpoint_save_story",
   survival: "stillpoint_save_survival",
 };
 
 const SAVE_VERSION = 2;
 
-// ── Internal types ─────────────────────────────────────────────────────────
+// ── Schemas ────────────────────────────────────────────────────────────────
 
-interface SavedCard { id: string; baseId: string }
-interface SavedPlaced { cardId: string; cardBaseId: string; zoneId: string; slot: string }
-interface SavedJob { id: string; progress?: number }
+const SavedCardSchema = z.object({
+  id: z.string(),
+  baseId: z.string(),
+});
+const SavedPlacedSchema = z.object({
+  cardId: z.string(),
+  cardBaseId: z.string(),
+  zoneId: z.string(),
+  slot: z.string(),
+});
+const SavedJobSchema = z.object({
+  id: z.string(),
+  progress: z.number().optional(),
+});
+const ZoneExtraCostSchema = z.object({
+  creditCost: z.number().optional(),
+  scrapCost: z.number().optional(),
+  label: z.string(),
+});
 
-interface SavedState {
-  version: number;
-  savedAt: number;
-  mode: GameState["mode"];
-  cycle: number;
-  phase: GameState["phase"];
-  tutStep: number;
-  scrap: number; parts: number; tech: number; credits: number; req: number;
-  corpInf: number; localInf: number; explorerInf: number;
-  handSize: number; energy: number; energyMax: number; used: number;
-  activeJobsMax: number; jobsCompletedThisBlock: number; syncJobTarget: number;
-  strikes: number; reserveBought: number; reserveMax: number;
-  drawnThisCycle: number; syncNumber: number; syncBudgetBase: number;
-  syncMaxEvents: number;
-  syncBudgetBonus: number;
-  syncShopPurchases: Record<string, number>;
-  cardUpgrades: Record<string, string[]>;
-  boardUpgradeIds: string[];
-  survivalJobBudgetBase: number; deckBudget: number; cycleCapLifted?: boolean;
-  usedSlots: Record<string, string>;
-  lockedSlots: Record<string, string>;
-  zoneExtraCosts: Record<string, { creditCost?: number; scrapCost?: number; label: string }>;
-  freedSlotCosts: Record<string, true>;
-  appliedSyncEvents: GameState["appliedSyncEvents"];
-  log: string[];
-  collection: SavedCard[];
-  crew: SavedCard[];
-  deck: SavedCard[];
-  hand: SavedCard[];
-  discard: SavedCard[];
-  placed: SavedPlaced[];
-  logged: SavedCard[];
-  market: SavedCard[];
-  marketDeck: SavedCard[];
-  activeJobs: SavedJob[];
-  jobsDeck: SavedJob[];
-  jobsDiscard: SavedJob[];
-}
+/** The on-disk shape. Output of `JSON.parse(localStorage[...])` flows through this. */
+const SavedStateSchema = z.object({
+  version: z.number(),
+  savedAt: z.number(),
+  mode: GameModeSchema,
+  cycle: z.number(),
+  phase: GamePhaseSchema,
+  tutStep: z.number(),
+  scrap: z.number(),
+  parts: z.number(),
+  tech: z.number(),
+  credits: z.number(),
+  req: z.number(),
+  corpInf: z.number(),
+  localInf: z.number(),
+  explorerInf: z.number(),
+  handSize: z.number(),
+  energy: z.number(),
+  energyMax: z.number(),
+  used: z.number(),
+  activeJobsMax: z.number(),
+  jobsCompletedThisBlock: z.number(),
+  syncJobTarget: z.number(),
+  strikes: z.number(),
+  reserveBought: z.number(),
+  reserveMax: z.number(),
+  drawnThisCycle: z.number(),
+  syncNumber: z.number(),
+  syncBudgetBase: z.number(),
+  syncMaxEvents: z.number(),
+  syncBudgetBonus: z.number(),
+  syncShopPurchases: z.record(z.string(), z.number()),
+  cardUpgrades: z.record(z.string(), z.array(z.string())),
+  boardUpgradeIds: z.array(z.string()),
+  survivalJobBudgetBase: z.number(),
+  deckBudget: z.number(),
+  cycleCapLifted: z.boolean().optional(),
+  usedSlots: z.record(z.string(), z.string()),
+  lockedSlots: z.record(z.string(), z.string()),
+  zoneExtraCosts: z.record(z.string(), ZoneExtraCostSchema),
+  freedSlotCosts: z.record(z.string(), z.literal(true)),
+  appliedSyncEvents: z.array(AppliedSyncEventSchema),
+  log: z.array(z.string()),
+  collection: z.array(SavedCardSchema),
+  crew: z.array(SavedCardSchema),
+  deck: z.array(SavedCardSchema),
+  hand: z.array(SavedCardSchema),
+  discard: z.array(SavedCardSchema),
+  placed: z.array(SavedPlacedSchema),
+  logged: z.array(SavedCardSchema),
+  market: z.array(SavedCardSchema),
+  marketDeck: z.array(SavedCardSchema),
+  activeJobs: z.array(SavedJobSchema),
+  jobsDeck: z.array(SavedJobSchema),
+  jobsDiscard: z.array(SavedJobSchema),
+});
+
+/**
+ * Pre-migration (v1) had `actions`/`actionsMax` instead of `energy`/`energyMax`.
+ * Keep the envelope loose so we can detect and rewrite that shape before
+ * strict validation runs.
+ */
+const PreMigrationSchema = z
+  .object({
+    version: z.number(),
+    energy: z.number().optional(),
+    energyMax: z.number().optional(),
+    actions: z.number().optional(),
+    actionsMax: z.number().optional(),
+  })
+  .passthrough();
+
+type SavedCard = z.infer<typeof SavedCardSchema>;
+type SavedJob = z.infer<typeof SavedJobSchema>;
+type SavedState = z.infer<typeof SavedStateSchema>;
 
 // ── Template registries ────────────────────────────────────────────────────
 
@@ -200,25 +267,31 @@ export function saveGame(state: GameState): void {
   }
 }
 
-export function loadGame(mode: "story" | "survival"): GameState | null {
+export function loadGame(mode: GameMode): GameState | null {
   const raw = localStorage.getItem(SAVE_KEY[mode]);
   if (!raw) return null;
 
-  let saved: SavedState;
+  let parsed: unknown;
   try {
-    saved = JSON.parse(raw) as SavedState;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }
 
-  if (saved.version !== SAVE_VERSION) return null;
+  const pre = PreMigrationSchema.safeParse(parsed);
+  if (!pre.success) return null;
+  if (pre.data.version !== SAVE_VERSION) return null;
 
-  // Migrate old saves: actions → energy
-  const migratedSaved = saved as any;
-  if (!migratedSaved.energy && migratedSaved.actions !== undefined) {
-    migratedSaved.energy = migratedSaved.actions;
-    migratedSaved.energyMax = migratedSaved.actionsMax;
+  // v1 → v2: `actions`/`actionsMax` became `energy`/`energyMax`.
+  const migrated: Record<string, unknown> = { ...pre.data };
+  if (migrated.energy === undefined && typeof migrated.actions === "number") {
+    migrated.energy = migrated.actions;
+    migrated.energyMax = migrated.actionsMax;
   }
+
+  const validated = SavedStateSchema.safeParse(migrated);
+  if (!validated.success) return null;
+  const saved: SavedState = validated.data;
 
   const cardReg = buildCardRegistry();
   const jobReg = buildJobRegistry();
@@ -234,49 +307,52 @@ export function loadGame(mode: "story" | "survival"): GameState | null {
     arr.map(dj).filter((j): j is ActiveJob => j !== null && "progress" in j);
 
   const restored: GameState = {
-    mode: migratedSaved.mode,
-    cycle: migratedSaved.cycle,
-    phase: migratedSaved.phase,
-    tutStep: migratedSaved.tutStep,
-    scrap: migratedSaved.scrap, parts: migratedSaved.parts, tech: migratedSaved.tech,
-    credits: migratedSaved.credits, req: migratedSaved.req,
-    corpInf: migratedSaved.corpInf, localInf: migratedSaved.localInf, explorerInf: migratedSaved.explorerInf,
-    handSize: migratedSaved.handSize, energy: migratedSaved.energy, energyMax: migratedSaved.energyMax,
-    used: migratedSaved.used,
-    activeJobsMax: migratedSaved.activeJobsMax,
-    jobsCompletedThisBlock: migratedSaved.jobsCompletedThisBlock,
-    syncJobTarget: migratedSaved.syncJobTarget,
-    strikes: migratedSaved.strikes,
-    reserveBought: migratedSaved.reserveBought, reserveMax: migratedSaved.reserveMax,
-    drawnThisCycle: migratedSaved.drawnThisCycle,
-    syncNumber: migratedSaved.syncNumber, syncBudgetBase: migratedSaved.syncBudgetBase,
-    syncMaxEvents: migratedSaved.syncMaxEvents,
-    syncBudgetBonus: migratedSaved.syncBudgetBonus,
-    syncShopPurchases: migratedSaved.syncShopPurchases,
-    cardUpgrades: migratedSaved.cardUpgrades,
-    boardUpgradeIds: migratedSaved.boardUpgradeIds,
-    survivalJobBudgetBase: migratedSaved.survivalJobBudgetBase, deckBudget: migratedSaved.deckBudget, cycleCapLifted: migratedSaved.cycleCapLifted ?? false,
-    usedSlots: migratedSaved.usedSlots,
-    lockedSlots: migratedSaved.lockedSlots,
-    zoneExtraCosts: migratedSaved.zoneExtraCosts,
-    freedSlotCosts: migratedSaved.freedSlotCosts,
-    appliedSyncEvents: migratedSaved.appliedSyncEvents,
-    log: migratedSaved.log,
-    collection: filterCards(migratedSaved.collection),
-    crew: filterCards(migratedSaved.crew),
-    deck: filterCards(migratedSaved.deck),
-    hand: filterCards(migratedSaved.hand),
-    discard: filterCards(migratedSaved.discard),
-    placed: migratedSaved.placed.map((p: any) => {
-      const card = dc({ id: p.cardId, baseId: p.cardBaseId });
-      return card ? { card, zoneId: p.zoneId, slot: p.slot } : null;
-    }).filter((p: any): p is NonNullable<typeof p> => p !== null),
-    logged: filterCards(migratedSaved.logged),
-    market: filterCards(migratedSaved.market),
-    marketDeck: filterCards(migratedSaved.marketDeck),
-    activeJobs: filterActiveJobs(migratedSaved.activeJobs),
-    jobsDeck: filterJobs(migratedSaved.jobsDeck),
-    jobsDiscard: filterJobs(migratedSaved.jobsDiscard),
+    mode: saved.mode,
+    cycle: saved.cycle,
+    phase: saved.phase,
+    tutStep: saved.tutStep,
+    scrap: saved.scrap, parts: saved.parts, tech: saved.tech,
+    credits: saved.credits, req: saved.req,
+    corpInf: saved.corpInf, localInf: saved.localInf, explorerInf: saved.explorerInf,
+    handSize: saved.handSize, energy: saved.energy, energyMax: saved.energyMax,
+    used: saved.used,
+    activeJobsMax: saved.activeJobsMax,
+    jobsCompletedThisBlock: saved.jobsCompletedThisBlock,
+    syncJobTarget: saved.syncJobTarget,
+    strikes: saved.strikes,
+    reserveBought: saved.reserveBought, reserveMax: saved.reserveMax,
+    drawnThisCycle: saved.drawnThisCycle,
+    syncNumber: saved.syncNumber, syncBudgetBase: saved.syncBudgetBase,
+    syncMaxEvents: saved.syncMaxEvents,
+    syncBudgetBonus: saved.syncBudgetBonus,
+    syncShopPurchases: saved.syncShopPurchases,
+    cardUpgrades: saved.cardUpgrades,
+    boardUpgradeIds: saved.boardUpgradeIds,
+    survivalJobBudgetBase: saved.survivalJobBudgetBase, deckBudget: saved.deckBudget,
+    cycleCapLifted: saved.cycleCapLifted ?? false,
+    usedSlots: saved.usedSlots,
+    lockedSlots: saved.lockedSlots,
+    zoneExtraCosts: saved.zoneExtraCosts,
+    freedSlotCosts: saved.freedSlotCosts,
+    appliedSyncEvents: saved.appliedSyncEvents,
+    log: saved.log,
+    collection: filterCards(saved.collection),
+    crew: filterCards(saved.crew),
+    deck: filterCards(saved.deck),
+    hand: filterCards(saved.hand),
+    discard: filterCards(saved.discard),
+    placed: saved.placed
+      .map((p) => {
+        const card = dc({ id: p.cardId, baseId: p.cardBaseId });
+        return card ? { card, zoneId: p.zoneId, slot: p.slot } : null;
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null),
+    logged: filterCards(saved.logged),
+    market: filterCards(saved.market),
+    marketDeck: filterCards(saved.marketDeck),
+    activeJobs: filterActiveJobs(saved.activeJobs),
+    jobsDeck: filterJobs(saved.jobsDeck),
+    jobsDiscard: filterJobs(saved.jobsDiscard),
     // Runtime-only — reset
     pendingDispatch: [],
     sel: null,
@@ -286,21 +362,25 @@ export function loadGame(mode: "story" | "survival"): GameState | null {
   return reapplyUpgrades(restored);
 }
 
-export function hasSave(mode: "story" | "survival"): boolean {
+export function hasSave(mode: GameMode): boolean {
   return !!localStorage.getItem(SAVE_KEY[mode]);
 }
 
-export function clearSave(mode: "story" | "survival"): void {
+export function clearSave(mode: GameMode): void {
   localStorage.removeItem(SAVE_KEY[mode]);
 }
 
-export function getSaveInfo(mode: "story" | "survival"): { cycle: number; savedAt: number } | null {
+const SaveInfoSchema = z.object({
+  cycle: z.number(),
+  savedAt: z.number(),
+});
+
+export function getSaveInfo(mode: GameMode): { cycle: number; savedAt: number } | null {
   const raw = localStorage.getItem(SAVE_KEY[mode]);
   if (!raw) return null;
   try {
-    const saved = JSON.parse(raw) as Partial<SavedState>;
-    if (!saved.cycle || !saved.savedAt) return null;
-    return { cycle: saved.cycle, savedAt: saved.savedAt };
+    const parsed = SaveInfoSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }

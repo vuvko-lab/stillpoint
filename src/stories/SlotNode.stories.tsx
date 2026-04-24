@@ -13,7 +13,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const corpZone = ZONES.find((z) => z.id === "corp")!;
+const corpZone = ZONES.find((z) => z.id === "corp");
+if (!corpZone) throw new Error("Storybook fixture: corp zone missing from ZONES");
 const slot = corpZone.slots[0];
 const baseState = initState("story");
 

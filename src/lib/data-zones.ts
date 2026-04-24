@@ -21,6 +21,7 @@ import {
   and,
   burn,
   cycleMarket,
+  discardCard,
   draw,
   guard,
   hasInf,
@@ -81,7 +82,7 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Community Aid",
-        reward: pipe(addScrap(1), cycleMarket()),
+        reward: pipe(addScrap(1), discardCard(), draw(1)),
       }),
       newSlot({
         name: "Local Provider",

@@ -65,7 +65,7 @@ export function DescribeGlyphs({
           key={i}
           style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
         >
-          <Ic color={color} size={iconSize(iconSizeToken) as any} />
+          <Ic color={color} size={iconSize(iconSizeToken)} />
           {n !== undefined && n > 1 && (
             <span style={{ fontWeight: 700, color, fontSize: "0.9em" }}>{n}</span>
           )}

@@ -192,7 +192,7 @@ export const lockSlot = (zoneId: string, slotIdx: number, reason: string): Effec
   tip: `Lock ${zoneId}:${slotIdx} (${reason})`,
 });
 
-/** Discard a card from hand: player chooses which OPP card to send to discard (no draw). Marker effect. */
+/** Discard a card from hand: player chooses which OPP card to send to discard (no draw).. */
 export const discardCard = (): Effect => ({
   fn: (s) => s,
   glyph: [["Z"]],

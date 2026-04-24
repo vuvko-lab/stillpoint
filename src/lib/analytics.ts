@@ -112,6 +112,17 @@ function download(): void {
   URL.revokeObjectURL(url);
 }
 
-if (import.meta.env.DEV) {
-  (window as any).__analytics = { dump, reset, download, events };
+declare global {
+  interface Window {
+    __analytics?: {
+      dump: typeof dump;
+      reset: typeof reset;
+      download: typeof download;
+      events: typeof events;
+    };
+  }
+}
+
+if (import.meta.env.DEV && typeof window !== "undefined") {
+  window.__analytics = { dump, reset, download, events };
 }

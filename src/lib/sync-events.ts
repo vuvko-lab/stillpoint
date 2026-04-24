@@ -167,7 +167,8 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
     apply: (s) => {
       const eligible = ALL_ZONES.filter((z) => !isZoneModified(z, s));
       const zoneId = eligible[Math.floor(Math.random() * eligible.length)];
-      const zone = ZONES.find((x) => x.id === zoneId)!;
+      const zone = ZONES.find((x) => x.id === zoneId);
+      if (!zone) return { state: s, desc: "" };
       const newLocked = { ...s.lockedSlots };
       zone.slots.forEach((_, i) => {
         newLocked[`${zoneId}:${i}`] = "Zone Shutdown";
