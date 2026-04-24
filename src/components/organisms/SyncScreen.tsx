@@ -396,7 +396,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
               />
             ))}
             <div style={{ fontSize: fs("xs"), color: C.dim, marginBottom: 12, marginTop: 2 }}>
-              1M → +1 budget for this audit. Refundable before you continue.
+              M1 → +1 budget for this audit. Refundable before you continue.
             </div>
 
             {/* Card additions */}

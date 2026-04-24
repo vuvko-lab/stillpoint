@@ -83,7 +83,7 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
           ...s,
           zoneExtraCosts: {
             ...s.zoneExtraCosts,
-            [zone]: { ...s.zoneExtraCosts[zone], creditCost: 1, label: "1M" },
+            [zone]: { ...s.zoneExtraCosts[zone], creditCost: 1, label: "M1" },
           },
         },
         desc: `All ${zone.toUpperCase()} slots now require 1 extra Credit to use this period.`,
@@ -105,7 +105,7 @@ export const SYNC_EVENT_POOL: SyncEventDef[] = [
           ...s,
           zoneExtraCosts: {
             ...s.zoneExtraCosts,
-            [zone]: { ...s.zoneExtraCosts[zone], scrapCost: 1, label: "1S" },
+            [zone]: { ...s.zoneExtraCosts[zone], scrapCost: 1, label: "S1" },
           },
         },
         desc: `All ${zone.toUpperCase()} faction slots now require 1 extra Scrap to use this period.`,

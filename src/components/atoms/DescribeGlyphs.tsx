@@ -59,18 +59,17 @@ export function DescribeGlyphs({
       }
       const reg = RESOURCE_ICONS[code] ?? ACTION_ICONS[code];
       if (!reg) continue;
-      const { comp: Ic, color } = reg;
-      const abbrev = n !== undefined && n > 1 ? `${code}${n}` : code;
+      const { comp: Ic, color, name } = reg;
       frags.push(
         <span
           key={i}
           style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
         >
-          {n !== undefined && n > 1 && (
-            <span style={{ fontWeight: 700, color }}>{n}</span>
-          )}
           <Ic color={color} size={iconSize(iconSizeToken) as any} />
-          <span style={{ color: C.muted, fontSize: fs("xs") }}>[{abbrev}]</span>
+          {n !== undefined && n > 1 && (
+            <span style={{ fontWeight: 700, color, fontSize: "0.9em" }}>{n}</span>
+          )}
+          <span style={{ color: C.muted, fontSize: fs("xs") }}>[{name}]</span>
         </span>,
       );
     } else if (typeof p === "string") {

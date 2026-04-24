@@ -446,7 +446,7 @@ export function RightPanel({
           </Tip>
         );
       })}
-      <Tip block tip="Supply Requisition. Always available. 2 Req cost, adds 2M overhead. Max 2 per sync.">
+      <Tip block tip="Supply Requisition. Always available. 2 Req cost, adds M2 overhead. Max 2 per sync.">
         <div
           data-testid="market-card-reserve"
           data-market-ok="false"

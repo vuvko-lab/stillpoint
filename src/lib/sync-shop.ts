@@ -33,7 +33,7 @@ const shop_budget: SyncShopDef = {
   id: "shop_budget",
   kind: "budget",
   title: "Credit Budget",
-  costLabel: "1M",
+  costLabel: "M1",
   rewardLabel: "+1 budget",
   costGlyph: [["M"]],
   rewardGlyph: ["+1 budget"],
@@ -123,7 +123,7 @@ const shop_upgrade_corp: SyncShopDef = {
   kind: "upgrade",
   title: "Corp Mastery",
   costLabel: "3 Corp inf",
-  rewardLabel: "chosen card LOG +1M",
+  rewardLabel: "chosen card LOG +M1",
   costGlyph: [["corp-", 3]],
   rewardGlyph: ["+", ["M"]],
   maxPerSync: 0,
@@ -142,7 +142,7 @@ const shop_upgrade_local: SyncShopDef = {
   kind: "upgrade",
   title: "Local Network",
   costLabel: "3 Local inf",
-  rewardLabel: "chosen card LOG +1S",
+  rewardLabel: "chosen card LOG +S1",
   costGlyph: [["local-", 3]],
   rewardGlyph: ["+", ["S"]],
   maxPerSync: 0,
@@ -180,7 +180,7 @@ const shop_upgrade_tech: SyncShopDef = {
   kind: "upgrade",
   title: "Tech Integration",
   costLabel: "2 Tech",
-  rewardLabel: "chosen card DISP +1P",
+  rewardLabel: "chosen card DISP +P1",
   costGlyph: [["T", 2]],
   rewardGlyph: ["+", ["P"]],
   maxPerSync: 0,
@@ -211,7 +211,7 @@ const shop_board_workshop: SyncShopDef = {
   makeBoardSlot: (): Slot =>
     newSlot({
       name: "Fabricate",
-      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "3 S" }),
+      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "S3" }),
       reward: addParts(4),
     }),
 };
@@ -231,7 +231,7 @@ const shop_board_market: SyncShopDef = {
   makeBoardSlot: (): Slot =>
     newSlot({
       name: "Bulk Supply",
-      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "3 S" }),
+      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "S3" }),
       reward: addMoney(3),
     }),
 };
