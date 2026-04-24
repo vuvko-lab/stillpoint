@@ -50,6 +50,7 @@ export function SlotPopoverBody({
           <DescribeGlyphs
             prefix="Pay"
             parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
+            iconSize="sm"
           />
         )}
         {extraCost && (
@@ -57,7 +58,7 @@ export function SlotPopoverBody({
             + {extraCost.label} (event surcharge)
           </div>
         )}
-        <DescribeGlyphs prefix="Get" parts={slot.reward} />
+        <DescribeGlyphs prefix="Get" parts={slot.reward} iconSize="sm" />
       </div>
       {!!slot.gate && (
         <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: fs("xs"), fontWeight: 600, color: C.err1 }}>
