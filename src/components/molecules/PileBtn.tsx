@@ -39,11 +39,11 @@ export function PileBtn({ count, label, icon, onClick, tip }: PileBtnProps) {
           position: "relative",
         }}
       >
-        <div style={{ fontSize: fs(22), lineHeight: 1, marginBottom: 2 }}>{icon}</div>
-        <div style={{ fontSize: fs(18), fontWeight: 700, color: C.pri }}>{count}</div>
+        <div style={{ fontSize: fs("xl"), lineHeight: 1, marginBottom: 2 }}>{icon}</div>
+        <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri }}>{count}</div>
         <div
           style={{
-            fontSize: fs(9),
+            fontSize: fs("micro"),
             fontWeight: 600,
             color: C.muted,
             textTransform: "uppercase",

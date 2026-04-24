@@ -51,7 +51,7 @@ export function DescribeGlyphs({
               mode={inf.mode}
               size={iconSize}
             />
-            <span style={{ color: C.muted, fontSize: fs(11) }}>[{label}]</span>
+            <span style={{ color: C.muted, fontSize: fs("xs") }}>[{label}]</span>
           </span>,
         );
         continue;
@@ -68,7 +68,7 @@ export function DescribeGlyphs({
             <span style={{ fontWeight: 700, color }}>{n}</span>
           )}
           <Ic color={color} size={`${iconSize}px`} />
-          <span style={{ color: C.muted, fontSize: fs(11) }}>[{name}]</span>
+          <span style={{ color: C.muted, fontSize: fs("xs") }}>[{name}]</span>
         </span>,
       );
     } else if (typeof p === "string") {
@@ -76,7 +76,7 @@ export function DescribeGlyphs({
       if (!trimmed || trimmed === "," || trimmed === "or") continue;
       if (trimmed === "=>") {
         frags.push(
-          <span key={i} style={{ color: C.muted, fontSize: fs(12) }}>
+          <span key={i} style={{ color: C.muted, fontSize: fs("sm") }}>
             ▸
           </span>,
         );
@@ -101,7 +101,7 @@ export function DescribeGlyphs({
       }}
     >
       {prefix && (
-        <span style={{ color: C.muted, fontSize: fs(11), fontWeight: 600 }}>
+        <span style={{ color: C.muted, fontSize: fs("xs"), fontWeight: 600 }}>
           {prefix}
         </span>
       )}

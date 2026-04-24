@@ -77,7 +77,7 @@ export function HandArea({
               <span
                 key={i}
                 style={{
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   color: i < remaining ? C.ok1 : noActions ? C.err1 : C.dim,
                   transition: "color 0.2s",
                 }}
@@ -88,7 +88,7 @@ export function HandArea({
           </div>
           <div
             style={{
-              fontSize: fs(13),
+              fontSize: fs("sm"),
               fontWeight: 500,
               color: noActions ? C.warn1 : C.muted,
               marginBottom: 4,
@@ -206,7 +206,7 @@ export function HandArea({
                 {s.phase === "dispatch" && potentialLogReq > 0 && (
                   <div
                     style={{
-                      fontSize: fs(10),
+                      fontSize: fs("xs"),
                       color: C.muted,
                       whiteSpace: "nowrap",
                     }}
@@ -233,7 +233,7 @@ export function HandArea({
                   padding: "8px 16px",
                   borderRadius: 8,
                   fontFamily: "inherit",
-                  fontSize: fs(14),
+                  fontSize: fs("base"),
                   fontWeight: 700,
                   cursor: "pointer",
                   whiteSpace: "nowrap",
@@ -258,7 +258,7 @@ export function HandArea({
                   padding: "8px 12px",
                   borderRadius: 8,
                   fontFamily: "inherit",
-                  fontSize: fs(13),
+                  fontSize: fs("sm"),
                   fontWeight: 700,
                   cursor: "pointer",
                   whiteSpace: "nowrap",

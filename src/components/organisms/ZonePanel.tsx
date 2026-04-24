@@ -96,7 +96,7 @@ export function ZonePanel({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  fontSize: fs(15),
+                  fontSize: fs("base"),
                   fontWeight: 700,
                   color: zc,
                 }}
@@ -115,12 +115,12 @@ export function ZonePanel({
             />
           </div>
           {isFaction && (
-            <div style={{ fontSize: fs(11), color: C.muted, marginBottom: 6 }}>
+            <div style={{ fontSize: fs("xs"), color: C.muted, marginBottom: 6 }}>
               +1 influence
             </div>
           )}
           {state.zoneExtraCosts[zone.id] && (
-            <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600, marginBottom: 4 }}>
+            <div style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 600, marginBottom: 4 }}>
               ⚠ +{state.zoneExtraCosts[zone.id].label} surcharge (event)
             </div>
           )}
@@ -161,13 +161,13 @@ export function ZonePanel({
                       }}
                     >
                       <span
-                        style={{ fontSize: fs(13), fontWeight: 600, color: zc }}
+                        style={{ fontSize: fs("sm"), fontWeight: 600, color: zc }}
                       >
                         {sl.name}
                       </span>
                       <span
                         style={{
-                          fontSize: fs(10),
+                          fontSize: fs("xs"),
                           fontWeight: 700,
                           color: zc,
                           background: zc + "22",
@@ -178,7 +178,7 @@ export function ZonePanel({
                         ✓ {occupied}
                       </span>
                     </div>
-                    <div style={{ fontSize: fs(12), opacity: 0.3, color: C.bd }}>
+                    <div style={{ fontSize: fs("sm"), opacity: 0.3, color: C.bd }}>
                       {sl.costTxt ? (
                         <RenderGlyphs
                           parts={
@@ -221,7 +221,7 @@ export function ZonePanel({
                   >
                     <span
                       style={{
-                        fontSize: fs(13),
+                        fontSize: fs("sm"),
                         fontWeight: 600,
                         color: ok ? C.pri5 : gated ? C.muted : C.pri5,
                       }}
@@ -231,7 +231,7 @@ export function ZonePanel({
                     {sl.gate && (
                       <span
                         style={{
-                          fontSize: fs(10),
+                          fontSize: fs("xs"),
                           fontWeight: 600,
                           color: C.err1,
                           background: C.err0 + "22",
@@ -243,7 +243,7 @@ export function ZonePanel({
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: fs(12), color: C.muted }}>
+                  <div style={{ fontSize: fs("sm"), color: C.muted }}>
                     {sl.costTxt ? (
                       <RenderGlyphs
                         parts={

@@ -25,7 +25,7 @@ export function GateHex({ gate }: GateHexProps) {
           justifyContent: "center",
           width: 22,
           height: 24,
-          fontSize: fs(10),
+          fontSize: fs("xs"),
           fontWeight: 800,
           color: "#fff",
           position: "relative",

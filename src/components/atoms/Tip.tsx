@@ -46,7 +46,7 @@ export function Tip({
           style={{
             padding: wide ? "10px 12px" : "5px 10px",
             borderRadius: 6,
-            fontSize: fs(12),
+            fontSize: fs("sm"),
             fontWeight: 500,
             lineHeight: 1.4,
             background: C.bg2,

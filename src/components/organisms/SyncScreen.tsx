@@ -31,7 +31,7 @@ interface SyncScreenProps {
 function SectionLabel({ label }: { label: string }) {
   const C = usePalette();
   return (
-    <div style={{ fontSize: fs(10), fontWeight: 700, color: C.muted, marginBottom: 6, letterSpacing: "0.08em" }}>
+    <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 6, letterSpacing: "0.08em" }}>
       {label}
     </div>
   );
@@ -59,7 +59,7 @@ function ShopBtn({
         border: `1px solid ${disabled ? C.dim : active ? C.pri : C.pri + "55"}`,
         borderRadius: 5,
         color: disabled ? C.dim : active ? C.pri5 : C.pri5,
-        fontSize: fs(11),
+        fontSize: fs("xs"),
         fontWeight: 600,
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.4 : 1,
@@ -156,18 +156,18 @@ function ShopRow({
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ fontSize: fs(13), fontWeight: 600, color: C.pri5 }}>{item.title}</span>
-        <span style={{ fontSize: fs(12), color: C.muted, marginLeft: 6 }}>
+        <span style={{ fontSize: fs("sm"), fontWeight: 600, color: C.pri5 }}>{item.title}</span>
+        <span style={{ fontSize: fs("sm"), color: C.muted, marginLeft: 6 }}>
           <RenderGlyphs parts={item.costGlyph} />
         </span>
         {item.kind !== "budget" && (
-          <span style={{ fontSize: fs(12), color: C.dim, marginLeft: 6 }}>
+          <span style={{ fontSize: fs("sm"), color: C.dim, marginLeft: 6 }}>
             {"→ "}
             <RewardLabel label={item.rewardLabel} rewardCard={item.rewardCard} />
           </span>
         )}
         {purchases > 0 && item.kind !== "board" && (
-          <span style={{ fontSize: fs(10), color: C.ok1, marginLeft: 6 }}>×{purchases}</span>
+          <span style={{ fontSize: fs("xs"), color: C.ok1, marginLeft: 6 }}>×{purchases}</span>
         )}
       </div>
 
@@ -178,14 +178,14 @@ function ShopRow({
             disabled={purchases === 0}
             onClick={() => onBuy(`__refund__${item.id}`)}
           />
-          <span style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5, minWidth: 18, textAlign: "center" }}>
+          <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5, minWidth: 18, textAlign: "center" }}>
             {purchases}
           </span>
           <ShopBtn label="+" disabled={!canAfford} onClick={() => onBuy(item.id)} />
         </div>
       ) : item.kind === "upgrade" ? (
         alreadyBoard ? (
-          <span style={{ fontSize: fs(11), color: C.ok1 }}>✓ Active</span>
+          <span style={{ fontSize: fs("xs"), color: C.ok1 }}>✓ Active</span>
         ) : (
           <ShopBtn
             label={pendingUpgradeId === item.id ? "Cancel" : "Pick card"}
@@ -196,7 +196,7 @@ function ShopRow({
         )
       ) : item.kind === "board" ? (
         alreadyBoard ? (
-          <span style={{ fontSize: fs(11), color: C.ok1 }}>✓ Active</span>
+          <span style={{ fontSize: fs("xs"), color: C.ok1 }}>✓ Active</span>
         ) : (
           <ShopBtn label="Buy" disabled={disabled} onClick={() => onBuy(item.id)} />
         )
@@ -278,7 +278,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
             borderBottom: `1px solid ${C.pri}44`,
           }}
         >
-          <div style={{ fontSize: fs(14), fontWeight: 700, color: C.pri5 }}>
+          <div style={{ fontSize: fs("base"), fontWeight: 700, color: C.pri5 }}>
             SYNC AUDIT · Cycle {state.cycle} · Sync {state.syncNumber}
           </div>
         </div>
@@ -299,37 +299,37 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
             {/* Dock + Overhead */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderBottom: `1px solid ${C.pri}44` }}>
               <div style={{ padding: "12px 14px", borderRight: `1px solid ${C.pri}44` }}>
-                <div style={{ fontSize: fs(10), fontWeight: 700, color: C.muted, marginBottom: 4 }}>DOCK JOBS</div>
-                <div style={{ fontSize: fs(20), fontWeight: 700, color: C.pri5, marginBottom: 2 }}>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 4 }}>DOCK JOBS</div>
+                <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri5, marginBottom: 2 }}>
                   {state.jobsCompletedThisBlock}/{state.syncJobTarget}
                 </div>
                 {dockPassed ? (
-                  <div style={{ fontSize: fs(11), color: C.ok1 }}>✓ Pass · +{SURVIVAL_CONFIG.syncPassBonus}M</div>
+                  <div style={{ fontSize: fs("xs"), color: C.ok1 }}>✓ Pass · +{SURVIVAL_CONFIG.syncPassBonus}M</div>
                 ) : (
-                  <div style={{ fontSize: fs(11), color: C.err1 }}>⚠ Fail · STRIKE</div>
+                  <div style={{ fontSize: fs("xs"), color: C.err1 }}>⚠ Fail · STRIKE</div>
                 )}
               </div>
               <div style={{ padding: "12px 14px" }}>
-                <div style={{ fontSize: fs(10), fontWeight: 700, color: C.muted, marginBottom: 4 }}>OVERHEAD</div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs(12), color: C.muted, marginBottom: 2 }}>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 4 }}>OVERHEAD</div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs("sm"), color: C.muted, marginBottom: 2 }}>
                   <span>Budget</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
                     <Diamond value={effectiveBudget} size={16} />
                     {state.syncBudgetBonus > 0 && (
-                      <span style={{ fontSize: fs(10), color: C.ok1 }}>+{state.syncBudgetBonus}</span>
+                      <span style={{ fontSize: fs("xs"), color: C.ok1 }}>+{state.syncBudgetBonus}</span>
                     )}
                   </span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs(12), color: C.muted, marginBottom: 4 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs("sm"), color: C.muted, marginBottom: 4 }}>
                   <span>Cost</span>
                   <Diamond value={oh} size={16} bg={shortfall > 0 ? C.err0 : undefined} />
                 </div>
                 {shortfall > 0 ? (
-                  <div style={{ fontSize: fs(12), color: C.err1 }}>
+                  <div style={{ fontSize: fs("sm"), color: C.err1 }}>
                     Over: <Diamond value={shortfall} size={14} bg={C.err0} />
                   </div>
                 ) : (
-                  <div style={{ fontSize: fs(12), color: C.ok1 }}>✓ OK</div>
+                  <div style={{ fontSize: fs("sm"), color: C.ok1 }}>✓ OK</div>
                 )}
               </div>
             </div>
@@ -337,15 +337,15 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
             {/* Event log */}
             <div style={{ padding: "12px 14px", flex: 1, overflowY: "auto" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-                <div style={{ fontSize: fs(10), fontWeight: 700, color: C.muted }}>EVENT LOG</div>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted }}>EVENT LOG</div>
                 {state.syncDebug && (
-                  <div style={{ fontSize: fs(9), color: C.dim, fontFamily: "monospace" }}>
+                  <div style={{ fontSize: fs("sm"), color: C.dim, fontFamily: "monospace" }}>
                     b{state.syncDebug.budget}·max{state.syncDebug.maxEvents}·Σ{state.syncDebug.totalCost}
                   </div>
                 )}
               </div>
               {state.appliedSyncEvents.length === 0 ? (
-                <div style={{ fontSize: fs(12), color: C.dim }}>No events this sync.</div>
+                <div style={{ fontSize: fs("sm"), color: C.dim }}>No events this sync.</div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   {state.appliedSyncEvents.map((ev) => {
@@ -355,7 +355,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
                       <div key={ev.id} style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
                         <span
                           style={{
-                            fontSize: fs(9),
+                            fontSize: fs("micro"),
                             fontWeight: 700,
                             color: badgeColor,
                             border: `1px solid ${badgeColor}`,
@@ -368,8 +368,8 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
                           {isGood ? ev.cost : `+${ev.cost}`}
                         </span>
                         <div>
-                          <span style={{ fontSize: fs(12), fontWeight: 700, color: C.pri5 }}>{ev.title}</span>
-                          <span style={{ fontSize: fs(12), color: C.muted }}> — {ev.desc}</span>
+                          <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>{ev.title}</span>
+                          <span style={{ fontSize: fs("sm"), color: C.muted }}> — {ev.desc}</span>
                         </div>
                       </div>
                     );
@@ -381,7 +381,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
 
           {/* Right column: shop */}
           <div style={{ flex: 1, padding: "14px 18px", overflowY: "auto", maxHeight: 480 }}>
-            <div style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5, marginBottom: 12 }}>
+            <div style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5, marginBottom: 12 }}>
               SUPPLY STOP
             </div>
 
@@ -395,7 +395,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
                 onBuy={handleShopBuy}
               />
             ))}
-            <div style={{ fontSize: fs(10), color: C.dim, marginBottom: 12, marginTop: 2 }}>
+            <div style={{ fontSize: fs("xs"), color: C.dim, marginBottom: 12, marginTop: 2 }}>
               1M → +1 budget for this audit. Refundable before you continue.
             </div>
 
@@ -451,7 +451,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
           }}
         >
           {shortfall > 0 && (
-            <span style={{ fontSize: fs(12), color: C.err1 }}>
+            <span style={{ fontSize: fs("sm"), color: C.err1 }}>
               ⚠ Over budget by <Diamond value={shortfall} size={14} bg={C.err0} /> — use budget boost or accept penalty
             </span>
           )}
@@ -464,7 +464,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
               border: "none",
               borderRadius: 6,
               fontWeight: 700,
-              fontSize: fs(13),
+              fontSize: fs("sm"),
               cursor: "pointer",
             }}
           >

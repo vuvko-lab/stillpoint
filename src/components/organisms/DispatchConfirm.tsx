@@ -91,7 +91,7 @@ export function DispatchConfirm({
       >
         <div
           style={{
-            fontSize: fs(15),
+            fontSize: fs("base"),
             fontWeight: 700,
             color: C.pri5,
             marginBottom: 4,
@@ -99,7 +99,7 @@ export function DispatchConfirm({
         >
           {pending.card.name}
         </div>
-        <div style={{ fontSize: fs(12), color: C.muted, marginBottom: 12 }}>
+        <div style={{ fontSize: fs("sm"), color: C.muted, marginBottom: 12 }}>
           {hasOptions ? "Choose dispatch effect:" : pending.kind === "log" ? "Activate log effect?" : "Activate dispatch effect?"}
         </div>
 
@@ -124,7 +124,7 @@ export function DispatchConfirm({
                     padding: "10px 16px",
                     borderRadius: 8,
                     fontFamily: "inherit",
-                    fontSize: fs(14),
+                    fontSize: fs("base"),
                     fontWeight: 600,
                     cursor: canDo ? "pointer" : "default",
                     background: canDo ? C.pri + "15" : "transparent",
@@ -141,7 +141,7 @@ export function DispatchConfirm({
         ) : (
           <div
             style={{
-              fontSize: fs(16),
+              fontSize: fs("md"),
               fontWeight: 600,
               color: C.pri5,
               marginBottom: 16,
@@ -164,7 +164,7 @@ export function DispatchConfirm({
                 padding: "8px 24px",
                 borderRadius: 8,
                 fontFamily: "inherit",
-                fontSize: fs(14),
+                fontSize: fs("base"),
                 fontWeight: 700,
                 cursor: "pointer",
                 background: C.pri + "20",
@@ -182,7 +182,7 @@ export function DispatchConfirm({
               padding: "8px 24px",
               borderRadius: 8,
               fontFamily: "inherit",
-              fontSize: fs(14),
+              fontSize: fs("base"),
               fontWeight: 700,
               cursor: "pointer",
               background: "transparent",

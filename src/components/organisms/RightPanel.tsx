@@ -79,13 +79,13 @@ export function RightPanel({
             width: "100%",
           }}
         >
-          <div style={{ fontSize: fs(15), fontWeight: 700, color: "#d45b5b", display: "flex", alignItems: "center", gap: 5 }}>
+          <div style={{ fontSize: fs("base"), fontWeight: 700, color: "#d45b5b", display: "flex", alignItems: "center", gap: 5 }}>
             <IconDocks color="#d45b5b" size="1em" /> Job Queue
           </div>
           {s.cycle === 0 ? (
             <div
               style={{
-                fontSize: fs(11),
+                fontSize: fs("xs"),
                 color: C.muted,
                 marginTop: 4,
                 fontStyle: "italic",
@@ -95,11 +95,11 @@ export function RightPanel({
             </div>
           ) : (
             <>
-              <div style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5, marginTop: 2 }}>
+              <div style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5, marginTop: 2 }}>
                 {s.jobsCompletedThisBlock}/{s.syncJobTarget}
               </div>
               <div style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 3 }}>
-                <span style={{ fontSize: fs(10), fontWeight: 400, color: C.muted, whiteSpace: "nowrap" }}>Until next SYNC:</span>
+                <span style={{ fontSize: fs("xs"), fontWeight: 400, color: C.muted, whiteSpace: "nowrap" }}>Until next SYNC:</span>
                 <SquareTracker
                   count={daysLeft}
                   max={5}
@@ -115,7 +115,7 @@ export function RightPanel({
               {s.activeJobs.length === 0 ? (
                 <div
                   style={{
-                    fontSize: fs(11),
+                    fontSize: fs("xs"),
                     color: C.muted,
                     marginTop: 4,
                     fontStyle: "italic",
@@ -136,7 +136,7 @@ export function RightPanel({
                     const pct = Math.min(100, (job.progress / job.target) * 100);
                     const stepsCompleted = Math.floor(pct / 25);
                     return (
-                      <div key={job.id} style={{ fontSize: fs(13) }}>
+                      <div key={job.id} style={{ fontSize: fs("sm") }}>
                         <div
                           style={{
                             color: "#d45b5b",
@@ -206,23 +206,23 @@ export function RightPanel({
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>DECK BUDGET</span>
+            <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>DECK BUDGET</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
               <Diamond value={s.deckBudget} size={18} />
-              <span style={{ fontSize: fs(13), fontWeight: 700, color: C.muted }}> / SYNC</span>
+              <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.muted }}> / SYNC</span>
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: fs(11), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>CURRENT COST</span>
+            <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>CURRENT COST</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
               <Diamond value={overhead} size={18} bg={overhead > s.deckBudget ? C.err0 : undefined} />
-              <span style={{ fontSize: fs(13), fontWeight: 700, color: C.muted }}> / SYNC</span>
+              <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.muted }}> / SYNC</span>
             </span>
           </div>
           {(() => {
             const delta = s.deckBudget - overhead;
             return (
-              <div style={{ fontSize: fs(12), fontWeight: 700, color: delta >= 0 ? C.ok1 : C.err1, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 3 }}>
+              <div style={{ fontSize: fs("sm"), fontWeight: 700, color: delta >= 0 ? C.ok1 : C.err1, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 3 }}>
                 {delta >= 0
                   ? <>Under budget: <Diamond value={delta} size={16} /></>
                   : <>Over budget: <Diamond value={-delta} size={16} bg={C.err0} /></>}
@@ -247,7 +247,7 @@ export function RightPanel({
             border: `1px solid ${C.bd}`,
           }}
         >
-          <span style={{ fontSize: fs(12), fontWeight: 600, color: C.muted }}>
+          <span style={{ fontSize: fs("sm"), fontWeight: 600, color: C.muted }}>
             Strikes
           </span>
           <SquareTracker
@@ -271,7 +271,7 @@ export function RightPanel({
       >
         <span
           style={{
-            fontSize: fs(11),
+            fontSize: fs("xs"),
             fontWeight: 700,
             color: C.muted,
             letterSpacing: "0.06em",
@@ -285,7 +285,7 @@ export function RightPanel({
             style={{
               padding: "3px 10px",
               borderRadius: 5,
-              fontSize: fs(11),
+              fontSize: fs("xs"),
               fontWeight: 700,
               fontFamily: "inherit",
               cursor: "pointer",
@@ -328,7 +328,7 @@ export function RightPanel({
                   padding: "6px 8px 3px",
                 }}
               >
-                <span style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5 }}>
+                <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>
                   {c.name}
                 </span>
                 <Tip tip={`Requisition cost: ${c.rc} (Req to buy / Money per sync)`}>
@@ -338,7 +338,7 @@ export function RightPanel({
               <div style={{ padding: "0 8px 4px" }}>
                 <span
                   style={{
-                    fontSize: fs(9),
+                    fontSize: fs("micro"),
                     fontWeight: 800,
                     letterSpacing: "0.06em",
                     padding: "1px 5px",
@@ -362,7 +362,7 @@ export function RightPanel({
               >
                 <div
                   style={{
-                    fontSize: fs(9),
+                    fontSize: fs("micro"),
                     fontWeight: 700,
                     color: C.muted,
                     letterSpacing: "0.05em",
@@ -385,7 +385,7 @@ export function RightPanel({
                         marginLeft: 5,
                         background: COST_TINT,
                         borderRadius: "3px 0 0 3px",
-                        fontSize: fs(12),
+                        fontSize: fs("sm"),
                         fontWeight: 700,
                       }}
                     >
@@ -413,7 +413,7 @@ export function RightPanel({
                     alignItems: "center",
                     gap: 2,
                     padding: hasCost ? "4px 6px 4px 0" : "4px 6px 4px 5px",
-                    fontSize: fs(12),
+                    fontSize: fs("sm"),
                     fontWeight: 700,
                     flexWrap: "wrap",
                   }}
@@ -428,17 +428,17 @@ export function RightPanel({
                   gap: 3,
                   background: C.tn0 + "dd",
                   padding: "4px 8px",
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   fontWeight: 700,
                 }}
               >
-                <span style={{ fontSize: fs(9), fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
+                <span style={{ fontSize: fs("micro"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
                   LOG
                 </span>
                 {c.logE ? (
                   <RenderGlyphs parts={c.logE} size="19px" />
                 ) : (
-                  <span style={{ fontSize: fs(11), color: C.muted }}>—</span>
+                  <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>
                 )}
               </div>
             </div>
@@ -458,8 +458,8 @@ export function RightPanel({
             opacity: 0.5,
           }}
         >
-          <div style={{ fontSize: fs(13), fontWeight: 600, color: C.dim }}>Supply Req.</div>
-          <div style={{ fontSize: fs(12), color: C.pri }}>
+          <div style={{ fontSize: fs("sm"), fontWeight: 600, color: C.dim }}>Supply Req.</div>
+          <div style={{ fontSize: fs("sm"), color: C.pri }}>
             <Diamond value={2} size={16} /> ({s.reserveBought}/{s.reserveMax})
           </div>
         </div>

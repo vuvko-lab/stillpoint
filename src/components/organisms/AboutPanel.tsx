@@ -72,7 +72,7 @@ export function AboutPanel() {
               marginBottom: 16,
             }}
           >
-            <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
+            <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
               About
             </span>
             <button
@@ -81,7 +81,7 @@ export function AboutPanel() {
                 background: "transparent",
                 border: "none",
                 color: C.muted,
-                fontSize: fs(16),
+                fontSize: fs("md"),
                 cursor: "pointer",
                 fontFamily: "inherit",
                 padding: "2px 6px",
@@ -92,14 +92,14 @@ export function AboutPanel() {
           </div>
 
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: fs(18), fontWeight: 700, color: C.pri, marginBottom: 4 }}>
+            <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri, marginBottom: 4 }}>
               DS-4 STILLPOINT
             </div>
-            <div style={{ fontSize: fs(12), color: C.muted, marginBottom: 16 }}>
+            <div style={{ fontSize: fs("sm"), color: C.muted, marginBottom: 16 }}>
               Dock & Supply Station 4
             </div>
 
-            <div style={{ fontSize: fs(11), color: C.pri5, marginBottom: 16, lineHeight: 1.5 }}>
+            <div style={{ fontSize: fs("xs"), color: C.pri5, marginBottom: 16, lineHeight: 1.5 }}>
               A solo deck-building + worker placement game inspired by Dune: Imperium boardgame.
             </div>
 
@@ -113,17 +113,17 @@ export function AboutPanel() {
                 textAlign: "left",
               }}
             >
-              <div style={{ fontSize: fs(11), color: C.dim, fontFamily: "monospace", marginBottom: 4 }}>
+              <div style={{ fontSize: fs("xs"), color: C.dim, fontFamily: "monospace", marginBottom: 4 }}>
                 Version: {__APP_VERSION__}
               </div>
-              <div style={{ fontSize: fs(11), color: C.dim, fontFamily: "monospace" }}>
+              <div style={{ fontSize: fs("xs"), color: C.dim, fontFamily: "monospace" }}>
                 Commit: {__GIT_COMMIT__}
               </div>
             </div>
 
-            <div style={{ fontSize: fs(11), color: C.pri5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: fs("xs"), color: C.pri5, lineHeight: 1.5 }}>
               Gamedev.js Jam 2026
-              <div style={{ color: C.muted, fontSize: fs(10) }}>Theme: MACHINES</div>
+              <div style={{ color: C.muted, fontSize: fs("xs") }}>Theme: MACHINES</div>
             </div>
           </div>
         </div>

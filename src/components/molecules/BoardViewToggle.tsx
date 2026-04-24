@@ -40,7 +40,7 @@ export function BoardViewToggle({ value, onChange }: BoardViewToggleProps) {
           onClick={() => onChange(v)}
           style={{
             padding: "3px 10px",
-            fontSize: fs(10),
+            fontSize: fs("xs"),
             fontWeight: 600,
             fontFamily: "inherit",
             cursor: "pointer",

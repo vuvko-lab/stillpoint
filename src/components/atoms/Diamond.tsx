@@ -6,7 +6,6 @@
 
 import type { ReactNode } from "react";
 import { usePalette } from "../../stores/settings-store";
-import { fs } from "../../lib/fs";
 
 interface DiamondProps {
   value: ReactNode;
@@ -22,6 +21,9 @@ export function Diamond({
   color = "#fff",
 }: DiamondProps) {
   const C = usePalette();
+  const BASE = 19;
+  const innerSize = size * 0.55;
+  const fontSize = `calc(var(--fs-base) * ${(innerSize / BASE).toFixed(4)})`;
   return (
     <span
       style={{
@@ -30,7 +32,7 @@ export function Diamond({
         justifyContent: "center",
         width: size,
         height: size,
-        fontSize: fs(size * 0.55),
+        fontSize,
         fontWeight: 700,
         color,
         background: bg ?? C.info0,

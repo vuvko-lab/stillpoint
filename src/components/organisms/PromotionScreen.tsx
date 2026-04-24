@@ -41,18 +41,18 @@ export function PromotionScreen({ onContinue }: PromotionScreenProps) {
           textAlign: "center",
         }}
       >
-        <div style={{ fontSize: fs(28), marginBottom: 12 }}>⬡</div>
+        <div style={{ fontSize: fs("display"), marginBottom: 12 }}>⬡</div>
 
-        <div style={{ fontSize: fs(18), fontWeight: 700, color: C.ok1, marginBottom: 8 }}>
+        <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.ok1, marginBottom: 8 }}>
           TRANSFER RECOMMENDED
         </div>
-        <div style={{ fontSize: fs(12), fontWeight: 600, color: C.pri5, marginBottom: 20 }}>
+        <div style={{ fontSize: fs("sm"), fontWeight: 600, color: C.pri5, marginBottom: 20 }}>
           DS-4 Stillpoint — Cycle 30 Complete
         </div>
 
         <div
           style={{
-            fontSize: fs(12),
+            fontSize: fs("sm"),
             color: C.muted,
             lineHeight: 1.7,
             marginBottom: 24,
@@ -84,7 +84,7 @@ export function PromotionScreen({ onContinue }: PromotionScreenProps) {
               border: "none",
               borderRadius: 6,
               fontWeight: 700,
-              fontSize: fs(12),
+              fontSize: fs("sm"),
               cursor: "pointer",
               fontFamily: "inherit",
             }}

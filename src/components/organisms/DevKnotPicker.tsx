@@ -33,7 +33,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
         bottom: 8,
         left: 8,
         zIndex: 1000,
-        fontSize: fs(10),
+        fontSize: fs("xs"),
         fontFamily: "inherit",
         background: C.bg + "e6",
         border: `1px solid ${C.bd}66`,
@@ -53,7 +53,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
           color: C.muted,
           cursor: "pointer",
           textAlign: "left",
-          fontSize: fs(10),
+          fontSize: fs("xs"),
           fontWeight: 600,
           letterSpacing: 0.5,
           fontFamily: "inherit",
@@ -83,7 +83,7 @@ function DevKnotPickerInner({ onPreview }: DevKnotPickerProps) {
                 color: C.pri5,
                 cursor: "pointer",
                 textAlign: "left",
-                fontSize: fs(10),
+                fontSize: fs("xs"),
                 fontFamily: "inherit",
               }}
               onMouseEnter={(e) => {

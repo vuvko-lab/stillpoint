@@ -173,7 +173,7 @@ export function CardComp({
             <div
               style={{
                 flex: 1,
-                fontSize: fs(16),
+                fontSize: fs("md"),
                 fontWeight: 700,
                 color: C.pri5,
                 lineHeight: 1.15,
@@ -215,7 +215,7 @@ export function CardComp({
                         alignItems: "center",
                         justifyContent: "center",
                         borderRadius: 3,
-                        fontSize: fs(11),
+                        fontSize: fs("xs"),
                         background: zc + "44",
                         border: `1px solid ${zc}77`,
                         color: zc,
@@ -244,7 +244,7 @@ export function CardComp({
               >
                 <span
                   style={{
-                    fontSize: fs(11),
+                    fontSize: fs("xs"),
                     fontWeight: 800,
                     letterSpacing: "0.06em",
                     padding: "2px 6px",
@@ -260,7 +260,7 @@ export function CardComp({
                 {isCrew && card.title && (
                   <span
                     style={{
-                      fontSize: fs(11),
+                      fontSize: fs("xs"),
                       color: C.dim,
                       textShadow: `0 1px 4px ${C.bg}, 0 0 8px ${C.bg}`,
                     }}
@@ -292,7 +292,7 @@ export function CardComp({
           >
             <span
               style={{
-                fontSize: fs(10),
+                fontSize: fs("xs"),
                 fontWeight: 700,
                 color: C.pri,
                 letterSpacing: "0.08em",
@@ -321,7 +321,7 @@ export function CardComp({
                     background: (zoneColors.market ?? DEFAULT_ZONE_COLORS.market) + "22",
                     padding: "1px 5px",
                     borderRadius: 3,
-                    fontSize: fs(12),
+                    fontSize: fs("sm"),
                     fontWeight: 600,
                   }}
                 >
@@ -335,7 +335,7 @@ export function CardComp({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 3,
-                    fontSize: fs(12),
+                    fontSize: fs("sm"),
                     fontWeight: 600,
                   }}
                 >
@@ -350,7 +350,7 @@ export function CardComp({
                   gap: 4,
                   flex: 1,
                   minWidth: 0,
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   fontWeight: 600,
                   flexWrap: "wrap",
                 }}
@@ -375,7 +375,7 @@ export function CardComp({
           >
             <span
               style={{
-                fontSize: fs(10),
+                fontSize: fs("xs"),
                 fontWeight: 700,
                 color: C.muted,
                 letterSpacing: "0.08em",
@@ -393,7 +393,7 @@ export function CardComp({
                   gap: 4,
                   flex: 1,
                   minWidth: 0,
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   fontWeight: 600,
                   flexWrap: "wrap",
                 }}
@@ -401,7 +401,7 @@ export function CardComp({
                 <RenderGlyphs parts={card.logE} size="19px" />
               </span>
             ) : (
-              <span style={{ fontSize: fs(11), color: C.muted }}>—</span>
+              <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>
             )}
           </div>
         </div>

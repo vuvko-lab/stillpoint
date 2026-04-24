@@ -70,7 +70,7 @@ function Section({
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <div
         style={{
-          fontSize: fs(9),
+          fontSize: fs("micro"),
           fontWeight: 700,
           letterSpacing: "0.12em",
           color: C.muted,
@@ -78,7 +78,7 @@ function Section({
       >
         {label}
       </div>
-      <div style={{ fontSize: fs(12), lineHeight: 1.4 }}>{children}</div>
+      <div style={{ fontSize: fs("sm"), lineHeight: 1.4 }}>{children}</div>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function LegendList({ rows }: { rows: LegendRow[] }) {
                 <Ic color={entry.color} size="14px" />
               )}
             </span>
-            <div style={{ fontSize: fs(11), lineHeight: 1.35 }}>
+            <div style={{ fontSize: fs("xs"), lineHeight: 1.35 }}>
               <span style={{ color: entry.color, fontWeight: 600 }}>
                 {entry.name}
               </span>
@@ -166,7 +166,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
       <div>
         <div
           style={{
-            fontSize: fs(15),
+            fontSize: fs("base"),
             fontWeight: 700,
             color: card.accent,
             lineHeight: 1.1,
@@ -175,7 +175,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
           {card.name}
         </div>
         {isCrew && card.title && (
-          <div style={{ fontSize: fs(11), color: C.dim, marginTop: 2 }}>
+          <div style={{ fontSize: fs("xs"), color: C.dim, marginTop: 2 }}>
             {card.title}
           </div>
         )}
@@ -206,7 +206,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
                   borderRadius: 3,
                   background: zc + "22",
                   border: `1px solid ${zc}44`,
-                  fontSize: fs(10),
+                  fontSize: fs("xs"),
                   fontWeight: 700,
                   color: zc,
                   letterSpacing: "0.04em",

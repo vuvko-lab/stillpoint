@@ -27,7 +27,7 @@ export function GameOverScreen({ terminated, onRestart }: GameOverScreenProps) {
     >
       <div
         style={{
-          fontSize: fs(26),
+          fontSize: fs("display"),
           fontWeight: 700,
           color: terminated ? C.err1 : C.ok1,
         }}
@@ -43,7 +43,7 @@ export function GameOverScreen({ terminated, onRestart }: GameOverScreenProps) {
           color: C.pri,
           borderRadius: 8,
           fontFamily: "inherit",
-          fontSize: fs(16),
+          fontSize: fs("md"),
           fontWeight: 600,
           cursor: "pointer",
         }}

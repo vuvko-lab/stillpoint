@@ -63,7 +63,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
       >
         <span
           style={{
-            fontSize: fs(20),
+            fontSize: fs("lg"),
             color: C.pri,
             animation: "tutPulse 1.5s ease-in-out infinite",
           }}
@@ -73,7 +73,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
         <div>
           <div
             style={{
-              fontSize: fs(14),
+              fontSize: fs("base"),
               fontWeight: 600,
               color: C.pri5,
               lineHeight: 1.4,
@@ -81,7 +81,7 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
           >
             {text}
           </div>
-          <div style={{ fontSize: fs(11), color: C.muted, marginTop: 2 }}>
+          <div style={{ fontSize: fs("xs"), color: C.muted, marginTop: 2 }}>
             {cardSelected ? "Click the glowing slot" : "Click the glowing card"}
           </div>
         </div>

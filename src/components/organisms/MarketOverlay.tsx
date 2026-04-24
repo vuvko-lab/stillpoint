@@ -72,7 +72,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
+            <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
               Market
             </span>
             <Tip tip="Requisition available this spending phase. Spend it to buy cards or upgrade.">
@@ -88,7 +88,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                 }}
               >
                 <Diamond value={s.req} size={18} />
-                <span style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5 }}>
+                <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>
                   {s.req} Req available
                 </span>
               </div>
@@ -100,7 +100,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
               background: "transparent",
               border: "none",
               color: C.muted,
-              fontSize: fs(18),
+              fontSize: fs("lg"),
               cursor: "pointer",
               fontFamily: "inherit",
               padding: "4px 8px",
@@ -113,7 +113,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
         {/* Cards grid */}
         <div style={{ overflowY: "auto", flex: 1 }}>
           {s.market.length === 0 ? (
-            <div style={{ color: C.muted, fontSize: fs(14), textAlign: "center", padding: 32 }}>
+            <div style={{ color: C.muted, fontSize: fs("base"), textAlign: "center", padding: 32 }}>
               Market is empty
             </div>
           ) : (
@@ -140,7 +140,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                         width: "100%",
                         padding: "6px 12px",
                         borderRadius: 6,
-                        fontSize: fs(12),
+                        fontSize: fs("sm"),
                         fontWeight: 700,
                         fontFamily: "inherit",
                         cursor: ok ? "pointer" : "not-allowed",
@@ -182,11 +182,11 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                       }}
                     >
                       <Diamond value={2} size={28} />
-                      <div style={{ fontSize: fs(14), fontWeight: 700, color: C.pri5 }}>Supply Req.</div>
-                      <div style={{ fontSize: fs(12), color: C.muted }}>
+                      <div style={{ fontSize: fs("base"), fontWeight: 700, color: C.pri5 }}>Supply Req.</div>
+                      <div style={{ fontSize: fs("sm"), color: C.muted }}>
                         +2<G t="M" /> overhead
                       </div>
-                      <div style={{ fontSize: fs(11), color: C.dim }}>
+                      <div style={{ fontSize: fs("xs"), color: C.dim }}>
                         {s.reserveBought}/{s.reserveMax} used
                       </div>
                     </div>
@@ -197,7 +197,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                         width: "100%",
                         padding: "6px 12px",
                         borderRadius: 6,
-                        fontSize: fs(12),
+                        fontSize: fs("sm"),
                         fontWeight: 700,
                         fontFamily: "inherit",
                         cursor: ok ? "pointer" : "not-allowed",

@@ -26,7 +26,7 @@ export function SpBtn({ label, cost, ok, fn, tip }: SpBtnProps) {
         style={{
           padding: "4px 10px",
           borderRadius: 6,
-          fontSize: fs(12),
+          fontSize: fs("sm"),
           fontWeight: 600,
           width: "100%",
           textAlign: "left",

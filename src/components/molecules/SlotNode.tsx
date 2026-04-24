@@ -41,10 +41,10 @@ export function SlotPopoverBody({
   const hasCost = slot.costTxt && slot.costTxt !== "Free";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ fontSize: fs(13), fontWeight: 700, color: zoneColor }}>
+      <div style={{ fontSize: fs("sm"), fontWeight: 700, color: zoneColor }}>
         {slot.name}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: fs(12) }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: fs("sm") }}>
         {hasCost && (
           <DescribeGlyphs
             prefix="Pay"
@@ -52,19 +52,19 @@ export function SlotPopoverBody({
           />
         )}
         {extraCost && (
-          <div style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600 }}>
+          <div style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 600 }}>
             + {extraCost.label} (event surcharge)
           </div>
         )}
         <DescribeGlyphs prefix="Get" parts={slot.reward} />
       </div>
       {!!slot.gate && (
-        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: fs(10), fontWeight: 600, color: C.err1 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: fs("xs"), fontWeight: 600, color: C.err1 }}>
           <GateHex gate={slot.gate} /> <span>Requires: {slot.gate}</span>
         </div>
       )}
       {occupied && (
-        <div style={{ fontSize: fs(11), color: zoneColor }}>
+        <div style={{ fontSize: fs("xs"), color: zoneColor }}>
           Dispatched: {occupied}
         </div>
       )}
@@ -120,7 +120,7 @@ export function SlotNode({
             opacity: 0.35,
           }}
         >
-          <span style={{ fontSize: fs(10), color: C.muted, fontWeight: 600 }}>
+          <span style={{ fontSize: fs("xs"), color: C.muted, fontWeight: 600 }}>
             🔒 Locked
           </span>
         </div>
@@ -145,7 +145,7 @@ export function SlotNode({
             opacity: 0.5,
           }}
         >
-          <span style={{ fontSize: fs(10), color: C.err1, fontWeight: 600 }}>
+          <span style={{ fontSize: fs("xs"), color: C.err1, fontWeight: 600 }}>
             🔒 {eventLocked}
           </span>
         </div>
@@ -199,7 +199,7 @@ export function SlotNode({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: fs(12),
+                fontSize: fs("sm"),
                 fontWeight: 700,
                 color: zc,
               }}
@@ -234,7 +234,7 @@ export function SlotNode({
                   gap: 2,
                   height: "100%",
                   borderRight: `1px solid ${C.bd}33`,
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   fontWeight: 700,
                   background: hasCost || extraCost ? "#e8944a28" : "transparent",
                 }}
@@ -245,7 +245,7 @@ export function SlotNode({
                   />
                 )}
                 {extraCost && (
-                  <span style={{ fontSize: fs(10), color: "#e8944a", fontWeight: 700 }}>
+                  <span style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 700 }}>
                     +{extraCost.label}
                   </span>
                 )}
@@ -258,7 +258,7 @@ export function SlotNode({
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 2,
-                  fontSize: fs(12),
+                  fontSize: fs("sm"),
                   fontWeight: 700,
                 }}
               >

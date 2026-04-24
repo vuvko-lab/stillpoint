@@ -35,7 +35,7 @@ export function ZoneColorPicker({
     >
       <span
         style={{
-          fontSize: fs(14),
+          fontSize: fs("base"),
           color: currentColor,
           opacity: 0.7,
           transition: "opacity 0.15s",
@@ -43,12 +43,12 @@ export function ZoneColorPicker({
         onMouseEnter={(e) => {
           const el = e.currentTarget;
           el.style.opacity = "1";
-          el.style.fontSize = fs(16);
+          el.style.fontSize = fs("md");
         }}
         onMouseLeave={(e) => {
           const el = e.currentTarget;
           el.style.opacity = "0.7";
-          el.style.fontSize = fs(14);
+          el.style.fontSize = fs("base");
         }}
       >
         ⚙

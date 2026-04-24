@@ -29,7 +29,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
     >
       <span
         style={{
-          fontSize: fs(12),
+          fontSize: fs("sm"),
           fontWeight: 600,
           color: C.muted,
           alignSelf: "center",
@@ -41,7 +41,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
         <Tip key={c.id + i} tip={`${c.name}: logged this cycle.`}>
           <span
             style={{
-              fontSize: fs(12),
+              fontSize: fs("sm"),
               fontWeight: 500,
               color: C.dim,
               padding: "2px 8px",

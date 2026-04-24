@@ -200,7 +200,7 @@ export function MapBoard({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 4,
-                    fontSize: fs(12),
+                    fontSize: fs("sm"),
                     fontWeight: 700,
                     color: zc,
                     letterSpacing: "0.04em",

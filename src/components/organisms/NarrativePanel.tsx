@@ -104,7 +104,7 @@ export function NarrativePanel({
           {narrative.speaker && (
             <div
               style={{
-                fontSize: fs(11),
+                fontSize: fs("xs"),
                 fontWeight: 700,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
@@ -119,7 +119,7 @@ export function NarrativePanel({
             data-testid="narr-title"
             data-narr-id={narrative.id}
             style={{
-              fontSize: fs(22),
+              fontSize: fs("xl"),
               fontWeight: 700,
               color: C.pri5,
               lineHeight: 1.2,
@@ -134,7 +134,7 @@ export function NarrativePanel({
               key={i}
               className={narrativeSpeed === "instant" ? undefined : "narr-faderise"}
               style={{
-                fontSize: fs(15),
+                fontSize: fs("base"),
                 lineHeight: 1.65,
                 color: C.dim,
                 marginBottom: 14,
@@ -164,7 +164,7 @@ export function NarrativePanel({
                 padding: "12px 16px",
                 borderRadius: 6,
                 fontFamily: "inherit",
-                fontSize: fs(14),
+                fontSize: fs("base"),
                 fontWeight: 600,
                 cursor: "pointer",
                 textAlign: "left",

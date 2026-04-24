@@ -72,7 +72,7 @@ export function LoadingScreen() {
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <div
           style={{
-            fontSize: fs(24),
+            fontSize: fs("display"),
             fontWeight: 700,
             color: C.pri,
             letterSpacing: "-0.01em",
@@ -81,7 +81,7 @@ export function LoadingScreen() {
         >
           DS-4 STILLPOINT
         </div>
-        <div style={{ fontSize: fs(13), color: C.muted }}>Dock & Supply Station 4</div>
+        <div style={{ fontSize: fs("sm"), color: C.muted }}>Dock & Supply Station 4</div>
       </div>
       <div
         style={{

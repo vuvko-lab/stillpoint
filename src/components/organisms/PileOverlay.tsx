@@ -69,7 +69,7 @@ export function PileOverlay({
             marginBottom: 12,
           }}
         >
-          <span style={{ fontSize: fs(16), fontWeight: 700, color: C.pri }}>
+          <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
             {title} ({cards.length})
           </span>
           <button
@@ -78,7 +78,7 @@ export function PileOverlay({
               background: "transparent",
               border: "none",
               color: C.muted,
-              fontSize: fs(18),
+              fontSize: fs("lg"),
               cursor: "pointer",
               fontFamily: "inherit",
               padding: "4px 8px",
@@ -92,7 +92,7 @@ export function PileOverlay({
             <div
               style={{
                 color: C.muted,
-                fontSize: fs(14),
+                fontSize: fs("base"),
                 textAlign: "center",
                 padding: 24,
               }}

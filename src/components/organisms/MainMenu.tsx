@@ -42,7 +42,7 @@ function MenuBtn({
         color: hov ? C.pri5 : C.muted,
         cursor: "pointer",
         textAlign: "left",
-        fontSize: fs(15),
+        fontSize: fs("base"),
         fontFamily: "inherit",
         fontWeight: 500,
         transition: "border-color 0.15s ease, color 0.15s ease, background 0.15s ease",
@@ -122,7 +122,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
           >
             <div
               style={{
-                fontSize: fs(52),
+                fontSize: fs("hero"),
                 fontWeight: 800,
                 color: C.pri5,
                 letterSpacing: "0.04em",
@@ -136,7 +136,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
             </div>
             <div
               style={{
-                fontSize: fs(14),
+                fontSize: fs("base"),
                 fontWeight: 500,
                 color: C.muted,
                 letterSpacing: "0.25em",

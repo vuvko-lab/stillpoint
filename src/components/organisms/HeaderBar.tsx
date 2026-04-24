@@ -93,7 +93,7 @@ export function HeaderBar({
       <Tip tip="DS-4 STILLPOINT. Dock & Supply Station 4. Helene, Trojan Moon of Dione, Saturn System.">
         <div
           style={{
-            fontSize: fs(18),
+            fontSize: fs("lg"),
             fontWeight: 700,
             color: C.pri,
             letterSpacing: "-0.01em",
@@ -106,7 +106,7 @@ export function HeaderBar({
         style={{
           display: "flex",
           gap: 12,
-          fontSize: fs(13),
+          fontSize: fs("sm"),
           fontWeight: 500,
           flexWrap: "wrap",
           alignItems: "center",
@@ -152,7 +152,7 @@ export function HeaderBar({
                 style={{
                   padding: "2px 7px",
                   borderRadius: 5,
-                  fontSize: fs(11),
+                  fontSize: fs("xs"),
                   fontWeight: 700,
                   fontFamily: "inherit",
                   background: "#e8944a22",
@@ -183,7 +183,7 @@ export function HeaderBar({
                 }}
               >
                 {activeEventLines.map((line, i) => (
-                  <div key={i} style={{ fontSize: fs(11), color: "#e8944a", fontWeight: 600, lineHeight: 1.6 }}>
+                  <div key={i} style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 600, lineHeight: 1.6 }}>
                     {line}
                   </div>
                 ))}
@@ -196,7 +196,7 @@ export function HeaderBar({
         style={{
           display: "flex",
           gap: 10,
-          fontSize: fs(13),
+          fontSize: fs("sm"),
           fontWeight: 600,
           alignItems: "center",
         }}
@@ -236,7 +236,7 @@ export function HeaderBar({
           style={{
             padding: "3px 8px",
             borderRadius: 5,
-            fontSize: fs(11),
+            fontSize: fs("xs"),
             fontWeight: 600,
             fontFamily: "inherit",
             background: C.bg1,
@@ -252,7 +252,7 @@ export function HeaderBar({
           style={{
             padding: "3px 8px",
             borderRadius: 5,
-            fontSize: fs(11),
+            fontSize: fs("xs"),
             fontWeight: 600,
             fontFamily: "inherit",
             background: showConfig ? C.pri + "20" : C.bg1,
