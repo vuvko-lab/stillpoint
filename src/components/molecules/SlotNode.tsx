@@ -185,16 +185,34 @@ export function SlotNode({
     />
   );
 
+  const interactive = ok || tutTarget;
+  const rewardLabel = Array.isArray(slot.reward) ? slot.reward.map((p) => (Array.isArray(p) ? p.join("") : String(p))).join(" ") : "";
+  const ariaLabel = occupied
+    ? `${slot.name}, ${zone.name} zone, occupied by ${occupied}`
+    : `${slot.name}, ${zone.name} zone${rewardLabel ? `, reward ${rewardLabel}` : ""}${interactive ? "" : gated ? ", gated" : ", unavailable"}`;
+  const handleActivate = () => interactive && onPlace(zone.id, slotIdx);
+
   return (
     <Tip tip={popover} wide>
       <div
         data-testid={`slot-${zone.id}-${slotIdx}`}
         data-slot-occupied={occupied ? "true" : "false"}
         data-slot-ok={ok ? "true" : "false"}
-        onClick={() => (ok || tutTarget) && onPlace(zone.id, slotIdx)}
+        role="button"
+        tabIndex={interactive ? 0 : -1}
+        aria-disabled={!interactive}
+        aria-label={ariaLabel}
+        onClick={handleActivate}
+        onKeyDown={(e) => {
+          if (!interactive) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleActivate();
+          }
+        }}
         style={{
           position: "relative",
-          cursor: ok || tutTarget ? "pointer" : "default",
+          cursor: interactive ? "pointer" : "default",
           zIndex: tutTarget ? 810 : 1,
         }}
       >

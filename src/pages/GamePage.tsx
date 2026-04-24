@@ -20,6 +20,7 @@ import { useAppFlow } from "../hooks/useAppFlow";
 import { useGameAutoSave } from "../hooks/useGameAutoSave";
 
 import { GlobalStyles } from "../components/atoms/GlobalStyles";
+import { GameStatusLive } from "../components/atoms/GameStatusLive";
 import { LoadingScreen } from "../components/organisms/LoadingScreen";
 import { MainMenu } from "../components/organisms/MainMenu";
 import { CreditsPanel } from "../components/organisms/CreditsPanel";
@@ -122,6 +123,7 @@ export default function GamePage() {
       }}
     >
       <GlobalStyles />
+      <GameStatusLive />
 
       <div style={{ position: "relative", zIndex: 1010, flexShrink: 0 }}>
         <HeaderBar

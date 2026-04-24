@@ -123,15 +123,30 @@ export function CardComp({
   const { cost: dispCost, reward: dispReward } = splitOnArrow(card.disp);
   const hasCost = dispCost.length > 0;
 
+  const interactive = !disabled && !!onSelect;
+  const activate = () => interactive && onSelect!(card);
+
   return (
     <Tip tip={<CardTooltip card={card} zoneColors={zoneColors} />} wide style={{ flexShrink: 0 }}>
       <div
         data-testid={`card-${card.id}`}
         data-card-selected={selected ? "true" : "false"}
+        role={interactive ? "button" : undefined}
+        tabIndex={interactive ? 0 : -1}
+        aria-pressed={interactive ? selected : undefined}
+        aria-disabled={disabled || undefined}
+        aria-label={`${card.name}${card.title ? `, ${card.title}` : ""}, ${isCrew ? "crew" : "opportunity"}${selected ? ", selected" : ""}`}
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}
         className={`${animClass} ${tutClass}`.trim()}
-        onClick={() => !disabled && onSelect && onSelect(card)}
+        onClick={activate}
+        onKeyDown={(e) => {
+          if (!interactive) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        }}
         style={rootStyle}
       >
         {/* Layer 0: procedural art */}
