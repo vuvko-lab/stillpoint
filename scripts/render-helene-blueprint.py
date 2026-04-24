@@ -16,9 +16,14 @@ Output: src/assets/images/helene-contour.webp (OUTPUT_SIZE², blueprint baked).
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import os
+import sys
 
-SRC = "src/assets/images/PIA12773~orig.jpg"
-DST = "src/assets/images/helene-contour.webp"
+if len(sys.argv) < 3:
+    print(f"Usage: {sys.argv[0]} <src_image> <dst_webp>")
+    sys.exit(1)
+
+SRC = sys.argv[1]
+DST = sys.argv[2]
 
 # Final output size. Rendering happens at OUTPUT_SIZE*SUPERSAMPLE, then we
 # Lanczos-downsample to OUTPUT_SIZE for antialiased contour lines.

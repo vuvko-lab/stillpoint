@@ -21,6 +21,10 @@ npm run test:headed  # Run tests with a visible browser for debugging
 npm run storybook    # Storybook dev server at http://localhost:6006
 npm run pack:itch    # zip dist/ into ds4-stillpoint-web.zip for manual itch upload
 npm run deploy:itch  # build + butler push dist/ to ITCH_TARGET:ITCH_CHANNEL (needs .env)
+
+# Blueprint contour render (requires Pillow + numpy)
+python3 scripts/render-helene-blueprint.py <src_image> <dst_webp>
+# e.g. python3 scripts/render-helene-blueprint.py src/assets/images/Helene_over_Saturn.jpg src/assets/images/helene-contour.webp
 ```
 
 Run a single test by file:line, e.g. `npx playwright test tutorial.spec.ts:91`. itch.io deploy uses [butler](https://itch.io/docs/butler/); see [README.md](README.md) and [scripts/deploy-itch.sh](scripts/deploy-itch.sh) for setup (requires `butler login`, `.env` with `ITCH_TARGET` and `ITCH_CHANNEL`).
