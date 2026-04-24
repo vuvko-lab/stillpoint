@@ -5,8 +5,9 @@
  * blocks board interactions while the panel is open.
  */
 
+import { useState, useEffect } from "react";
 import type { Narrative, NarrativeChoice } from "../../lib/types";
-import { usePalette } from "../../stores/settings-store";
+import { usePalette, useSettingsStore, NARRATIVE_SPEED_MS } from "../../stores/settings-store";
 import type { PanelAnim } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 
@@ -22,6 +23,25 @@ export function NarrativePanel({
   animStyle = "slide",
 }: NarrativePanelProps) {
   const C = usePalette();
+  const narrativeSpeed = useSettingsStore((s) => s.narrativeSpeed);
+  const [revealed, setRevealed] = useState(0);
+
+  useEffect(() => {
+    if (!narrative) { setRevealed(0); return; }
+    const interval = NARRATIVE_SPEED_MS[narrativeSpeed];
+    if (interval === 0) {
+      setRevealed(narrative.paras.length);
+      return;
+    }
+    setRevealed(0);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const PANEL_SETTLE = 600;
+    narrative.paras.forEach((_, i) => {
+      timers.push(setTimeout(() => setRevealed(i + 1), PANEL_SETTLE + i * interval));
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [narrative?.id, narrativeSpeed]);
+
   if (!narrative) return null;
 
   const animClass =
@@ -109,9 +129,10 @@ export function NarrativePanel({
           >
             {narrative.title}
           </div>
-          {narrative.paras.map((p, i) => (
+          {narrative.paras.map((p, i) => i < revealed && (
             <p
               key={i}
+              className={narrativeSpeed === "instant" ? undefined : "narr-faderise"}
               style={{
                 fontSize: fs(15),
                 lineHeight: 1.65,
@@ -124,7 +145,9 @@ export function NarrativePanel({
             </p>
           ))}
         </div>
+        {revealed >= narrative.paras.length && (
         <div
+          className="narr-faderise"
           style={{
             padding: "12px 28px 28px 16px",
             display: "flex",
@@ -165,6 +188,7 @@ export function NarrativePanel({
             </button>
           ))}
         </div>
+        )}
       </div>
     </>
   );

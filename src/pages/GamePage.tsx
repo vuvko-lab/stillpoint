@@ -86,6 +86,8 @@ export default function GamePage() {
   const setPaletteCustom = useSettingsStore((x) => x.setPaletteCustom);
   const panelAnim = useSettingsStore((x) => x.panelAnim);
   const setPanelAnim = useSettingsStore((x) => x.setPanelAnim);
+  const narrativeSpeed = useSettingsStore((x) => x.narrativeSpeed);
+  const setNarrativeSpeed = useSettingsStore((x) => x.setNarrativeSpeed);
   const zoneColors = useSettingsStore((x) => x.zoneColors);
   const setZoneColor = useSettingsStore((x) => x.setZoneColor);
   const musicVolume = useSettingsStore((x) => x.musicVolume);
@@ -215,6 +217,7 @@ export default function GamePage() {
         {showConfig && (
           <ConfigPanel
             panelAnim={panelAnim}
+            narrativeSpeed={narrativeSpeed}
             fontFamily={fontFamily}
             fontSize={fontSize}
             paletteConfig={paletteConfig}
@@ -226,6 +229,7 @@ export default function GamePage() {
             onChangeFontFamily={setFontFamily}
             onChangeFontSize={setFontSize}
             onChangePanelAnim={onChangePanelAnim}
+            onChangeNarrativeSpeed={setNarrativeSpeed}
             onChangePalettePreset={setPalettePreset}
             onChangePaletteCustom={setPaletteCustom}
             onChangeMusicVolume={setMusicVolume}
@@ -270,6 +274,7 @@ export default function GamePage() {
       {showConfig && (
         <ConfigPanel
           panelAnim={panelAnim}
+          narrativeSpeed={narrativeSpeed}
           fontFamily={fontFamily}
           fontSize={fontSize}
           paletteConfig={paletteConfig}
@@ -281,6 +286,7 @@ export default function GamePage() {
           onChangeFontFamily={setFontFamily}
           onChangeFontSize={setFontSize}
           onChangePanelAnim={onChangePanelAnim}
+          onChangeNarrativeSpeed={setNarrativeSpeed}
           onChangePalettePreset={setPalettePreset}
           onChangePaletteCustom={setPaletteCustom}
           onChangeMusicVolume={setMusicVolume}

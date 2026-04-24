@@ -100,7 +100,7 @@ export function AboutPanel() {
             </div>
 
             <div style={{ fontSize: fs(11), color: C.pri5, marginBottom: 16, lineHeight: 1.5 }}>
-              A solo deck-building + worker placement game
+              A solo deck-building + worker placement game inspired by Dune: Imperium boardgame.
             </div>
 
             <div

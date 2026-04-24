@@ -12,11 +12,12 @@ import type {
   PresetName,
 } from "../../lib/colors";
 import { usePalette } from "../../stores/settings-store";
-import type { PanelAnim } from "../../stores/settings-store";
+import type { PanelAnim, NarrativeSpeed } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 
 interface ConfigPanelProps {
   panelAnim: PanelAnim;
+  narrativeSpeed: NarrativeSpeed;
   fontFamily: string;
   fontSize: number;
   paletteConfig: PaletteConfig;
@@ -28,6 +29,7 @@ interface ConfigPanelProps {
   onChangeFontFamily: (v: string) => void;
   onChangeFontSize: (v: number) => void;
   onChangePanelAnim: (v: PanelAnim) => void;
+  onChangeNarrativeSpeed: (v: NarrativeSpeed) => void;
   onChangePalettePreset: (name: PresetName) => void;
   onChangePaletteCustom: (
     surface: HexColor,
@@ -55,8 +57,16 @@ const PANEL_ANIM_OPTIONS: readonly [PanelAnim, string][] = [
   ["curtain", "Curtain"],
 ];
 
+const NARRATIVE_SPEED_OPTIONS: readonly [NarrativeSpeed, string][] = [
+  ["slow", "Slow"],
+  ["standard", "Standard"],
+  ["fast", "Fast"],
+  ["instant", "Instant"],
+];
+
 export function ConfigPanel({
   panelAnim,
+  narrativeSpeed,
   fontFamily,
   fontSize,
   paletteConfig,
@@ -68,6 +78,7 @@ export function ConfigPanel({
   onChangeFontFamily,
   onChangeFontSize,
   onChangePanelAnim,
+  onChangeNarrativeSpeed,
   onChangePalettePreset,
   onChangePaletteCustom,
   onChangeMusicVolume,
@@ -264,6 +275,44 @@ export function ConfigPanel({
                     border: `1px solid ${panelAnim === v ? C.pri + "66" : C.bd + "44"}`,
                     background: panelAnim === v ? C.pri + "18" : "transparent",
                     color: panelAnim === v ? C.pri : C.muted,
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                fontSize: fs(11),
+                fontWeight: 700,
+                color: C.muted,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: 8,
+              }}
+            >
+              Text Speed
+            </div>
+            <div style={{ display: "flex", gap: 4 }}>
+              {NARRATIVE_SPEED_OPTIONS.map(([v, label]) => (
+                <button
+                  key={v}
+                  onClick={() => onChangeNarrativeSpeed(v)}
+                  style={{
+                    flex: 1,
+                    padding: "6px 8px",
+                    borderRadius: 5,
+                    fontSize: fs(11),
+                    fontWeight: 600,
+                    fontFamily: "inherit",
+                    cursor: "pointer",
+                    border: `1px solid ${narrativeSpeed === v ? C.pri + "66" : C.bd + "44"}`,
+                    background: narrativeSpeed === v ? C.pri + "18" : "transparent",
+                    color: narrativeSpeed === v ? C.pri : C.muted,
                     transition: "all 0.15s",
                   }}
                 >

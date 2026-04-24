@@ -14,6 +14,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
 import { IconDocks } from "../atoms/icons";
 import { fs } from "../../lib/fs";
+import { SquareTracker } from "../molecules/SquareTracker";
 
 const COST_TINT = "#e8944a22";
 
@@ -95,7 +96,21 @@ export function RightPanel({
           ) : (
             <>
               <div style={{ fontSize: fs(13), fontWeight: 700, color: C.pri5, marginTop: 2 }}>
-                {s.jobsCompletedThisBlock}/{s.syncJobTarget} · <span style={{ fontSize: fs(11), fontWeight: 400, color: C.muted }}>{daysLeft}d left</span>
+                {s.jobsCompletedThisBlock}/{s.syncJobTarget}
+              </div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 3 }}>
+                <span style={{ fontSize: fs(10), fontWeight: 400, color: C.muted, whiteSpace: "nowrap" }}>Until next SYNC:</span>
+                <SquareTracker
+                  count={daysLeft}
+                  max={5}
+                  fillDirection="right-to-left"
+                  filledColor={C.err0}
+                  emptyColor={C.bg}
+                  borderColor={C.err1}
+                  borderWidth={2}
+                  size={15}
+                  gap={3}
+                />
               </div>
               {s.activeJobs.length === 0 ? (
                 <div
@@ -119,37 +134,51 @@ export function RightPanel({
                 >
                   {s.activeJobs.map((job) => {
                     const pct = Math.min(100, (job.progress / job.target) * 100);
+                    const stepsCompleted = Math.floor(pct / 25);
                     return (
                       <div key={job.id} style={{ fontSize: fs(13) }}>
                         <div
                           style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            color: C.muted,
+                            color: "#d45b5b",
+                            fontWeight: 600,
+                            marginBottom: 3,
                           }}
                         >
-                          <span style={{ color: "#d45b5b", fontWeight: 600 }}>{job.name}</span>
-                          <span style={{ fontWeight: 700, color: pct >= 100 ? C.ok1 : C.pri5 }}>
-                            {job.progress}/{job.target}
-                          </span>
+                          {job.name}
                         </div>
-                        <div
-                          style={{
-                            height: 4,
-                            background: C.bg,
-                            borderRadius: 2,
-                            overflow: "hidden",
-                            marginTop: 2,
-                          }}
-                        >
+                        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                           <div
                             style={{
-                              height: "100%",
-                              width: `${pct}%`,
-                              background: pct >= 100 ? C.ok1 : C.pri,
-                              transition: "width 0.3s",
+                              flex: 1,
+                              height: 6,
+                              background: C.bg,
+                              borderRadius: 3,
+                              overflow: "hidden",
                             }}
-                          />
+                          >
+                            <div
+                              style={{
+                                height: "100%",
+                                width: `${pct}%`,
+                                background: pct >= 100 ? C.ok1 : C.pri,
+                                transition: "width 0.3s",
+                              }}
+                            />
+                          </div>
+                          <div style={{ display: "flex", gap: 2, minWidth: "fit-content" }}>
+                            {[0, 1, 2, 3].map((i) => (
+                              <div
+                                key={i}
+                                style={{
+                                  width: 5,
+                                  height: 5,
+                                  borderRadius: "50%",
+                                  background: i < stepsCompleted ? (pct >= 100 ? C.ok1 : C.pri) : "transparent",
+                                  border: `1px solid ${i < stepsCompleted ? (pct >= 100 ? C.ok1 : C.pri) : C.muted}22`,
+                                }}
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
                     );
@@ -221,18 +250,15 @@ export function RightPanel({
           <span style={{ fontSize: fs(12), fontWeight: 600, color: C.muted }}>
             Strikes
           </span>
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: 15,
-                height: 15,
-                borderRadius: 3,
-                background: i < s.strikes ? C.err0 : C.bg,
-                border: `2px solid ${i < s.strikes ? C.err1 : C.bd}`,
-              }}
-            />
-          ))}
+          <SquareTracker
+            count={s.strikes}
+            max={3}
+            fillDirection="left-to-right"
+            filledColor={C.err0}
+            emptyColor={C.bg}
+            borderColor={C.bd}
+            borderWidth={2}
+          />
         </div>
       </Tip>
       <div

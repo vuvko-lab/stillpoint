@@ -20,6 +20,13 @@ import type {
 } from "../lib/colors";
 
 export type PanelAnim = "slide" | "faderise" | "curtain";
+export type NarrativeSpeed = "slow" | "standard" | "fast" | "instant";
+export const NARRATIVE_SPEED_MS: Record<NarrativeSpeed, number> = {
+  slow: 2500,
+  standard: 1000,
+  fast: 400,
+  instant: 0,
+};
 
 /** Starting accent color for each zone. Users can edit these via the picker. */
 export const DEFAULT_ZONE_COLORS: Record<string, HexColor> = {
@@ -40,6 +47,7 @@ interface SettingsStore {
   paletteConfig: PaletteConfig;
   palette: ColorPalette;
   panelAnim: PanelAnim;
+  narrativeSpeed: NarrativeSpeed;
   zoneColors: Record<string, HexColor>;
   musicVolume: number;
   musicMuted: boolean;
@@ -55,6 +63,7 @@ interface SettingsStore {
     text: HexColor,
   ) => void;
   setPanelAnim: (v: PanelAnim) => void;
+  setNarrativeSpeed: (v: NarrativeSpeed) => void;
   setZoneColor: (id: string, color: HexColor) => void;
   setMusicVolume: (v: number) => void;
   setMusicMuted: (v: boolean) => void;
@@ -67,6 +76,7 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
   paletteConfig: DEFAULT_CONFIG,
   palette: PRESETS.default,
   panelAnim: "slide",
+  narrativeSpeed: "standard",
   zoneColors: { ...DEFAULT_ZONE_COLORS },
   musicVolume: 0.85,
   musicMuted: false,
@@ -86,6 +96,7 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
     set({ paletteConfig: config, palette: resolvePalette(config) });
   },
   setPanelAnim: (v) => set({ panelAnim: v }),
+  setNarrativeSpeed: (v) => set({ narrativeSpeed: v }),
   setZoneColor: (id, color) =>
     set((s) => ({ zoneColors: { ...s.zoneColors, [id]: color } })),
   setMusicVolume: (v) => set({ musicVolume: v }),
