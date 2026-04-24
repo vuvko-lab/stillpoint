@@ -9,6 +9,7 @@
  * and [../components/organisms/PileOverlays.tsx](../components/organisms/PileOverlays.tsx).
  */
 
+import { lazy, Suspense } from "react";
 import { calcOH } from "../lib/deck";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
@@ -23,11 +24,18 @@ import { GlobalStyles } from "../components/atoms/GlobalStyles";
 import { GameStatusLive } from "../components/atoms/GameStatusLive";
 import { LoadingScreen } from "../components/organisms/LoadingScreen";
 import { MainMenu } from "../components/organisms/MainMenu";
-import { CreditsPanel } from "../components/organisms/CreditsPanel";
-import { AboutPanel } from "../components/organisms/AboutPanel";
 import { HeaderBar } from "../components/organisms/HeaderBar";
-import { ConfigPanelConnected } from "../components/organisms/ConfigPanelConnected";
 import { GameOverScreen } from "../components/organisms/GameOverScreen";
+
+const ConfigPanelConnected = lazy(() =>
+  import("../components/organisms/ConfigPanelConnected").then((m) => ({ default: m.ConfigPanelConnected })),
+);
+const CreditsPanel = lazy(() =>
+  import("../components/organisms/CreditsPanel").then((m) => ({ default: m.CreditsPanel })),
+);
+const AboutPanel = lazy(() =>
+  import("../components/organisms/AboutPanel").then((m) => ({ default: m.AboutPanel })),
+);
 import { BoardViewToggle } from "../components/molecules/BoardViewToggle";
 import { BoardArea } from "../components/organisms/BoardArea";
 import { LoggedRow } from "../components/molecules/LoggedRow";
@@ -61,6 +69,8 @@ export default function GamePage() {
   const setShowConfig = useUIStore((x) => x.setShowConfig);
   const showMarket = useUIStore((x) => x.showMarket);
   const setShowMarket = useUIStore((x) => x.setShowMarket);
+  const showCredits = useUIStore((x) => x.showCredits);
+  const showAbout = useUIStore((x) => x.showAbout);
 
   const fontFamily = useSettingsStore((x) => x.fontFamily);
   const panelAnim = useSettingsStore((x) => x.panelAnim);
@@ -101,9 +111,11 @@ export default function GamePage() {
           onContinueStory={flow.continueStory}
           onContinueSurvival={flow.continueSurvival}
         />
-        {showConfig && <ConfigPanelConnected onRestart={flow.doRestart} />}
-        <CreditsPanel />
-        <AboutPanel />
+        <Suspense fallback={null}>
+          {showConfig && <ConfigPanelConnected onRestart={flow.doRestart} />}
+          {showCredits && <CreditsPanel />}
+          {showAbout && <AboutPanel />}
+        </Suspense>
       </div>
     );
   }
@@ -136,7 +148,11 @@ export default function GamePage() {
         />
       </div>
 
-      {showConfig && <ConfigPanelConnected onRestart={flow.doRestart} />}
+      <Suspense fallback={null}>
+        {showConfig && <ConfigPanelConnected onRestart={flow.doRestart} />}
+        {showCredits && <CreditsPanel />}
+        {showAbout && <AboutPanel />}
+      </Suspense>
       {showMenu && (
         <MainMenu
           standalone={false}
@@ -147,8 +163,6 @@ export default function GamePage() {
           onContinueSurvival={flow.continueSurvival}
         />
       )}
-      <CreditsPanel />
-      <AboutPanel />
 
       {gameOver ? (
         <GameOverScreen terminated={s.strikes >= 3} onRestart={flow.doRestart} />
