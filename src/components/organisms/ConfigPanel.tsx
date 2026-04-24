@@ -223,8 +223,8 @@ export function ConfigPanel({
                   color: C.pri5,
                 }}
               >
-                <option value="'Poppins', sans-serif">Poppins</option>
                 <option value="'DM Sans', sans-serif">DM Sans</option>
+                <option value="'Courier New', monospace">Courier</option>
                 <option value="'OpenDyslexic', sans-serif">Open Dyslexic</option>
               </select>
             </div>

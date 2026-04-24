@@ -71,7 +71,7 @@ interface SettingsStore {
 }
 
 export const useSettingsStore = create<SettingsStore>((set) => ({
-  fontFamily: "'Poppins', sans-serif",
+  fontFamily: "'DM Sans', sans-serif",
   fontSize: 19,
   paletteConfig: DEFAULT_CONFIG,
   palette: PRESETS.default,
