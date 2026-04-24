@@ -165,7 +165,7 @@ export const cycle = (): Effect => ({
 export const cycleMarket = (): Effect => ({
   fn: (s) => s, // Placeholder; real function is generated at dispatch time
   glyph: [["W"]],
-  tip: "Discard a card from Market, a new one will be placed",
+  tip: "Remove a card from Market, a new one will be placed",
 });
 
 /** Free a used slot: player chooses which occupied slot to un-occupy. Marker effect. */

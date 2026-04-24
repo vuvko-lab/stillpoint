@@ -239,7 +239,7 @@ export interface IconInfluenceProps {
   faction: FactionKey;
   color: string;
   mode: InfluenceMode;
-  size?: number;
+  size?: string | number;
 }
 
 /**
@@ -251,7 +251,7 @@ export function IconInfluence({
   faction,
   color,
   mode,
-  size = 16,
+  size = "16px",
 }: IconInfluenceProps) {
   const p = FACTION_PATHS[faction];
   if (!p) return null;
@@ -261,8 +261,8 @@ export function IconInfluence({
   return (
     <svg
       viewBox={`0 0 ${F} ${F}`}
-      width={`${size}px`}
-      height={`${size}px`}
+      width={size}
+      height={size}
       style={{
         display: "inline-block",
         verticalAlign: "middle",

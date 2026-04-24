@@ -50,7 +50,7 @@ export function DescribeGlyphs({
               faction={inf.faction}
               color={meta.color}
               mode={inf.mode}
-              size={iconSize(iconSizeToken) as any}
+              size={iconSize(iconSizeToken)}
             />
             <span style={{ color: C.muted, fontSize: fs("xs") }}>[{label}]</span>
           </span>,
