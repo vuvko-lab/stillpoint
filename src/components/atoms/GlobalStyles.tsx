@@ -99,6 +99,8 @@ export function GlobalStyles() {
       .menu-slide{animation:menuSlide 0.45s cubic-bezier(.2,.8,.3,1) both}
       .menu-faderise{animation:menuFadeRise 0.55s cubic-bezier(.2,.8,.3,1) both}
       .menu-curtain{animation:menuCurtain 0.5s cubic-bezier(.4,0,.2,1) both}
+      @keyframes menuBgFadeIn{0%{opacity:0}100%{opacity:1}}
+      @keyframes menuTitleIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
     `}</style>
   );
 }

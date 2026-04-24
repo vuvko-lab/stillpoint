@@ -3,6 +3,7 @@ import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import { fs } from "../../lib/fs";
 import { hasSave, getSaveInfo } from "../../lib/save-load";
+import ringsImg from "../../assets/images/rings.png";
 
 interface MainMenuProps {
   standalone: boolean;
@@ -79,6 +80,77 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
 
   return (
     <>
+      {standalone && (
+        <>
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 898,
+              backgroundImage: `url(${ringsImg})`,
+              backgroundSize: "cover",
+              backgroundPosition: "60% center",
+              filter: "sepia(1) hue-rotate(195deg) saturate(2.5) brightness(0.45)",
+              pointerEvents: "none",
+              animation: "menuBgFadeIn 1.5s ease both",
+            }}
+          />
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 899,
+              background: `radial-gradient(ellipse at 70% 50%, transparent 20%, ${C.bg}cc 70%, ${C.bg} 100%)`,
+              pointerEvents: "none",
+              animation: "menuBgFadeIn 1.5s ease both",
+            }}
+          />
+          <div
+            style={{
+              position: "fixed",
+              right: 60,
+              top: "50%",
+              transform: "translateY(-50%)",
+              zIndex: 901,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: 4,
+              pointerEvents: "none",
+              userSelect: "none",
+            }}
+          >
+            <div
+              style={{
+                fontSize: fs(52),
+                fontWeight: 800,
+                color: C.pri5,
+                letterSpacing: "0.04em",
+                lineHeight: 1.05,
+                textShadow: `0 2px 24px ${C.bg}, 0 0 60px ${C.pri}44`,
+                animation: "menuTitleIn 1.5s ease both",
+                animationDelay: "1.5s",
+              }}
+            >
+              DS-4 STILLPOINT
+            </div>
+            <div
+              style={{
+                fontSize: fs(14),
+                fontWeight: 500,
+                color: C.muted,
+                letterSpacing: "0.25em",
+                textTransform: "uppercase",
+                textShadow: `0 1px 8px ${C.bg}`,
+                animation: "menuTitleIn 0.75s ease both",
+                animationDelay: "2.1s",
+              }}
+            >
+              Saturn orbit. Helene moon. 
+            </div>
+          </div>
+        </>
+      )}
       {!standalone && (
         <div
           data-testid="menu-dim-overlay"
@@ -100,7 +172,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
           top: 0,
           bottom: 0,
           width: 340,
-          zIndex: 900,
+          zIndex: 902,
           background: `linear-gradient(to left, ${C.bg}00 0%, ${C.bg}dd 8%, ${C.bg}f5 15%)`,
           backdropFilter: "blur(6px)",
           borderRight: `1px solid ${C.bd}44`,
