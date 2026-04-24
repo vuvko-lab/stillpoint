@@ -309,6 +309,34 @@ export function placeCard(
   if (!zone) return t;
   if (t.cycle === 0 && (zone.type === "faction" || zone.id === "docks"))
     return t;
+
+  // Dispatch to any zone: skip zone restriction, slot cost, and slot reward; just gain faction influence
+  if (card.dispatchToAnyZone) {
+    t.hand = t.hand.filter((_, i) => i !== ci);
+    if (card.burnAfterPlay) {
+      t = burnFromCollection(t, card.id);
+    } else {
+      t.discard = [...t.discard, card];
+    }
+    t.placed = [...t.placed, { card, zoneId, slot: "Any Zone" }];
+    t.used++;
+    t.sel = null;
+    t.log = [...t.log, `→ ${card.name} · ${zone.name}`];
+    track({ kind: "dispatched", cycle: t.cycle, card: card.name, cardId: card.id, zone: zone.name, slot: "Any Zone" });
+    // Tutorial: detect Voss → Workshop
+    if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
+    // Apply non-optional dispatch effect inline
+    if (!card.dispatchOptional) {
+      t = card.dispatchFn(t);
+    }
+    // Apply faction influence
+    if (zone.type === "faction" && zone.fk) {
+      const key = zone.fk as InfluenceKey;
+      t[key] = Math.min(INFLUENCE_CAP, t[key] + 1);
+    }
+    return t;
+  }
+
   if (zoneId !== "docks" && !card.zones.includes(zoneId)) return t;
   if (zoneId === "shop" && card.type !== "CREW") return t;
   const sk = `${zoneId}:${slotIdx}`;

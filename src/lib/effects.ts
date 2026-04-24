@@ -484,6 +484,20 @@ export const comboByDraw = (
   };
 };
 
+/**
+ * Dispatch to Any Zone: allows this card to be placed in any zone (bypassing
+ * normal zone restrictions) with no cost or slot check. The card gains only
+ * the zone's faction influence bonus (+1 if the zone is a faction type).
+ *
+ * Renders as a dispatch effect with no glyph (it's a placement modifier, not
+ * a resource gain). The actual zone selection happens in the UI layer.
+ */
+export const dispatchToAnyZone = (): Effect => ({
+  fn: (s) => s,
+  glyph: [],
+  tip: "Can be dispatched to any zone. Gains only zone influence, no slot reward.",
+});
+
 export const noop = (): Effect => ({
   fn: (s) => s,
   glyph: [],

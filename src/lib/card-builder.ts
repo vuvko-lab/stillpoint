@@ -88,6 +88,7 @@ export function newCard(input: NewCardInput): Card {
   let dispatchOptional: boolean | undefined;
   let dispatchCheck: StatePredicate | undefined;
   let dispatchOptions: DispatchOption[] | undefined;
+  let dispatchToAnyZone: boolean | undefined;
   let cycleMarket: boolean | undefined;
   let freeSlot: boolean | undefined;
   let unlockSlot: boolean | undefined;
@@ -140,6 +141,9 @@ export function newCard(input: NewCardInput): Card {
     if (dispatch.tip.includes("Burned after play")) {
       burnAfterPlay = true;
     }
+    if (dispatch.tip === "Can be dispatched to any zone. Gains only zone influence, no slot reward.") {
+      dispatchToAnyZone = true;
+    }
   }
 
   if (dispOverride !== undefined) disp = dispOverride;
@@ -165,6 +169,7 @@ export function newCard(input: NewCardInput): Card {
   if (dispatchOptional) card.dispatchOptional = true;
   if (dispatchCheck) card.dispatchCheck = dispatchCheck;
   if (dispatchOptions) card.dispatchOptions = dispatchOptions;
+  if (dispatchToAnyZone) card.dispatchToAnyZone = true;
   if (cycleMarket) card.cycleMarket = true;
   if (freeSlot) card.freeSlot = true;
   if (unlockSlot) card.unlockSlot = true;

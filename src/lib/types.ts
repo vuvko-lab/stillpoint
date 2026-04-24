@@ -273,6 +273,7 @@ export interface Card {
   dispatchOptional?: boolean;
   dispatchCheck?: StatePredicate;
   dispatchOptions?: DispatchOption[];
+  dispatchToAnyZone?: boolean;
   cycleMarket?: boolean;
   freeSlot?: boolean;
   unlockSlot?: boolean;
