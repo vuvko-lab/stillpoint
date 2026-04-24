@@ -15,7 +15,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import type { HexColor } from "../../lib/colors";
 import type { Card, GlyphPart } from "../../lib/types";
-import { usePalette } from "../../stores/settings-store";
+import { usePalette, DEFAULT_ZONE_COLORS } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
@@ -29,7 +29,7 @@ export const CARD_W = 200;
 export const CARD_H = 280;
 export const PEEK_HIDE = 80;
 
-const COST_TINT = "#e8944a22";
+// (Note: COST_TINT is computed per-component now, not a constant)
 
 export type CardAnim = "" | "deal" | "dispatch" | "log" | "discard";
 
@@ -71,20 +71,13 @@ export function CardComp({
 
   // Build zone colors with defaults for any missing zones
   const zoneColors = useMemo(() => {
-    const defaults: Record<string, HexColor> = {
-      // Faction zones — fixed identity colors
-      corp: "#d7ac61",
-      local: "#47d5a6",
-      explore: "#a86dd9",
-      // Common zones — use live palette
-      market: C.pri,
-      connect: C.pri,
-      shop: C.dim,
-      docks: C.pri,
-    };
     // Merge provided colors with defaults (provided colors take precedence)
-    return { ...defaults, ...zoneColorsProp };
-  }, [zoneColorsProp, C]);
+    return { ...DEFAULT_ZONE_COLORS, ...zoneColorsProp };
+  }, [zoneColorsProp]);
+
+  const primaryZc = zoneColors[card.zones[0]] ?? zoneColors.market ?? DEFAULT_ZONE_COLORS.market;
+  const shopColor = zoneColors.shop ?? DEFAULT_ZONE_COLORS.shop;
+  const docksColor = zoneColors.docks ?? DEFAULT_ZONE_COLORS.docks;
 
   let ty = 0;
   if (peek && !selected && !hov) ty = PEEK_HIDE;
@@ -167,7 +160,9 @@ export function CardComp({
           <div
             style={{
               padding: "8px 10px 12px",
-              background: `linear-gradient(180deg, ${C.bg}f0 0%, ${C.bg}cc 50%, ${C.bg}88 80%, transparent 100%)`,
+              background: isCrew
+                ? `linear-gradient(to bottom, ${shopColor}cc 0%, ${shopColor}88 40%, ${shopColor}44 70%, transparent 100%)`
+                : `linear-gradient(to bottom, ${C.bg}f0 0%, ${C.bg}cc 60%, ${C.bg}88 85%, transparent 100%)`,
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "space-between",
@@ -191,89 +186,91 @@ export function CardComp({
             <Diamond value={card.rc} size={22} />
           </div>
 
-          {/* Badge + zone strip row */}
-          <div
-            style={{
-              padding: "0 10px 6px",
-              background: `linear-gradient(180deg, ${C.bg}77 0%, transparent 100%)`,
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              flexShrink: 0,
-              minHeight: 20,
-            }}
-          >
-            <span
+          {/* Middle area: zone strip + badge row */}
+          <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
+            {/* Zone strip — left column */}
+            <div
               style={{
-                fontSize: fs(10),
-                fontWeight: 700,
-                color: isCrew ? card.accent : C.muted,
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                background: isCrew ? card.accent + "22" : C.bd + "33",
-                padding: "1px 5px",
-                borderRadius: 3,
-                whiteSpace: "nowrap",
-                textShadow: `0 0 6px ${C.bg}`,
+                width: 28,
+                flexShrink: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 3,
+                padding: "4px 0 4px 5px",
+                background: `linear-gradient(to right, ${C.bg}88, transparent)`,
               }}
             >
-              {isCrew ? "★ CREW" : "OPP"}
-            </span>
-            {isCrew && card.title && (
-              <span
+              {zones.map((z) => {
+                const zc = zoneColors[z] || "#888";
+                const Ic = ZONE_ICONS[z];
+                const zoneName = ZONES.find((zn) => zn.id === z)?.name ?? z;
+                return (
+                  <Tip key={z} tip={`Zone: ${zoneName}`}>
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 3,
+                        fontSize: fs(11),
+                        background: zc + "44",
+                        border: `1px solid ${zc}77`,
+                        color: zc,
+                        lineHeight: 1,
+                        boxShadow: `0 1px 4px ${C.bg}88`,
+                      }}
+                    >
+                      {Ic ? <Ic color={zc} size="13px" /> : "?"}
+                    </div>
+                  </Tip>
+                );
+              })}
+            </div>
+
+            {/* Badge + title area */}
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <div
                 style={{
-                  fontSize: fs(11),
-                  color: C.pri5,
-                  lineHeight: 1.1,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  textShadow: `0 0 6px ${C.bg}`,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "2px 8px 0 2px",
+                  background: `linear-gradient(to bottom, ${C.bg}77, transparent 90%)`,
+                  flexWrap: "wrap",
                 }}
               >
-                {card.title}
-              </span>
-            )}
-          </div>
-
-          {/* Zone icons (left strip) */}
-          <div
-            style={{
-              position: "absolute",
-              left: 8,
-              top: 66,
-              display: "flex",
-              flexDirection: "column",
-              gap: 3,
-              zIndex: 2,
-            }}
-          >
-            {zones.map((z) => {
-              const zc = zoneColors[z] || "#888";
-              const Ic = ZONE_ICONS[z];
-              const zoneName = ZONES.find((zn) => zn.id === z)?.name ?? z;
-              return (
-                <Tip key={z} tip={`Zone: ${zoneName}`}>
-                  <div
+                <span
+                  style={{
+                    fontSize: fs(11),
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    padding: "2px 6px",
+                    borderRadius: 3,
+                    background: isCrew ? docksColor + "55" : C.warn1 + "44",
+                    color: isCrew ? docksColor : C.warn1,
+                    border: `1px solid ${isCrew ? docksColor + "77" : C.warn1 + "55"}`,
+                    boxShadow: `0 1px 4px ${C.bg}88`,
+                  }}
+                >
+                  {isCrew ? "★ CREW" : "OPP"}
+                </span>
+                {isCrew && card.title && (
+                  <span
                     style={{
-                      width: 20,
-                      height: 20,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: 3,
                       fontSize: fs(11),
-                      background: zc + "44",
-                      border: `1px solid ${zc}77`,
-                      color: zc,
-                      lineHeight: 1,
+                      color: C.dim,
+                      textShadow: `0 1px 4px ${C.bg}, 0 0 8px ${C.bg}`,
                     }}
                   >
-                    {Ic ? <Ic color={zc} size="13px" /> : "?"}
-                  </div>
-                </Tip>
-              );
-            })}
+                    {card.title}
+                  </span>
+                )}
+              </div>
+              <div style={{ flex: 1 }} />
+            </div>
           </div>
 
           {/* Open art zone (middle) — spacer */}
@@ -282,9 +279,9 @@ export function CardComp({
           {/* Dispatch bar */}
           <div
             style={{
-              background: C.tn2 + "cc",
+              background: `linear-gradient(to bottom, ${C.tn2}cc, ${C.tn2}ee)`,
               backdropFilter: "blur(6px)",
-              borderTop: `1px solid ${C.tn3}55`,
+              borderTop: `1px solid ${primaryZc}22`,
               padding: "5px 8px",
               display: "flex",
               alignItems: "center",
@@ -321,7 +318,7 @@ export function CardComp({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 3,
-                    background: COST_TINT,
+                    background: (zoneColors.market ?? DEFAULT_ZONE_COLORS.market) + "22",
                     padding: "1px 5px",
                     borderRadius: 3,
                     fontSize: fs(12),
@@ -330,7 +327,9 @@ export function CardComp({
                 >
                   <RenderGlyphs parts={dispCost} size="19px" />
                 </span>
-                <span style={{ color: C.muted, fontSize: "0.85em" }}>▸</span>
+                <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 <span
                   style={{
                     display: "inline-flex",
@@ -364,9 +363,8 @@ export function CardComp({
           {/* Log bar */}
           <div
             style={{
-              background: C.tn0 + "dd",
+              background: `linear-gradient(to bottom, ${C.tn0}dd, ${C.tn0}f0)`,
               backdropFilter: "blur(6px)",
-              borderTop: `1px solid ${C.tn3}33`,
               padding: "5px 8px",
               display: "flex",
               alignItems: "center",
