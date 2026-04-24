@@ -11,18 +11,46 @@ export function LoadingScreen() {
 
   useEffect(() => {
     const minWait = new Promise<void>((r) => setTimeout(r, 400));
-    const img = new Image();
-    img.src = heleneUrl;
+    let loadedCount = 0;
+    let totalCount = 0;
 
-    const onReady = () => {
+    const onImageLoad = () => {
+      loadedCount++;
+      checkDone();
+    };
+
+    const onImageError = () => {
+      loadedCount++;
+      checkDone();
+    };
+
+    const checkDone = () => {
+      if (loadedCount >= totalCount) {
+        minWait.then(() => {
+          setFading(true);
+          setTimeout(() => setScreen("menu"), 300);
+        });
+      }
+    };
+
+    // Preload critical images (Helene background used in MapBoard and card art)
+    const images = [heleneUrl];
+    totalCount = images.length;
+
+    images.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      img.onload = onImageLoad;
+      img.onerror = onImageError;
+    });
+
+    // If no images to load, proceed immediately
+    if (totalCount === 0) {
       minWait.then(() => {
         setFading(true);
         setTimeout(() => setScreen("menu"), 300);
       });
-    };
-
-    img.onload = onReady;
-    img.onerror = onReady;
+    }
   }, [setScreen]);
 
   return (

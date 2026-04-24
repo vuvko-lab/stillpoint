@@ -15,6 +15,94 @@ import type { ColorPalette, HexColor } from "../../lib/colors";
 const ART_W = 190;
 const ART_H = 270;
 
+// Zone positions projected from MapBoard ZONE_POS into card art canvas (190×270)
+const ZONE_ART_POS: Record<string, [number, number]> = {
+  explore: [19, 16],
+  corp: [133, 11],
+  local: [8, 108],
+  connect: [68, 97],
+  market: [125, 97],
+  shop: [19, 189],
+  docks: [76, 189],
+};
+
+// Zone-specific noise turbulence parameters
+interface NoiseConfig {
+  type: "fractalNoise" | "turbulence";
+  freqXRange: [number, number];
+  freqYRange: [number, number];
+  octavesRange: [number, number];
+  sharpen: boolean;
+  displace: number;
+  contrast: boolean;
+}
+
+const ZONE_NOISE: Record<string, NoiseConfig> = {
+  corp: {
+    type: "fractalNoise",
+    freqXRange: [0.008, 0.018],
+    freqYRange: [0.035, 0.06],
+    octavesRange: [2, 3],
+    sharpen: true,
+    displace: 0,
+    contrast: false,
+  },
+  local: {
+    type: "turbulence",
+    freqXRange: [0.015, 0.025],
+    freqYRange: [0.015, 0.025],
+    octavesRange: [4, 6],
+    sharpen: false,
+    displace: 0,
+    contrast: false,
+  },
+  explore: {
+    type: "fractalNoise",
+    freqXRange: [0.04, 0.08],
+    freqYRange: [0.04, 0.08],
+    octavesRange: [5, 7],
+    sharpen: false,
+    displace: 8,
+    contrast: false,
+  },
+  market: {
+    type: "turbulence",
+    freqXRange: [0.03, 0.05],
+    freqYRange: [0.008, 0.016],
+    octavesRange: [2, 4],
+    sharpen: false,
+    displace: 0,
+    contrast: false,
+  },
+  connect: {
+    type: "fractalNoise",
+    freqXRange: [0.006, 0.012],
+    freqYRange: [0.006, 0.012],
+    octavesRange: [2, 3],
+    sharpen: false,
+    displace: 0,
+    contrast: false,
+  },
+  shop: {
+    type: "turbulence",
+    freqXRange: [0.05, 0.09],
+    freqYRange: [0.05, 0.09],
+    octavesRange: [2, 3],
+    sharpen: false,
+    displace: 0,
+    contrast: true,
+  },
+  docks: {
+    type: "turbulence",
+    freqXRange: [0.02, 0.04],
+    freqYRange: [0.04, 0.08],
+    octavesRange: [3, 5],
+    sharpen: false,
+    displace: 12,
+    contrast: false,
+  },
+};
+
 function hashSeed(str: string): number {
   let h = 0;
   for (let i = 0; i < str.length; i++) {
@@ -79,24 +167,30 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
     logCodes.has("M");
   const hasTrade = hasArrow(card.disp);
 
-  // ── Turbulence ──
-  const freq1 = (0.012 + rng() * 0.03).toFixed(3);
-  const freq2 = (0.006 + rng() * 0.04).toFixed(3);
-  const octaves = Math.floor(2 + rng() * 3);
+  // ── Turbulence (zone-specific noise persona) ──
+  const noiseConfig = ZONE_NOISE[primaryZone] ?? ZONE_NOISE.market;
+  const [freqXMin, freqXMax] = noiseConfig.freqXRange;
+  const [freqYMin, freqYMax] = noiseConfig.freqYRange;
+  const [octMin, octMax] = noiseConfig.octavesRange;
+  const freq1 = (freqXMin + rng() * (freqXMax - freqXMin)).toFixed(3);
+  const freq2 = (freqYMin + rng() * (freqYMax - freqYMin)).toFixed(3);
+  const octaves = Math.floor(octMin + rng() * (octMax - octMin));
 
-  // ── Zone gradient ──
-  const gradStops: ReactNode[] = card.zones.slice(0, 4).map((z, i) => {
-    const pct =
-      card.zones.length === 1
-        ? 50
-        : Math.round((i / (Math.max(1, card.zones.length - 1))) * 100);
+  // ── Spatial zone gradients (one radial per zone) ──
+  const diagonal = Math.sqrt(W * W + H * H);
+  const gradientDefs: ReactNode[] = card.zones.slice(0, 4).map((z, i) => {
+    const pos = ZONE_ART_POS[z] ?? [W / 2, H / 2];
     return (
-      <stop
-        key={z + i}
-        offset={`${pct}%`}
-        stopColor={zoneColors[z] ?? "#888"}
-        stopOpacity={0.08 + i * 0.03}
-      />
+      <radialGradient
+        key={`zgr-${z}-${i}`}
+        id={`zgr-${card.id}-${i}`}
+        cx={`${pos[0]}`}
+        cy={`${pos[1]}`}
+        r={diagonal}
+      >
+        <stop offset="0%" stopColor={zoneColors[z] ?? "#888"} stopOpacity="1.0" />
+        <stop offset="100%" stopColor={zoneColors[z] ?? "#888"} stopOpacity="0" />
+      </radialGradient>
     );
   });
 
@@ -433,31 +527,51 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
       <defs>
         <filter id={filterId} x="0" y="0" width="100%" height="100%">
           <feTurbulence
-            type="fractalNoise"
+            type={noiseConfig.type}
             baseFrequency={`${freq1} ${freq2}`}
             numOctaves={octaves}
             seed={seed % 9999}
             result="noise"
           />
+          {noiseConfig.displace > 0 && (
+            <feDisplacementMap
+              in="noise"
+              in2="noise"
+              scale={noiseConfig.displace}
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="displaced"
+            />
+          )}
           <feColorMatrix
             type="matrix"
-            in="noise"
+            in={noiseConfig.displace > 0 ? "displaced" : "noise"}
             result="colored"
             values={`0 0 0 0 ${(parseInt(zc.slice(1, 3), 16) / 255) * 0.25}
                      0 0 0 0 ${(parseInt(zc.slice(3, 5), 16) / 255) * 0.25}
                      0 0 0 0 ${(parseInt(zc.slice(5, 7), 16) / 255) * 0.25}
-                     0 0 0 0.5 0`}
+                     0 0 0.5 0`}
           />
+          {noiseConfig.sharpen && (
+            <feConvolveMatrix
+              in="colored"
+              kernelMatrix="0 -1 0 -1 5 -1 0 -1 0"
+              divisor="1"
+              result="sharpened"
+            />
+          )}
+          {noiseConfig.contrast && (
+            <feComponentTransfer
+              in={noiseConfig.sharpen ? "sharpened" : "colored"}
+              result="contrasted"
+            >
+              <feFuncR type="linear" slope="1.2" intercept="-0.1" />
+              <feFuncG type="linear" slope="1.2" intercept="-0.1" />
+              <feFuncB type="linear" slope="1.2" intercept="-0.1" />
+            </feComponentTransfer>
+          )}
         </filter>
-        <linearGradient
-          id={`cg-${card.id}`}
-          x1="0"
-          y1="0"
-          x2={(0.4 + rng() * 0.4).toFixed(3)}
-          y2="1"
-        >
-          {gradStops}
-        </linearGradient>
+        {gradientDefs}
         <clipPath id={`cc-${card.id}`}>
           {clipShape === "rect" ? (
             <rect x="10" y="10" width={W - 20} height={H - 20} rx="6" />
@@ -470,8 +584,16 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
       </defs>
       {/* L1: base */}
       <rect width={W} height={H} fill={palette.bg1} />
-      {/* L2: zone gradient */}
-      <rect width={W} height={H} fill={`url(#cg-${card.id})`} />
+      {/* L2: spatial zone gradients */}
+      {card.zones.slice(0, 4).map((_, i) => (
+        <rect
+          key={`zgr-${i}`}
+          width={W}
+          height={H}
+          fill={`url(#zgr-${card.id}-${i})`}
+          style={{ mixBlendMode: "screen" }}
+        />
+      ))}
       {/* L3: turbulence noise */}
       <rect
         width={W}

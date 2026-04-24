@@ -2,9 +2,10 @@ import { useEffect, useRef } from "react";
 import { useSettingsStore } from "../stores/settings-store";
 import { useGameStore } from "../stores/game-store";
 
-const AMBIENT_TRACK = "/sounds/ambient/ville_seppanen-1_g.ogg";
-const SYNC_TRACK = "/sounds/ambient/saturns_ring_-_gl0ryt0th3m4ch1n3.ogg";
-const MENU_TRACK = "/sounds/music/menu.ogg";
+// Public assets are served at root with relative paths (itch.io compatible)
+const AMBIENT_TRACK = "./sounds/ambient/ville_seppanen-1_g.ogg";
+const SYNC_TRACK = "./sounds/ambient/saturns_ring_-_gl0ryt0th3m4ch1n3.ogg";
+const MENU_TRACK = "./sounds/music/menu.ogg";
 const SYNC_FADE_IN_MS = 500;
 const SYNC_FADE_OUT_MS = 1000;
 

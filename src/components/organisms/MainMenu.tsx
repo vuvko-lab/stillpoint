@@ -185,7 +185,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
         <div style={{ display: "flex", flexDirection: "column", gap: 0, paddingTop: 100 }}>
           {storySave && onContinueStory && (
             <MenuBtn
-              label={`Continue Story — Cycle ${storySave.cycle}`}
+              label={`Continue Tutorial — Cycle ${storySave.cycle}`}
               onClick={() => { onContinueStory(); closeMenu(); }}
             />
           )}
@@ -198,7 +198,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
           {(storySave || survivalSave) && (
             <div style={{ height: 1, background: C.bd + "44", margin: "4px 16px" }} />
           )}
-          <MenuBtn label="Story Mode" onClick={() => { onStartStory(); closeMenu(); }} />
+          <MenuBtn label="Tutorial" onClick={() => { onStartStory(); closeMenu(); }} />
           <MenuBtn label="Survival Mode" onClick={() => { onStartSurvival(); closeMenu(); }} />
           <div
             style={{
@@ -208,7 +208,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
             }}
           />
           <MenuBtn label="Configuration" onClick={() => setShowConfig(true)} />
-          <MenuBtn label="Reset Story" onClick={() => { onFullRestart(); closeMenu(); }} />
+          <MenuBtn label="Reset Tutorial" onClick={() => { onFullRestart(); closeMenu(); }} />
           <div
             style={{
               height: 1,

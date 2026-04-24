@@ -12,7 +12,7 @@
  *   - "log" — brightness flash on log phase
  */
 
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { HexColor } from "../../lib/colors";
 import type { Card, GlyphPart } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
@@ -57,7 +57,7 @@ export function CardComp({
   selected = false,
   onSelect,
   disabled = false,
-  zoneColors = {},
+  zoneColors: zoneColorsProp,
   peek = false,
   anim = "",
   animDelay = 0,
@@ -68,6 +68,23 @@ export function CardComp({
   const zones = [...card.zones];
   if (!zones.includes("docks")) zones.push("docks");
   const [hov, setHov] = useState(false);
+
+  // Build zone colors with defaults for any missing zones
+  const zoneColors = useMemo(() => {
+    const defaults: Record<string, HexColor> = {
+      // Faction zones — fixed identity colors
+      corp: "#d7ac61",
+      local: "#47d5a6",
+      explore: "#a86dd9",
+      // Common zones — use live palette
+      market: C.pri,
+      connect: C.pri,
+      shop: C.dim,
+      docks: C.pri,
+    };
+    // Merge provided colors with defaults (provided colors take precedence)
+    return { ...defaults, ...zoneColorsProp };
+  }, [zoneColorsProp, C]);
 
   let ty = 0;
   if (peek && !selected && !hov) ty = PEEK_HIDE;

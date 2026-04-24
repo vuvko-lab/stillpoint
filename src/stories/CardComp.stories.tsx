@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 
 const voss = CREW.find((c) => c.id === "voss");
 const chen = CREW.find((c) => c.id === "chen");
-const opportunist = OPP.find((c) => c.id === "opportunist");
+const oppCard = OPP[0];
 
 export const CrewCard: Story = {
   args: {
@@ -26,7 +26,7 @@ export const CrewCard: Story = {
 
 export const OppCard: Story = {
   args: {
-    card: opportunist!,
+    card: oppCard!,
     selected: false,
     peek: false,
   },
