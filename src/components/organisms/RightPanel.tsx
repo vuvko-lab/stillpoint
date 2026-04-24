@@ -14,6 +14,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
 import { IconDocks } from "../atoms/icons";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 import { SquareTracker } from "../molecules/SquareTracker";
 
 const COST_TINT = "#e8944a22";
@@ -389,7 +390,7 @@ export function RightPanel({
                         fontWeight: 700,
                       }}
                     >
-                      <RenderGlyphs parts={dispCost} size="19px" />
+                      <RenderGlyphs parts={dispCost} size={iconSize("md")} />
                     </div>
                     <div
                       style={{
@@ -418,7 +419,7 @@ export function RightPanel({
                     flexWrap: "wrap",
                   }}
                 >
-                  <RenderGlyphs parts={dispReward} size="19px" />
+                  <RenderGlyphs parts={dispReward} size={iconSize("md")} />
                 </div>
               </div>
               <div
@@ -436,7 +437,7 @@ export function RightPanel({
                   LOG
                 </span>
                 {c.logE ? (
-                  <RenderGlyphs parts={c.logE} size="19px" />
+                  <RenderGlyphs parts={c.logE} size={iconSize("md")} />
                 ) : (
                   <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>
                 )}

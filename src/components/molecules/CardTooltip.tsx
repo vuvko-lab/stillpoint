@@ -9,6 +9,7 @@ import type { Card, GlyphPart } from "../../lib/types";
 import { ZONES } from "../../lib/game-data";
 import { usePalette } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 import {
   ACTION_ICONS,
   FACTION_META,
@@ -113,7 +114,7 @@ function LegendList({ rows }: { rows: LegendRow[] }) {
                   size={14}
                 />
               ) : (
-                <Ic color={entry.color} size="14px" />
+                <Ic color={entry.color} size={iconSize("md")} />
               )}
             </span>
             <div style={{ fontSize: fs("xs"), lineHeight: 1.35 }}>
@@ -212,7 +213,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
                   letterSpacing: "0.04em",
                 }}
               >
-                {Ic && <Ic color={zc} size="11px" />}
+                {Ic && <Ic color={zc} size={iconSize("sm")} />}
                 {z.name}
               </span>
             );
@@ -225,7 +226,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
 
       <Section label="DISPATCH">
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <RenderGlyphs parts={card.disp} size="16px" />
+          <RenderGlyphs parts={card.disp} size={iconSize("md")} />
         </div>
         <div style={{ color: C.muted, marginTop: 3 }}>
           Triggers when the card is placed onto a zone slot.
@@ -237,7 +238,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
         {card.logE && card.logE.length ? (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <RenderGlyphs parts={card.logE} size="16px" />
+              <RenderGlyphs parts={card.logE} size={iconSize("md")} />
             </div>
             <div style={{ color: C.muted, marginTop: 3 }}>
               Triggers when the card stays in hand at the end of dispatch.

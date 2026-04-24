@@ -17,6 +17,7 @@ import type { HexColor } from "../../lib/colors";
 import type { Card, GlyphPart } from "../../lib/types";
 import { usePalette, DEFAULT_ZONE_COLORS } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
@@ -223,7 +224,7 @@ export function CardComp({
                         boxShadow: `0 1px 4px ${C.bg}88`,
                       }}
                     >
-                      {Ic ? <Ic color={zc} size="13px" /> : "?"}
+                      {Ic ? <Ic color={zc} size={iconSize("sm")} /> : "?"}
                     </div>
                   </Tip>
                 );
@@ -325,7 +326,7 @@ export function CardComp({
                     fontWeight: 600,
                   }}
                 >
-                  <RenderGlyphs parts={dispCost} size="19px" />
+                  <RenderGlyphs parts={dispCost} size={iconSize("md")} />
                 </span>
                 <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

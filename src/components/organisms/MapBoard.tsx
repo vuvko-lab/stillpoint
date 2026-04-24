@@ -20,6 +20,7 @@ import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { Tip } from "../atoms/Tip";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 
 const FRAME_COLOR = "rgba(80, 160, 230, 0.3)";
 const GRID_MINOR = "rgba(60, 130, 200, 0.08)";
@@ -210,7 +211,7 @@ export function MapBoard({
                 >
                   {(() => {
                     const Ic = ZONE_ICONS[zone.id];
-                    return Ic ? <Ic color={zc} size="14px" /> : null;
+                    return Ic ? <Ic color={zc} size={iconSize("md")} /> : null;
                   })()}
                   {pos.label}
                 </span>

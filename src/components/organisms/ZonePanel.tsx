@@ -17,6 +17,7 @@ import { SlotPopoverBody } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 
 interface ZonePanelProps {
   zone: Zone;
@@ -103,7 +104,7 @@ export function ZonePanel({
               >
                 {(() => {
                   const Ic = ZONE_ICONS[zone.id];
-                  return Ic ? <Ic color={zc} size="16px" /> : null;
+                  return Ic ? <Ic color={zc} size={iconSize("md")} /> : null;
                 })()}
                 {zone.name}
               </span>
