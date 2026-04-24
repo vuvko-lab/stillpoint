@@ -389,7 +389,7 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
     comp: IconCycle,
     color: "#a86dd9",
     name: "Cycle",
-    desc: "Discard a card then draw a replacement.",
+    desc: "Discard a card from hand (choose), draw 1",
   },
   A: {
     comp: IconAction,
