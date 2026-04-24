@@ -340,7 +340,7 @@ export function CardComp({
                     fontWeight: 600,
                   }}
                 >
-                  <RenderGlyphs parts={dispReward} size="19px" />
+                  <RenderGlyphs parts={dispReward} size={iconSize("md")} />
                 </span>
               </div>
             ) : (
@@ -356,7 +356,7 @@ export function CardComp({
                   flexWrap: "wrap",
                 }}
               >
-                <RenderGlyphs parts={dispReward} size="19px" />
+                <RenderGlyphs parts={dispReward} size={iconSize("md")} />
               </span>
             )}
           </div>
@@ -399,7 +399,7 @@ export function CardComp({
                   flexWrap: "wrap",
                 }}
               >
-                <RenderGlyphs parts={card.logE} size="19px" />
+                <RenderGlyphs parts={card.logE} size={iconSize("md")} />
               </span>
             ) : (
               <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>

@@ -14,6 +14,7 @@ import { usePalette } from "../../stores/settings-store";
 import type { CardAnim, TutHighlight } from "../../stores/ui-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
+import { IconCardDraw, IconCardBurn } from "../atoms/icons";
 import { PileBtn } from "../molecules/PileBtn";
 import { CardComp, CARD_H, PEEK_HIDE } from "../molecules/CardComp";
 import type { Card } from "../../lib/types";
@@ -57,9 +58,9 @@ export function HandArea({
   };
 
   const potentialLogReq = previewLogReq(s.hand, s);
-  const noActions = s.used >= s.actions;
+  const noActions = s.used >= s.energy;
 
-  const remaining = s.actions - s.used;
+  const remaining = s.energy - s.used;
 
   return (
     <div style={rootStyle}>
@@ -73,7 +74,7 @@ export function HandArea({
               marginBottom: 4,
             }}
           >
-            {Array.from({ length: s.actions }).map((_, i) => (
+            {Array.from({ length: s.energy }).map((_, i) => (
               <span
                 key={i}
                 style={{
@@ -96,7 +97,7 @@ export function HandArea({
             }}
           >
             {noActions
-              ? "No actions left — LOG your cards"
+              ? "No energy left — LOG your cards"
               : s.sel
                 ? `${s.sel.name} selected · click zone slot · ESC cancel`
                 : "Click a card to dispatch"}
@@ -114,7 +115,7 @@ export function HandArea({
         <PileBtn
           count={s.deck.length}
           label="Draw"
-          icon="📋"
+          icon={<IconCardDraw color={C.ok1} size={`calc(var(--fs-base) * 2.418)`} />}
           onClick={onOpenDraw}
           tip={`Draw pile: ${s.deck.length} cards. Click to view. Cards are drawn from here each cycle.`}
         />
@@ -222,7 +223,7 @@ export function HandArea({
             <Tip
               tip={
                 noActions
-                  ? "No actions left! Log remaining cards to earn Req."
+                  ? "No energy left! Log remaining cards to earn Req."
                   : "Log all remaining cards in hand. Their Log effects trigger and you earn Req."
               }
             >
@@ -276,7 +277,7 @@ export function HandArea({
           <PileBtn
             count={s.discard.length}
             label="Discard"
-            icon="🗑"
+            icon={<IconCardBurn color={C.err1} size={`calc(var(--fs-base) * 2.418)`} />}
             onClick={onOpenDiscard}
             tip={`Discard pile: ${s.discard.length} cards. Click to view. Reshuffled into draw pile when it empties.`}
           />

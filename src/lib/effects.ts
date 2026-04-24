@@ -95,10 +95,10 @@ export const addReq = (n: number): Effect => ({
   tip: `${signed(n)} Req`,
 });
 
-export const addActions = (n: number): Effect => ({
-  fn: (s) => ({ ...s, actions: s.actions + n }),
+export const addEnergy = (n: number): Effect => ({
+  fn: (s) => ({ ...s, energy: s.energy + n }),
   glyph: qty("A", n),
-  tip: `${signed(n)} Action${n === 1 ? "" : "s"}`,
+  tip: `${signed(n)} Energy`,
 });
 
 export const addSyncBudget = (n: number): Effect => ({

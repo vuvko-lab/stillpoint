@@ -16,6 +16,7 @@ import {
 import type { GlyphPart } from "../../lib/types";
 import { parseInf } from "../../lib/glyph-utils";
 import { usePalette } from "../../stores/settings-store";
+import { iconSize, BASE, SCALE } from "../../lib/icon-scale";
 import { Tip } from "./Tip";
 
 interface RenderGlyphsProps {
@@ -23,7 +24,7 @@ interface RenderGlyphsProps {
   size?: string | number;
 }
 
-export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
+export function RenderGlyphs({ parts, size = iconSize("md") }: RenderGlyphsProps) {
   const C = usePalette();
   if (!parts || !parts.length)
     return <span style={{ color: C.muted }}>—</span>;
@@ -31,8 +32,10 @@ export function RenderGlyphs({ parts, size = "1.1em" }: RenderGlyphsProps) {
     typeof size === "number"
       ? size
       : size.endsWith("em")
-        ? Math.round(parseFloat(size) * 16)
-        : parseInt(size, 10) || 18;
+        ? Math.round(parseFloat(size) * BASE)
+        : size.startsWith("calc(")
+          ? SCALE.md
+          : parseInt(size, 10) || SCALE.md;
 
   return (
     <>

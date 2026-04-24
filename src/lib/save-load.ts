@@ -41,7 +41,7 @@ interface SavedState {
   tutStep: number;
   scrap: number; parts: number; tech: number; credits: number; req: number;
   corpInf: number; localInf: number; explorerInf: number;
-  handSize: number; actions: number; actionsMax: number; used: number;
+  handSize: number; energy: number; energyMax: number; used: number;
   activeJobsMax: number; jobsCompletedThisBlock: number; syncJobTarget: number;
   strikes: number; reserveBought: number; reserveMax: number;
   drawnThisCycle: number; syncNumber: number; syncBudgetBase: number;
@@ -155,7 +155,7 @@ export function saveGame(state: GameState): void {
     scrap: state.scrap, parts: state.parts, tech: state.tech,
     credits: state.credits, req: state.req,
     corpInf: state.corpInf, localInf: state.localInf, explorerInf: state.explorerInf,
-    handSize: state.handSize, actions: state.actions, actionsMax: state.actionsMax,
+    handSize: state.handSize, energy: state.energy, energyMax: state.energyMax,
     used: state.used,
     activeJobsMax: state.activeJobsMax,
     jobsCompletedThisBlock: state.jobsCompletedThisBlock,
@@ -234,7 +234,7 @@ export function loadGame(mode: "story" | "survival"): GameState | null {
     scrap: saved.scrap, parts: saved.parts, tech: saved.tech,
     credits: saved.credits, req: saved.req,
     corpInf: saved.corpInf, localInf: saved.localInf, explorerInf: saved.explorerInf,
-    handSize: saved.handSize, actions: saved.actions, actionsMax: saved.actionsMax,
+    handSize: saved.handSize, energy: saved.energy, energyMax: saved.energyMax,
     used: saved.used,
     activeJobsMax: saved.activeJobsMax,
     jobsCompletedThisBlock: saved.jobsCompletedThisBlock,

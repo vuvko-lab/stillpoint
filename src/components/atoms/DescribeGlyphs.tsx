@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 import { fs } from "../../lib/fs";
+import { iconSize } from "../../lib/icon-scale";
 import {
   ACTION_ICONS,
   FACTION_META,
@@ -19,13 +20,13 @@ import { usePalette } from "../../stores/settings-store";
 interface DescribeGlyphsProps {
   prefix?: string;
   parts: GlyphPart[] | null | undefined;
-  iconSize?: number;
+  iconSize?: "sm" | "md" | "lg";
 }
 
 export function DescribeGlyphs({
   prefix,
   parts,
-  iconSize = 14,
+  iconSize: iconSizeToken = "md",
 }: DescribeGlyphsProps) {
   const C = usePalette();
   if (!parts || !parts.length) return null;
@@ -49,7 +50,7 @@ export function DescribeGlyphs({
               faction={inf.faction}
               color={meta.color}
               mode={inf.mode}
-              size={iconSize}
+              size={iconSize(iconSizeToken) as any}
             />
             <span style={{ color: C.muted, fontSize: fs("xs") }}>[{label}]</span>
           </span>,
@@ -67,7 +68,7 @@ export function DescribeGlyphs({
           {n !== undefined && n > 1 && (
             <span style={{ fontWeight: 700, color }}>{n}</span>
           )}
-          <Ic color={color} size={`${iconSize}px`} />
+          <Ic color={color} size={iconSize(iconSizeToken) as any} />
           <span style={{ color: C.muted, fontSize: fs("xs") }}>[{name}]</span>
         </span>,
       );

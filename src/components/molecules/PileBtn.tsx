@@ -4,6 +4,7 @@
  * longer affects layout.
  */
 
+import type { ReactNode } from "react";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { fs } from "../../lib/fs";
@@ -11,7 +12,7 @@ import { fs } from "../../lib/fs";
 interface PileBtnProps {
   count: number;
   label: string;
-  icon: string;
+  icon: ReactNode;
   onClick?: () => void;
   side?: "left" | "right";
   tip?: string;

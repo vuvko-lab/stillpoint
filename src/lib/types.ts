@@ -139,8 +139,8 @@ export interface GameState {
   placed: PlacedCard[];
   logged: Card[];
   handSize: number;
-  actions: number;
-  actionsMax: number;
+  energy: number;
+  energyMax: number;
   used: number;
   scrap: number;
   parts: number;

@@ -12,7 +12,7 @@
 import { DEFAULT_PALETTE as C, FC, FC0 } from "./colors";
 import { newSlot } from "./card-builder";
 import {
-  addActions,
+  addEnergy,
   addMoney,
   addParts,
   addReq,
@@ -58,7 +58,7 @@ export const ZONES: Zone[] = [
         cost: guard(hasTech(2), payTech(2), { gateLabel: "2 T" }),
         gate: hasInf("corpInf", 2),
         gateLabel: `Corp ≥ 2`,
-        reward: pipe(addMoney(7), addActions(1)),
+        reward: pipe(addMoney(7), addEnergy(1)),
       }),
       newSlot({
         name: "Look for Sponsorship",

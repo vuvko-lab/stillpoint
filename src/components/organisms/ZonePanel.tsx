@@ -160,7 +160,7 @@ export function ZonePanel({
                     !workshopBlocked &&
                     !occupied &&
                     sl.check(state) &&
-                    state.used < state.actions;
+                    state.used < state.energy;
                   const gated = !!sl.gate && !sl.check(state);
 
                   if (occupied) {
@@ -300,7 +300,7 @@ export function ZonePanel({
                 !workshopBlocked &&
                 !occupied &&
                 sl.check(state) &&
-                state.used < state.actions;
+                state.used < state.energy;
               const gated = !!sl.gate && !sl.check(state);
 
               if (occupied) {

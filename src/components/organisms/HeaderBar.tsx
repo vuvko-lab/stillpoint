@@ -55,7 +55,7 @@ export function HeaderBar({
   const phaseLabel =
     s.phase === "tutorial" ? "TUTORIAL" : s.phase.toUpperCase();
   const cycleLabel = s.cycle === 0 ? "Prep" : `Sync ${Math.ceil(s.cycle / 5)}/6`;
-  const remaining = s.actions - s.used;
+  const remaining = s.energy - s.used;
   const actionColor = remaining === 0 ? C.err1 : remaining === 1 ? C.warn1 : C.ok1;
 
   return (
@@ -74,8 +74,8 @@ export function HeaderBar({
         data-testid="menu-btn"
         onClick={onOpenMenu}
         style={{
-          width: 28,
-          height: 28,
+          width: 32,
+          height: 32,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -88,7 +88,7 @@ export function HeaderBar({
           zIndex: 901,
         }}
       >
-        <IconMenu color={C.muted} size={16} />
+        <IconMenu color={C.muted} size="19px" />
       </button>
       <Tip tip="DS-4 STILLPOINT. Dock & Supply Station 4. Helene, Trojan Moon of Dione, Saturn System.">
         <div
@@ -126,7 +126,7 @@ export function HeaderBar({
           </span>
         </Tip>
         <Tip
-          tip={`${remaining} dispatch actions remaining this cycle out of ${s.actions} total.`}
+          tip={`${remaining} dispatch energy remaining this cycle out of ${s.energy} total.`}
         >
           <span
             style={{
@@ -134,7 +134,7 @@ export function HeaderBar({
               fontWeight: remaining === 0 ? 700 : undefined,
             }}
           >
-            Actions {remaining}/{s.actions}
+            Energy {remaining}/{s.energy}
           </span>
         </Tip>
         {canBuy && (
@@ -205,28 +205,28 @@ export function HeaderBar({
           tip={`Scrap: ${s.scrap}. Abundant crafting material. Source: zones, logs. Sink: Workshop, Docks.`}
         >
           <span data-testid="res-scrap" data-value={s.scrap}>
-            <G t="S" n={s.scrap} />
+            <G t="S" n={s.scrap} size="19px" />
           </span>
         </Tip>
         <Tip
           tip={`Parts: ${s.parts}. Refined components. Source: Workshop, Market. Sink: Docks, zone costs.`}
         >
           <span data-testid="res-parts" data-value={s.parts}>
-            <G t="P" n={s.parts} />
+            <G t="P" n={s.parts} size="19px" />
           </span>
         </Tip>
         <Tip
           tip={`Tech: ${s.tech}. Rare. Source: Premium Stock, Explorers. Sink: faction gated slots.`}
         >
           <span data-testid="res-tech" data-value={s.tech}>
-            <G t="T" n={s.tech} />
+            <G t="T" n={s.tech} size="19px" />
           </span>
         </Tip>
         <Tip
           tip={`Money: ${s.credits}. Pays overhead at sync. Source: Corporate, Docks. Sink: overhead, zone costs.`}
         >
           <span data-testid="res-money" data-value={s.credits}>
-            <G t="M" n={s.credits} />
+            <G t="M" n={s.credits} size="19px" />
           </span>
         </Tip>
       </div>

@@ -20,7 +20,7 @@ export const STARTING_RESOURCES = {
 };
 
 export const HAND_SIZE = 5;
-export const ACTIONS_PER_CYCLE = 3;
+export const ENERGY_PER_CYCLE = 3;
 export const RESERVE_MAX = 2;
 
 // ── Dock Jobs ──────────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ export const GLYPH_CODES = {
   DRAW: "D" as const,
   BURN: "X" as const,
   CYCLE: "W" as const,
-  ACTION: "A" as const,
+  ENERGY: "A" as const,
   PROGRESS: "V" as const,
   ZONE: "Z" as const,
 };

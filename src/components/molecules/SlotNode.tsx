@@ -11,6 +11,7 @@ import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
+import { IconPadlock } from "../atoms/icons";
 import { Tip } from "../atoms/Tip";
 
 export const SLOT_W = 140;
@@ -44,7 +45,7 @@ export function SlotPopoverBody({
       <div style={{ fontSize: fs("sm"), fontWeight: 700, color: zoneColor }}>
         {slot.name}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: fs("sm") }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: fs("micro") }}>
         {hasCost && (
           <DescribeGlyphs
             prefix="Pay"
@@ -97,7 +98,7 @@ export function SlotNode({
     !workshopBlocked &&
     !occupied &&
     slot.check(state) &&
-    state.used < state.actions;
+    state.used < state.energy;
   const gated = !!slot.gate && !slot.check(state);
   const zc = zoneColor || "#888";
   const hasCost = slot.costTxt && slot.costTxt !== "Free";
@@ -120,9 +121,12 @@ export function SlotNode({
             opacity: 0.35,
           }}
         >
-          <span style={{ fontSize: fs("xs"), color: C.muted, fontWeight: 600 }}>
-            🔒 Locked
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <IconPadlock color={C.muted} size={fs("xs")} />
+            <span style={{ fontSize: fs("xs"), color: C.muted, fontWeight: 600 }}>
+              Locked
+            </span>
+          </div>
         </div>
       </Tip>
     );
@@ -145,9 +149,12 @@ export function SlotNode({
             opacity: 0.5,
           }}
         >
-          <span style={{ fontSize: fs("xs"), color: C.err1, fontWeight: 600 }}>
-            🔒 {eventLocked}
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <IconPadlock color={C.err1} size={fs("xs")} />
+            <span style={{ fontSize: fs("xs"), color: C.err1, fontWeight: 600 }}>
+              {eventLocked}
+            </span>
+          </div>
         </div>
       </Tip>
     );

@@ -23,7 +23,7 @@ import {
   HAND_SIZE,
   INFLUENCE_CAP,
   STARTING_RESOURCES,
-  ACTIONS_PER_CYCLE,
+  ENERGY_PER_CYCLE,
   RESERVE_MAX,
   SURVIVAL_JOB_BUDGET_START,
   SURVIVAL_JOB_BUDGET_PER_SYNC,
@@ -70,8 +70,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     placed: [],
     logged: [],
     handSize: HAND_SIZE,
-    actions: ACTIONS_PER_CYCLE,
-    actionsMax: ACTIONS_PER_CYCLE,
+    energy: ENERGY_PER_CYCLE,
+    energyMax: ENERGY_PER_CYCLE,
     used: 0,
     scrap: startRes.scrap,
     parts: startRes.parts,
@@ -296,7 +296,7 @@ export function drawPhase(s: GameState): GameState {
   t.placed = [];
   t.logged = [];
   t.sel = null;
-  t.actions = t.actionsMax;
+  t.energy = t.energyMax;
   t.usedSlots = {};
   t.drawnThisCycle = 0;
   t.pendingDispatch = [];
@@ -317,7 +317,7 @@ export function placeCard(
 ): GameState {
   let t: GameState = { ...s };
   const ci = t.hand.findIndex((c) => c.id === cardId);
-  if (ci === -1 || t.used >= t.actions) return t;
+  if (ci === -1 || t.used >= t.energy) return t;
   const card = t.hand[ci];
   const zone = ZONES.find((z) => z.id === zoneId);
   if (!zone) return t;

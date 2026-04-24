@@ -123,6 +123,12 @@ export function CreditsPanel() {
               <div>shaking-hands — Delapouite</div>
               <div>soldering-iron — Caro Asercion</div>
               <div>life-buoy — Delapouite</div>
+              <div>card-draw — faithtoken</div>
+              <div>card-burn — Delapouite</div>
+              <div>screwdriver — Lorc</div>
+              <div>circuitry — Lorc</div>
+              <div>plain-padlock — Delapouite</div>
+              <div>moon-orbit — Delapouite (favicon)</div>
             </div>
           </div>
 

@@ -10,7 +10,7 @@
 import { DEFAULT_PALETTE as C, FC } from "./colors";
 import { newCard } from "./card-builder";
 import {
-  addActions,
+  addEnergy,
   addInf,
   addMoney,
   addParts,
@@ -147,7 +147,7 @@ export const MKT: Card[] = [
   newCard({
     id: "m_fork", type: "OPP", name: "FORK",
     zones: ["connect", "docks"], rc: 4, accent: C.pri,
-    dispatch: pipe(draw(1), addActions(1)), log: addReq(1),
+    dispatch: pipe(draw(1), addEnergy(1)), log: addReq(1),
   }),
   newCard({
     id: "m_liaison", type: "OPP", name: "Corporate Liaison",

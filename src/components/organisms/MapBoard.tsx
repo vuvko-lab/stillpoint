@@ -103,12 +103,12 @@ interface ZonePos {
 
 const ZONE_POS: Record<string, ZonePos> = {
   explore: { x: 10, y: 6, label: "EXPLORERS" },
-  corp: { x: 70, y: 4, label: "CORPORATE" },
+  corp: { x: 60, y: 4, label: "CORPORATE" },
   local: { x: 4, y: 40, label: "LOCALS" },
   connect: { x: 36, y: 36, label: "CONNECTIONS" },
-  market: { x: 66, y: 36, label: "OPEN MARKET" },
+  market: { x: 30, y: 60, label: "OPEN MARKET" },
   shop: { x: 10, y: 70, label: "WORKSHOP" },
-  docks: { x: 40, y: 70, label: "DOCKS" },
+  docks: { x: 66, y: 36, label: "DOCKS" },
 };
 
 interface MapBoardProps {
