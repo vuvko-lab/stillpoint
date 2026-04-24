@@ -133,10 +133,11 @@ export function useMusic(screen: "loading" | "menu" | "game"): void {
         if (syncFadeRef.current) clearInterval(syncFadeRef.current);
         syncFadeRef.current = fadeTo(sync, 0, 300, () => sync.pause());
       }
-      // Start menu music
+      // Start menu music (autoplay policy may block — handled below)
       menu.currentTime = 0;
       menu.volume = 0;
-      menu.play().catch(() => {});
+      const p = menu.play();
+      if (p) p.catch(() => {});
       if (menuFadeRef.current) clearInterval(menuFadeRef.current);
       menuFadeRef.current = fadeTo(menu, musicVolume, 500);
     } else if (screen === "loading") {
@@ -147,6 +148,42 @@ export function useMusic(screen: "loading" | "menu" | "game"): void {
       menuFadeRef.current = fadeTo(menu, 0, 300, () => menu.pause());
     }
   }, [screen]);
+
+  // Browsers block audio until a user gesture. Register a one-shot
+  // listener at mount and replay whichever track matches the current
+  // screen. We reach into refs instead of closure so the latest
+  // screen/muted values are visible even though deps are empty.
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const musicMutedRef = useRef(musicMuted);
+  musicMutedRef.current = musicMuted;
+  useEffect(() => {
+    let done = false;
+    const retry = () => {
+      if (done) return;
+      done = true;
+      const main = mainRef.current;
+      const menu = menuRef.current;
+      const cur = screenRef.current;
+      if (cur === "menu" && menu) {
+        menu.play().catch(() => {});
+      } else if (cur === "game" && main && !musicMutedRef.current) {
+        main.play().catch(() => {});
+      }
+      window.removeEventListener("pointerdown", retry, true);
+      window.removeEventListener("keydown", retry, true);
+      window.removeEventListener("touchstart", retry, true);
+    };
+    window.addEventListener("pointerdown", retry, true);
+    window.addEventListener("keydown", retry, true);
+    window.addEventListener("touchstart", retry, true);
+    return () => {
+      done = true;
+      window.removeEventListener("pointerdown", retry, true);
+      window.removeEventListener("keydown", retry, true);
+      window.removeEventListener("touchstart", retry, true);
+    };
+  }, []);
 
   // Handle sync phase: dim ambient, fade in sync track; restore on exit
   useEffect(() => {
