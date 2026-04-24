@@ -108,10 +108,10 @@ export function IconBurnSelf({ color = "#88869d", size = "1em" }: IconProps) {
 export function IconCycle({ color = "#a86dd9", size = "1em" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} style={baseStyle}>
-      <rect x="1" y="1.5" width="7" height="9.5" rx="1" fill="none" stroke={color} strokeWidth="1.2" />
-      <rect x="5" y="5.5" width="7" height="9.5" rx="1" fill="none" stroke={color} strokeWidth="1.2" />
-      <path d="M10.5 3.5 A3 3 0 1 1 14 7" fill="none" stroke={color} strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M13 6 L14.5 7.5 L14 5" fill="none" stroke={color} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="0.5" y="1" width="6.5" height="9" rx="1" fill="none" stroke={color} strokeWidth="1.1" />
+      <rect x="4" y="5" width="6.5" height="9" rx="1" fill="none" stroke={color} strokeWidth="1.1" />
+      <path d="M9 3.5 A2.5 2.5 0 1 1 12 6" fill="none" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M11.5 5.5 L12.8 6.5 L11.5 4" fill="none" stroke={color} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -388,8 +388,8 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
   W: {
     comp: IconCycle,
     color: "#a86dd9",
-    name: "Cycle",
-    desc: "Discard a card from hand (choose), draw 1",
+    name: "CycleMarket",
+    desc: "Remove a card from Market, a new one will be placed",
   },
   A: {
     comp: IconAction,
