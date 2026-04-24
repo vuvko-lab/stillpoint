@@ -150,6 +150,23 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
   const H = ART_H;
   const filterId = `cturb-${card.id}`;
 
+  // Debug logging
+  if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
+    const w = window as any;
+    if (!w.__cardArtDebugLogged) w.__cardArtDebugLogged = {};
+    if (!w.__cardArtDebugLogged[card.id]) {
+      console.log(`[CardArt] ${card.id}:`, {
+        card: { id: card.id, name: card.name, zones: card.zones, type: card.type },
+        primaryZone,
+        zoneColor: zc,
+        allZoneColors: zoneColors,
+        zoneColorKeys: Object.keys(zoneColors),
+        palette: { pri: palette.pri, dim: palette.dim, bg1: palette.bg1 },
+      });
+      w.__cardArtDebugLogged[card.id] = true;
+    }
+  }
+
   // Glyph-derived action flags (drives focal shape).
   const dispCodes = collectCodes(card.disp);
   const logCodes = collectCodes(card.logE);
@@ -176,10 +193,42 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
   const freq2 = (freqYMin + rng() * (freqYMax - freqYMin)).toFixed(3);
   const octaves = Math.floor(octMin + rng() * (octMax - octMin));
 
+  if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
+    const w = window as any;
+    if (!w.__cardArtNoiseDebugLogged) w.__cardArtNoiseDebugLogged = {};
+    if (!w.__cardArtNoiseDebugLogged[card.id]) {
+      console.log(`[CardArt Noise] ${card.id}:`, {
+        primaryZone,
+        noiseType: noiseConfig.type,
+        freqX: `${freq1}`,
+        freqY: `${freq2}`,
+        octaves,
+        config: noiseConfig,
+      });
+      w.__cardArtNoiseDebugLogged[card.id] = true;
+    }
+  }
+
   // ── Spatial zone gradients (one radial per zone) ──
   const diagonal = Math.sqrt(W * W + H * H);
   const gradientDefs: ReactNode[] = card.zones.slice(0, 4).map((z, i) => {
     const pos = ZONE_ART_POS[z] ?? [W / 2, H / 2];
+    const gradColor = zoneColors[z] ?? "#888";
+    if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
+      const w = window as any;
+      if (!w.__cardArtGradDebugLogged) w.__cardArtGradDebugLogged = {};
+      const logKey = `${card.id}-${z}`;
+      if (!w.__cardArtGradDebugLogged[logKey]) {
+        console.log(`[CardArt Gradient] ${card.id} zone ${z}:`, {
+          zone: z,
+          pos,
+          color: gradColor,
+          hasZoneArtPos: z in ZONE_ART_POS,
+          hasZoneColor: z in zoneColors,
+        });
+        w.__cardArtGradDebugLogged[logKey] = true;
+      }
+    }
     return (
       <radialGradient
         key={`zgr-${z}-${i}`}
@@ -188,8 +237,8 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
         cy={`${pos[1]}`}
         r={diagonal}
       >
-        <stop offset="0%" stopColor={zoneColors[z] ?? "#888"} stopOpacity="1.0" />
-        <stop offset="100%" stopColor={zoneColors[z] ?? "#888"} stopOpacity="0" />
+        <stop offset="0%" stopColor={gradColor} stopOpacity="1.0" />
+        <stop offset="100%" stopColor={gradColor} stopOpacity="0" />
       </radialGradient>
     );
   });
