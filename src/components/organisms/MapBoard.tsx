@@ -10,7 +10,7 @@
 import type { HexColor } from "../../lib/colors";
 import type { Card, GameState } from "../../lib/types";
 import { ZONES } from "../../lib/game-data";
-import { getZoneSlots } from "../../lib/game-logic";
+import { getZoneSlots, getDocksJobSlots } from "../../lib/game-logic";
 import { INFLUENCE_CAP, GATED_SLOT_REQUIREMENTS } from "../../lib/game-config";
 import { usePalette } from "../../stores/settings-store";
 import type { TutHighlight } from "../../stores/ui-store";
@@ -243,25 +243,74 @@ export function MapBoard({
                 onChange={onColorChange}
               />
             </div>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {getZoneSlots(state, zone).map((sl, i) => (
-                <SlotNode
-                  key={i}
-                  zone={zone}
-                  slot={sl}
-                  slotIdx={i}
-                  tutTarget={
-                    !!tutHighlight &&
-                    tutHighlight.zoneId === zone.id &&
-                    tutHighlight.slotIdx === i
-                  }
-                  state={state}
-                  sel={sel}
-                  zoneColor={zc}
-                  onPlace={onPlace}
-                />
-              ))}
-            </div>
+            {zone.id === "docks" ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {getDocksJobSlots(state).map((group) => (
+                  <div key={group.job.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <div style={{ fontSize: fs("xs"), fontWeight: 700, color: zc }}>
+                      {group.job.name}
+                    </div>
+                    <div
+                      style={{
+                        height: 3,
+                        width: "100%",
+                        background: "#00000033",
+                        borderRadius: 1.5,
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          height: "100%",
+                          width: `${(group.job.progress / group.job.target) * 100}%`,
+                          background: zc,
+                          transition: "width 0.3s",
+                        }}
+                      />
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {group.slots.map((sl, j) => (
+                        <SlotNode
+                          key={`${group.job.id}-${j}`}
+                          zone={zone}
+                          slot={sl}
+                          slotIdx={group.slotOffset + j}
+                          tutTarget={
+                            !!tutHighlight &&
+                            tutHighlight.zoneId === zone.id &&
+                            tutHighlight.slotIdx === group.slotOffset + j
+                          }
+                          state={state}
+                          sel={sel}
+                          zoneColor={zc}
+                          onPlace={onPlace}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {getZoneSlots(state, zone).map((sl, i) => (
+                  <SlotNode
+                    key={i}
+                    zone={zone}
+                    slot={sl}
+                    slotIdx={i}
+                    tutTarget={
+                      !!tutHighlight &&
+                      tutHighlight.zoneId === zone.id &&
+                      tutHighlight.slotIdx === i
+                    }
+                    state={state}
+                    sel={sel}
+                    zoneColor={zc}
+                    onPlace={onPlace}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         );
       })}

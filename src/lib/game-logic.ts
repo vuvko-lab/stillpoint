@@ -149,6 +149,20 @@ export function getZoneSlots(s: GameState, zone: Zone): Slot[] {
   return extra.length ? [...zone.slots, ...extra] : zone.slots;
 }
 
+export function getDocksJobSlots(s: GameState): Array<{
+  job: ActiveJob;
+  slots: Slot[];
+  slotOffset: number;
+}> {
+  let offset = 0;
+  return s.activeJobs.map((job) => {
+    const slots = jobToSlots(job);
+    const group = { job, slots, slotOffset: offset };
+    offset += slots.length;
+    return group;
+  });
+}
+
 function jobToSlots(job: ActiveJob): Slot[] {
   if (!job.jobSlots?.length) return [jobToSlot(job)];
   return job.jobSlots.map((sd) => {
