@@ -213,6 +213,13 @@ export function loadGame(mode: "story" | "survival"): GameState | null {
 
   if (saved.version !== SAVE_VERSION) return null;
 
+  // Migrate old saves: actions → energy
+  const migratedSaved = saved as any;
+  if (!migratedSaved.energy && migratedSaved.actions !== undefined) {
+    migratedSaved.energy = migratedSaved.actions;
+    migratedSaved.energyMax = migratedSaved.actionsMax;
+  }
+
   const cardReg = buildCardRegistry();
   const jobReg = buildJobRegistry();
 
@@ -227,49 +234,49 @@ export function loadGame(mode: "story" | "survival"): GameState | null {
     arr.map(dj).filter((j): j is ActiveJob => j !== null && "progress" in j);
 
   const restored: GameState = {
-    mode: saved.mode,
-    cycle: saved.cycle,
-    phase: saved.phase,
-    tutStep: saved.tutStep,
-    scrap: saved.scrap, parts: saved.parts, tech: saved.tech,
-    credits: saved.credits, req: saved.req,
-    corpInf: saved.corpInf, localInf: saved.localInf, explorerInf: saved.explorerInf,
-    handSize: saved.handSize, energy: saved.energy, energyMax: saved.energyMax,
-    used: saved.used,
-    activeJobsMax: saved.activeJobsMax,
-    jobsCompletedThisBlock: saved.jobsCompletedThisBlock,
-    syncJobTarget: saved.syncJobTarget,
-    strikes: saved.strikes,
-    reserveBought: saved.reserveBought, reserveMax: saved.reserveMax,
-    drawnThisCycle: saved.drawnThisCycle,
-    syncNumber: saved.syncNumber, syncBudgetBase: saved.syncBudgetBase,
-    syncMaxEvents: saved.syncMaxEvents,
-    syncBudgetBonus: saved.syncBudgetBonus,
-    syncShopPurchases: saved.syncShopPurchases,
-    cardUpgrades: saved.cardUpgrades,
-    boardUpgradeIds: saved.boardUpgradeIds,
-    survivalJobBudgetBase: saved.survivalJobBudgetBase, deckBudget: saved.deckBudget, cycleCapLifted: saved.cycleCapLifted ?? false,
-    usedSlots: saved.usedSlots,
-    lockedSlots: saved.lockedSlots,
-    zoneExtraCosts: saved.zoneExtraCosts,
-    freedSlotCosts: saved.freedSlotCosts,
-    appliedSyncEvents: saved.appliedSyncEvents,
-    log: saved.log,
-    collection: filterCards(saved.collection),
-    crew: filterCards(saved.crew),
-    deck: filterCards(saved.deck),
-    hand: filterCards(saved.hand),
-    discard: filterCards(saved.discard),
-    placed: saved.placed.map((p) => {
+    mode: migratedSaved.mode,
+    cycle: migratedSaved.cycle,
+    phase: migratedSaved.phase,
+    tutStep: migratedSaved.tutStep,
+    scrap: migratedSaved.scrap, parts: migratedSaved.parts, tech: migratedSaved.tech,
+    credits: migratedSaved.credits, req: migratedSaved.req,
+    corpInf: migratedSaved.corpInf, localInf: migratedSaved.localInf, explorerInf: migratedSaved.explorerInf,
+    handSize: migratedSaved.handSize, energy: migratedSaved.energy, energyMax: migratedSaved.energyMax,
+    used: migratedSaved.used,
+    activeJobsMax: migratedSaved.activeJobsMax,
+    jobsCompletedThisBlock: migratedSaved.jobsCompletedThisBlock,
+    syncJobTarget: migratedSaved.syncJobTarget,
+    strikes: migratedSaved.strikes,
+    reserveBought: migratedSaved.reserveBought, reserveMax: migratedSaved.reserveMax,
+    drawnThisCycle: migratedSaved.drawnThisCycle,
+    syncNumber: migratedSaved.syncNumber, syncBudgetBase: migratedSaved.syncBudgetBase,
+    syncMaxEvents: migratedSaved.syncMaxEvents,
+    syncBudgetBonus: migratedSaved.syncBudgetBonus,
+    syncShopPurchases: migratedSaved.syncShopPurchases,
+    cardUpgrades: migratedSaved.cardUpgrades,
+    boardUpgradeIds: migratedSaved.boardUpgradeIds,
+    survivalJobBudgetBase: migratedSaved.survivalJobBudgetBase, deckBudget: migratedSaved.deckBudget, cycleCapLifted: migratedSaved.cycleCapLifted ?? false,
+    usedSlots: migratedSaved.usedSlots,
+    lockedSlots: migratedSaved.lockedSlots,
+    zoneExtraCosts: migratedSaved.zoneExtraCosts,
+    freedSlotCosts: migratedSaved.freedSlotCosts,
+    appliedSyncEvents: migratedSaved.appliedSyncEvents,
+    log: migratedSaved.log,
+    collection: filterCards(migratedSaved.collection),
+    crew: filterCards(migratedSaved.crew),
+    deck: filterCards(migratedSaved.deck),
+    hand: filterCards(migratedSaved.hand),
+    discard: filterCards(migratedSaved.discard),
+    placed: migratedSaved.placed.map((p: any) => {
       const card = dc({ id: p.cardId, baseId: p.cardBaseId });
       return card ? { card, zoneId: p.zoneId, slot: p.slot } : null;
-    }).filter((p): p is NonNullable<typeof p> => p !== null),
-    logged: filterCards(saved.logged),
-    market: filterCards(saved.market),
-    marketDeck: filterCards(saved.marketDeck),
-    activeJobs: filterActiveJobs(saved.activeJobs),
-    jobsDeck: filterJobs(saved.jobsDeck),
-    jobsDiscard: filterJobs(saved.jobsDiscard),
+    }).filter((p: any): p is NonNullable<typeof p> => p !== null),
+    logged: filterCards(migratedSaved.logged),
+    market: filterCards(migratedSaved.market),
+    marketDeck: filterCards(migratedSaved.marketDeck),
+    activeJobs: filterActiveJobs(migratedSaved.activeJobs),
+    jobsDeck: filterJobs(migratedSaved.jobsDeck),
+    jobsDiscard: filterJobs(migratedSaved.jobsDiscard),
     // Runtime-only — reset
     pendingDispatch: [],
     sel: null,
