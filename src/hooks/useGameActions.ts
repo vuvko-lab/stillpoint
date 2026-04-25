@@ -27,6 +27,7 @@ import {
 import { INFLUENCE_CAP } from "../lib/game-config";
 import type { Card, GameState } from "../lib/types";
 import { emitResourceFlies } from "../lib/flyResources";
+import { flyCard, rectFromTestId } from "../lib/flyCard";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
 
@@ -75,7 +76,29 @@ export function useGameActions(): GameActions {
   useEffect(() => {
     if (phase !== "draw") return;
     const t = setTimeout(() => {
+      const drawRect = rectFromTestId("pile-draw");
+      const discardRect = rectFromTestId("pile-discard");
+      const prev = useGameStore.getState().state;
       setS((p) => drawPhase(p));
+      const next = useGameStore.getState().state;
+
+      // Reshuffle flight: any prev.discard card now in next.deck → discard→draw
+      const nextDeckIds = new Set(next.deck.map((c) => c.id));
+      const reshuffled = prev.discard.some((c) => nextDeckIds.has(c.id));
+      if (reshuffled && discardRect && drawRect) {
+        flyCard(discardRect, drawRect, { duration: 0.55 });
+      }
+
+      // Draw flights: pile-draw → each new hand card position (after layout).
+      const prevHandIds = new Set(prev.hand.map((c) => c.id));
+      const newCards = next.hand.filter((c) => !prevHandIds.has(c.id));
+      requestAnimationFrame(() => {
+        newCards.forEach((c, i) => {
+          const cardRect = rectFromTestId(`card-${c.id}`);
+          if (drawRect && cardRect) flyCard(drawRect, cardRect, { delay: i * 70 });
+        });
+      });
+
       setCardAnim("deal");
       setTimeout(() => setCardAnim(""), 600);
     }, 150);
@@ -127,6 +150,10 @@ export function useGameActions(): GameActions {
       setS((prev) => {
         if (!prev.sel || prev.pendingDispatch.length > 0) return prev;
         const cardId = prev.sel.id;
+        const cardRect = rectFromTestId(`card-${cardId}`);
+        if (cardRect && sourceRect) {
+          flyCard(cardRect, sourceRect, { duration: 0.3 });
+        }
         setDispatchId(cardId);
         setTimeout(() => {
           const prevState = useGameStore.getState().state;
@@ -185,7 +212,19 @@ export function useGameActions(): GameActions {
     [setS],
   );
 
-  const doBuy = useCallback((id: string) => setS((p) => buyCard(p, id)), [setS]);
+  const doBuy = useCallback(
+    (id: string) => {
+      const fromRect = rectFromTestId(`market-card-${id}`);
+      const toRect = rectFromTestId("pile-discard");
+      const prev = useGameStore.getState().state;
+      setS((p) => buyCard(p, id));
+      const next = useGameStore.getState().state;
+      if (next.discard.length > prev.discard.length && fromRect && toRect) {
+        flyCard(fromRect, toRect, { duration: 0.5 });
+      }
+    },
+    [setS],
+  );
 
   const doDock = useCallback(
     () =>

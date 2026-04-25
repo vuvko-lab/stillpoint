@@ -16,14 +16,17 @@ interface PileBtnProps {
   onClick?: () => void;
   side?: "left" | "right";
   tip?: string;
+  pileId?: "draw" | "discard";
 }
 
-export function PileBtn({ count, label, icon, onClick, tip }: PileBtnProps) {
+export function PileBtn({ count, label, icon, onClick, tip, pileId }: PileBtnProps) {
   const C = usePalette();
   return (
     <Tip tip={tip}>
       <div
         onClick={onClick}
+        data-testid={pileId ? `pile-${pileId}` : undefined}
+        data-pile={pileId}
         style={{
           display: "flex",
           flexDirection: "column",

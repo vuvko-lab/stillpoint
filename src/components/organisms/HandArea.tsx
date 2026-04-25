@@ -117,6 +117,7 @@ export function HandArea({
           label="Draw"
           icon={<IconCardDraw color={C.ok1} size={`calc(var(--fs-base) * 2.418)`} />}
           onClick={onOpenDraw}
+          pileId="draw"
           tip={`Draw pile: ${s.deck.length} cards. Click to view. Cards are drawn from here each cycle.`}
         />
 
@@ -279,6 +280,7 @@ export function HandArea({
             label="Discard"
             icon={<IconCardBurn color={C.err1} size={`calc(var(--fs-base) * 2.418)`} />}
             onClick={onOpenDiscard}
+            pileId="discard"
             tip={`Discard pile: ${s.discard.length} cards. Click to view. Reshuffled into draw pile when it empties.`}
           />
         </div>
