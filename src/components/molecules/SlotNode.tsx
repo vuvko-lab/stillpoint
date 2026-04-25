@@ -11,8 +11,23 @@ import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
-import { IconPadlock } from "../atoms/icons";
+import { IconPadlock, IconFaction, type FactionKey } from "../atoms/icons";
 import { Tip } from "../atoms/Tip";
+
+const GATE_RED = "#d94a4a";
+
+function parseGate(gate: string): { faction: FactionKey | null; n: number } {
+  const n = parseInt(gate.match(/\d+/)?.[0] ?? "0", 10);
+  const lower = gate.toLowerCase();
+  const faction: FactionKey | null = lower.startsWith("corp")
+    ? "corp"
+    : lower.startsWith("local")
+      ? "local"
+      : lower.startsWith("exp")
+        ? "explore"
+        : null;
+  return { faction, n };
+}
 
 export const SLOT_W = 140;
 
@@ -160,21 +175,38 @@ export function SlotNode({
     );
   }
 
-  const nodeStyle: CSSProperties = {
+  const borderColor = tutTarget ? zc : ok ? zc : occupied ? zc + "77" : C.bd + "55";
+  const outerBorder = gated
+    ? `2px dotted ${GATE_RED}`
+    : `2px solid ${borderColor}`;
+  const wrapperStyle: CSSProperties = {
+    position: "relative",
+    cursor: (ok || tutTarget) ? "pointer" : "default",
+    zIndex: tutTarget ? 810 : 1,
     width: SLOT_W,
     height: 40,
-    display: "flex",
-    alignItems: "center",
     borderRadius: 6,
-    overflow: "hidden",
-    background: occupied ? zc + "20" : ok || tutTarget ? zc + "12" : C.bg + "dd",
-    border: `2px solid ${tutTarget ? zc : ok ? zc : occupied ? zc + "77" : gated ? C.err0 + "44" : C.bd + "55"}`,
+    border: outerBorder,
     boxShadow: ok ? `0 0 14px ${zc}44` : "none",
     transition: "all 0.2s",
-    backdropFilter: "blur(4px)",
-    opacity: sel && !canAccess && !occupied && !tutTarget ? 0.25 : 1,
     ["--tut-color" as keyof CSSProperties]: zc,
   } as CSSProperties;
+
+  const nodeStyle: CSSProperties = {
+    width: "100%",
+    height: "100%",
+    display: "flex",
+    alignItems: "center",
+    borderRadius: 5,
+    overflow: "hidden",
+    background: occupied ? zc + "20" : ok || tutTarget ? zc + "12" : C.bg + "dd",
+    backdropFilter: "blur(4px)",
+    opacity: sel && !canAccess && !occupied && !tutTarget ? 0.25 : 1,
+    position: "relative",
+  };
+
+  const gateInfo = gated && slot.gate ? parseGate(slot.gate) : null;
+  const iconSize = 14;
 
   const popover = (
     <SlotPopoverBody
@@ -210,13 +242,10 @@ export function SlotNode({
             handleActivate();
           }
         }}
-        style={{
-          position: "relative",
-          cursor: interactive ? "pointer" : "default",
-          zIndex: tutTarget ? 810 : 1,
-        }}
+        className={tutTarget ? "tut-glow" : ""}
+        style={wrapperStyle}
       >
-        <div className={tutTarget ? "tut-glow" : ""} style={nodeStyle}>
+        <div style={nodeStyle}>
           {occupied ? (
             <div
               style={{
@@ -233,7 +262,7 @@ export function SlotNode({
             </div>
           ) : (
             <>
-              {hasGate && (
+              {hasGate && !gated && (
                 <div
                   style={{
                     width: 30,
@@ -291,7 +320,62 @@ export function SlotNode({
               </div>
             </>
           )}
+          {gated && (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: C.bg + "80",
+                pointerEvents: "none",
+                borderRadius: 5,
+              }}
+            />
+          )}
         </div>
+        {gated && gateInfo && (
+          <div
+            style={{
+              position: "absolute",
+              top: "100%",
+              left: -1,
+              display: "flex",
+              alignItems: "center",
+              background: C.bg1 + "ee",
+              border: `1px solid ${zc}44`,
+              borderRadius: "0 4px 4px 4px",
+              overflow: "hidden",
+              pointerEvents: "none",
+              lineHeight: 1,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: GATE_RED + "44",
+                padding: "2px 4px",
+                borderRight: `1px solid ${C.bd}33`,
+              }}
+            >
+              <IconPadlock color={GATE_RED} size={iconSize - 2} />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                padding: "2px 5px",
+                color: zc,
+                fontWeight: 700,
+                fontSize: iconSize - 3,
+              }}
+            >
+              {gateInfo.faction && <IconFaction faction={gateInfo.faction} color={zc} size={iconSize - 2} />}
+              <span>≥{gateInfo.n}</span>
+            </div>
+          </div>
+        )}
       </div>
     </Tip>
   );
