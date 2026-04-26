@@ -114,10 +114,18 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
     const onResize = () => remeasure();
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onResize, true);
-    const id = window.setInterval(remeasure, 500);
+    // Faster cadence so the spotlight tracks DOM reflows (e.g. SyncScreen
+    // tab switches that change the panel's height) without leaving a
+    // stale rect over the previous button position.
+    const id = window.setInterval(remeasure, 150);
+    // Also remeasure on click so the user gets immediate feedback if the
+    // target moved between frames.
+    const onClick = () => remeasure();
+    window.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onResize, true);
+      window.removeEventListener("click", onClick, true);
       window.clearInterval(id);
     };
   }, [highlight, remeasure]);
@@ -182,8 +190,14 @@ export function TutorialBanner({ highlight, sel }: TutorialBannerProps) {
   else if (highlight.requireClick) helper = "Click to continue";
 
   // Multi-slot mode: skip the dim cutout entirely so the player can see
-  // every option. Single-target mode: 4-rect dim around the spotlight.
-  const dimRects = isMultiSlot
+  // every option. SyncScreen targets: skip dim too — the modal already
+  // has its own backdrop, and the 4-rect cutout lags behind tab reflows
+  // (the Next button shifts vertically when tab content height changes,
+  // and the cutout briefly covers the new position with stale geometry).
+  const skipDim =
+    isMultiSlot ||
+    (highlight.targetId.startsWith("sync-") || highlight.targetId.startsWith("dispatch-confirm"));
+  const dimRects = skipDim
     ? []
     : rect
       ? [
