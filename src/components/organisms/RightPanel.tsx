@@ -12,7 +12,6 @@ import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
-import { IconDocks } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
 import { SquareTracker } from "../molecules/SquareTracker";
@@ -46,7 +45,6 @@ export function RightPanel({
   onFaction,
 }: RightPanelProps) {
   const C = usePalette();
-  const daysLeft = 5 - ((s.cycle - 1) % 5);
 
   return (
     <div
@@ -59,137 +57,6 @@ export function RightPanel({
         overflowY: "auto",
       }}
     >
-      <Tip
-        block
-        tip={
-          s.cycle === 0
-            ? "No active dock jobs during preparation cycle."
-            : `Job Queue: complete ${s.syncJobTarget} per sync (${s.jobsCompletedThisBlock}/${s.syncJobTarget} this block, ${daysLeft} cycles left). Miss it = STRIKE.`
-        }
-      >
-        <div
-          data-testid="jobs-summary"
-          data-jobs-done={s.jobsCompletedThisBlock}
-          data-jobs-target={s.syncJobTarget}
-          style={{
-            background: C.bg1,
-            border: `1px solid #d45b5b55`,
-            borderLeft: `3px solid #d45b5b`,
-            borderRadius: 8,
-            padding: "8px 10px",
-            width: "100%",
-          }}
-        >
-          <div style={{ fontSize: fs("base"), fontWeight: 700, color: "#d45b5b", display: "flex", alignItems: "center", gap: 5 }}>
-            <IconDocks color="#d45b5b" size="1em" /> Job Queue
-          </div>
-          {s.cycle === 0 ? (
-            <div
-              style={{
-                fontSize: fs("xs"),
-                color: C.muted,
-                marginTop: 4,
-                fontStyle: "italic",
-              }}
-            >
-              Awaiting first assignment
-            </div>
-          ) : (
-            <>
-              <div style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5, marginTop: 2 }}>
-                {s.jobsCompletedThisBlock}/{s.syncJobTarget}
-              </div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 3 }}>
-                <span style={{ fontSize: fs("xs"), fontWeight: 400, color: C.muted, whiteSpace: "nowrap" }}>Until next SYNC:</span>
-                <SquareTracker
-                  count={daysLeft}
-                  max={5}
-                  fillDirection="right-to-left"
-                  filledColor={C.err0}
-                  emptyColor={C.bg}
-                  borderColor={C.err1}
-                  borderWidth={2}
-                  size={15}
-                  gap={3}
-                />
-              </div>
-              {s.activeJobs.length === 0 ? (
-                <div
-                  style={{
-                    fontSize: fs("xs"),
-                    color: C.muted,
-                    marginTop: 4,
-                    fontStyle: "italic",
-                  }}
-                >
-                  No active jobs
-                </div>
-              ) : (
-                <div
-                  style={{
-                    marginTop: 5,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 3,
-                  }}
-                >
-                  {s.activeJobs.map((job) => {
-                    const pct = Math.min(100, (job.progress / job.target) * 100);
-                    const stepsCompleted = Math.floor(pct / 25);
-                    return (
-                      <div key={job.id} style={{ fontSize: fs("sm") }}>
-                        <div
-                          style={{
-                            color: "#d45b5b",
-                            fontWeight: 600,
-                            marginBottom: 3,
-                          }}
-                        >
-                          {job.name}
-                        </div>
-                        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                          <div
-                            style={{
-                              flex: 1,
-                              height: 6,
-                              background: C.bg,
-                              borderRadius: 3,
-                              overflow: "hidden",
-                            }}
-                          >
-                            <div
-                              style={{
-                                height: "100%",
-                                width: `${pct}%`,
-                                background: pct >= 100 ? C.ok1 : C.pri,
-                                transition: "width 0.3s",
-                              }}
-                            />
-                          </div>
-                          <div style={{ display: "flex", gap: 2, minWidth: "fit-content" }}>
-                            {[0, 1, 2, 3].map((i) => (
-                              <div
-                                key={i}
-                                style={{
-                                  width: 5,
-                                  height: 5,
-                                  borderRadius: "50%",
-                                  background: i < stepsCompleted ? (pct >= 100 ? C.ok1 : C.pri) : "transparent",
-                                  border: `1px solid ${i < stepsCompleted ? (pct >= 100 ? C.ok1 : C.pri) : C.muted}22`,
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </Tip>
       <Tip
         block
         tip={`Deck budget is ${s.deckBudget} REQ/sync. Your deck currently costs ${overhead} REQ/sync. Overbudget amount is paid from Money at each sync; if you can't pay, lose Corporate influence.`}

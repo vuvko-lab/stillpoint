@@ -17,6 +17,7 @@ import type { TutHighlight } from "../../stores/ui-store";
 import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
 import { Tip } from "../atoms/Tip";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
@@ -242,6 +243,9 @@ export function MapBoard({
                 currentColor={zc}
                 onChange={onColorChange}
               />
+              {zone.id === "docks" && state.cycle > 0 && (
+                <UntilSyncTracker cycle={state.cycle} size={12} />
+              )}
             </div>
             {zone.id === "docks" ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

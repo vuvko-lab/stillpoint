@@ -15,6 +15,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
 import { SlotPopoverBody } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
@@ -114,6 +115,9 @@ export function ZonePanel({
               currentColor={zc}
               onChange={onColorChange}
             />
+            {zone.id === "docks" && state.cycle > 0 && (
+              <UntilSyncTracker cycle={state.cycle} size={12} />
+            )}
           </div>
           {isFaction && (
             <div style={{ fontSize: fs("xs"), color: C.muted, marginBottom: 6 }}>
