@@ -46,9 +46,9 @@ export const CREW: Card[] = [
     rc: 5,
     accent: C.ok1,
     dispatch: optional(
-      guard(hasMoney(2), pipe(payMoney(2), draw(2)), { gateLabel: "2 M" }),
+      guard(hasMoney(2), pipe(payMoney(2), draw(1)), { gateLabel: "2 M" }),
     ),
-    disp: [["M", 2], "=>", ["D", 2]],
+    disp: [["M", 2], "=>", ["D", 1]],
     log: addReq(2),
   }),
 ];

@@ -17,7 +17,9 @@ import { SYNC_SHOP, getBoardUpgradeSlots } from "./sync-shop";
 import {
   getSyncReward,
   pickSyncRewardOffers,
+  runLastingRewardHooks,
   syncRewardOfferCount,
+  syncRewardPickCount,
 } from "./sync-rewards";
 import { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
@@ -116,7 +118,8 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     cycleCapLifted: false,
     pendingSyncRewardOffers: [],
     pendingSyncRewardBonus: 0,
-    syncRewardPicked: null,
+    syncRewardsPicked: [],
+    activeSyncRewards: [],
     lastBlockUnfinishedJobs: [],
     log: [],
     sel: null,
@@ -357,6 +360,10 @@ export function placeCard(
 
   // Apply zone slot reward (may include cycleMarket)
   t = sl.fx(t);
+
+  // Lasting sync rewards (e.g. "Connections → +Corp") run after the
+  // slot's normal reward so they stack on top.
+  t = runLastingRewardHooks(t, zoneId);
 
   if (zone.type === "faction" && zone.fk) {
     const key = zone.fk as InfluenceKey;
@@ -697,12 +704,15 @@ export function endCycle(s: GameState): GameState {
     t = afterEvents;
     t.appliedSyncEvents = events;
     t.syncDebug = debug;
-    // Generate the positive-reward offers for this sync. Count = 1 base
-    // + 1 per completed job + 1 if all jobs cleared + card-driven bonus.
-    const offerCount = syncRewardOfferCount(t);
+    // Sync reward picker state. Offer count = 1 base + 1 per completed
+    // job + 1 if under budget + card-driven bonus. Pick count = 1 base
+    // + 1 if all jobs cleared (see syncRewardPickCount).
+    const oh = calcOH(t);
+    const underBudget = oh <= t.deckBudget + t.syncBudgetBonus;
+    const offerCount = syncRewardOfferCount(t, { underBudget });
     t.pendingSyncRewardOffers = pickSyncRewardOffers(offerCount);
     t.pendingSyncRewardBonus = 0;
-    t.syncRewardPicked = null;
+    t.syncRewardsPicked = [];
     // Snapshot the still-incomplete jobs from the block being audited
     // before we draw new ones for the upcoming block — Review tab
     // reads this so the next-block jobs don't show up as "✗ not done".
@@ -750,7 +760,8 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   }
   t.jobsCompletedThisBlock = 0;
   t.pendingSyncRewardOffers = [];
-  t.syncRewardPicked = null;
+  t.syncRewardsPicked = [];
+  t.activeSyncRewards = [];
   t.lastBlockUnfinishedJobs = [];
   if (t.mode !== "survival") {
     t.syncJobTarget = Math.min(
@@ -809,19 +820,22 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
 }
 
 /**
- * Apply the player's chosen sync reward. The pick is locked in for the
- * remainder of the sync (the Continue button reads `syncRewardPicked`
- * to gate progress). No-op if the id isn't in the current offer pool.
+ * Apply one of the player's sync-reward picks. Continue is gated on
+ * `syncRewardsPicked.length === syncRewardPickCount(state)`. No-op if
+ * the id isn't in the offer pool, has already been picked, or the
+ * player has used all their picks.
  */
 export function pickSyncReward(s: GameState, rewardId: string): GameState {
-  if (s.syncRewardPicked) return s;
+  const limit = syncRewardPickCount(s);
+  if (s.syncRewardsPicked.length >= limit) return s;
+  if (s.syncRewardsPicked.includes(rewardId)) return s;
   if (!s.pendingSyncRewardOffers.includes(rewardId)) return s;
   const reward = getSyncReward(rewardId);
   if (!reward) return s;
-  let t = reward.fn(s);
+  let t = reward.effect.fn(s);
   t = {
     ...t,
-    syncRewardPicked: rewardId,
+    syncRewardsPicked: [...s.syncRewardsPicked, rewardId],
     log: [...t.log, `✦ Sync reward: ${reward.name}`],
   };
   return t;

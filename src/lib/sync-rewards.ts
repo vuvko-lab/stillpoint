@@ -1,77 +1,165 @@
 /**
- * Pool of positive sync-time effects. At each sync the player picks one
+ * Pool of positive sync-time effects. At each sync the player picks N
  * from a randomized subset; the offer count grows with completed jobs
  * (see `endCycle` for the formula). Card effects can add to the offer
  * count via `addSyncRewardSlot(n)`.
+ *
+ * Lasting rewards push their id onto `state.activeSyncRewards` and
+ * register a `SLOT_REWARD_HOOKS` entry; `placeCard` walks the active
+ * list after a slot fires and applies any matching hook.
+ * `resolveSyncAndAdvance` clears `activeSyncRewards` so lasting bonuses
+ * span exactly one block.
  */
 
+import {
+  addInf,
+  addMoney,
+  addRandomInf,
+  addScrap,
+  addSyncBudget,
+  addTech,
+  type Effect,
+} from "./effects";
+const ENERGY_MAX_CAP = 8;
 import type { GameState, GlyphPart, StateFn } from "./types";
-import { INFLUENCE_CAP } from "./game-config";
 
 export interface SyncReward {
   id: string;
   name: string;
   desc: string;
+  /** Glyph row shown next to the reward title. */
   glyph: GlyphPart[];
-  fn: StateFn;
+  /** Effect applied when the player picks this reward. */
+  effect: Effect;
+  /** When set, hints that this reward installs a lasting hook of the given id. */
+  lastingHook?: string;
 }
 
-const INF_KEYS = ["corpInf", "localInf", "explorerInf"] as const;
+/** Reward effect that boosts max energy, clamped to ENERGY_PER_CYCLE_MAX. */
+const energyBoost: Effect = {
+  fn: (s) => {
+    const next = Math.min(ENERGY_MAX_CAP, s.energyMax + 1);
+    return { ...s, energyMax: next, energy: s.energy + (next - s.energyMax) };
+  },
+  glyph: [["A"]],
+  tip: "+1 max Energy",
+};
+
+/** Effect builder: register a lasting-reward flag on `activeSyncRewards`. */
+function installLastingFlag(flagId: string, glyph: GlyphPart[], tip: string): Effect {
+  return {
+    fn: (s) =>
+      s.activeSyncRewards.includes(flagId)
+        ? s
+        : { ...s, activeSyncRewards: [...s.activeSyncRewards, flagId] },
+    glyph,
+    tip,
+  };
+}
 
 export const SYNC_REWARDS: SyncReward[] = [
   {
     id: "money_5",
     name: "Bonus Pay",
     desc: "Gain 5 Money.",
-    glyph: [["M", 5]],
-    fn: (s) => ({ ...s, credits: s.credits + 5 }),
+    glyph: addMoney(5).glyph,
+    effect: addMoney(5),
   },
   {
     id: "tech_2",
     name: "Salvaged Tech",
     desc: "Gain 2 Tech.",
-    glyph: [["T", 2]],
-    fn: (s) => ({ ...s, tech: s.tech + 2 }),
+    glyph: addTech(2).glyph,
+    effect: addTech(2),
   },
   {
     id: "scrap_5",
     name: "Scrap Find",
     desc: "Gain 5 Scrap.",
-    glyph: [["S", 5]],
-    fn: (s) => ({ ...s, scrap: s.scrap + 5 }),
+    glyph: addScrap(5).glyph,
+    effect: addScrap(5),
   },
   {
     id: "budget_3",
     name: "Tax Break",
     desc: "+3 deck budget at the next sync audit.",
-    glyph: [["U", 3]],
-    fn: (s) => ({ ...s, syncBudgetBonus: s.syncBudgetBonus + 3 }),
+    glyph: addSyncBudget(3).glyph,
+    effect: addSyncBudget(3),
   },
   {
     id: "rand_inf_2",
     name: "Goodwill",
     desc: "+2 influence with a random faction.",
-    glyph: [["corp+"], " or ", ["local+"], " or ", ["explore+"]],
-    fn: (s) => {
-      const key = INF_KEYS[Math.floor(Math.random() * INF_KEYS.length)];
-      return {
-        ...s,
-        [key]: Math.min(INFLUENCE_CAP, s[key] + 2),
-      };
-    },
+    glyph: addRandomInf(2).glyph,
+    effect: addRandomInf(2),
   },
   {
     id: "energy_1",
     name: "Routine Optimisation",
     desc: "+1 max Energy permanently.",
-    glyph: [["A"]],
-    fn: (s) => ({
-      ...s,
-      energyMax: s.energyMax + 1,
-      energy: s.energy + 1,
-    }),
+    glyph: energyBoost.glyph,
+    effect: energyBoost,
+  },
+  {
+    id: "lasting_corp_connect",
+    name: "Corporate Liaison",
+    desc: "Each Connections slot you dispatch to this block also grants +1 Corporate influence.",
+    glyph: [["corp+"]],
+    effect: installLastingFlag(
+      "lasting_corp_connect",
+      [["corp+"]],
+      "Corporate liaison: Connections slots also grant Corp influence",
+    ),
+    lastingHook: "lasting_corp_connect",
   },
 ];
+
+/**
+ * Hooks fired by `placeCard` after a slot's normal reward resolves.
+ * Each takes the current state plus the zone id of the slot just used,
+ * and returns the augmented state.
+ */
+export const SLOT_REWARD_HOOKS: Record<string, (s: GameState, zoneId: string) => GameState> = {
+  lasting_corp_connect: (s, zoneId) =>
+    zoneId === "connect" ? addInf("corpInf", 1).fn(s) : s,
+};
+
+/** Apply every active lasting hook for the given slot dispatch. */
+export const applyLastingRewardHooks: StateFn = (s) => s; // placeholder for typing
+export function runLastingRewardHooks(
+  s: GameState,
+  zoneId: string,
+): GameState {
+  let t = s;
+  for (const flag of t.activeSyncRewards) {
+    const hook = SLOT_REWARD_HOOKS[flag];
+    if (hook) t = hook(t, zoneId);
+  }
+  return t;
+}
+
+/**
+ * Per-flag metadata for the slot tooltip / asterisk indicator.
+ * `zones` is the list of zone ids the flag visibly affects; `line` is
+ * the human-readable description shown on hover.
+ */
+export const LASTING_DESCRIPTIONS: Record<
+  string,
+  { zones: string[]; line: string }
+> = {
+  lasting_corp_connect: {
+    zones: ["connect"],
+    line: "Corporate Liaison: +1 Corp on dispatch",
+  },
+};
+
+/** Lines describing every lasting reward that currently touches this zone. */
+export function getActiveLastingLines(s: GameState, zoneId: string): string[] {
+  return s.activeSyncRewards
+    .map((flag) => LASTING_DESCRIPTIONS[flag])
+    .filter((d): d is NonNullable<typeof d> => !!d && d.zones.includes(zoneId))
+    .map((d) => d.line);
+}
 
 /**
  * Pick `count` unique rewards uniformly at random from `SYNC_REWARDS`.
@@ -93,14 +181,28 @@ export function getSyncReward(id: string): SyncReward | null {
 }
 
 /**
- * Total offer count for the upcoming sync:
+ * Number of rewards the player gets to pick this sync:
+ *   1 base
+ * + 1 if all jobs were completed
+ */
+export function syncRewardPickCount(s: GameState): number {
+  const allJobs =
+    s.syncJobTarget > 0 && s.jobsCompletedThisBlock >= s.syncJobTarget;
+  return 1 + (allJobs ? 1 : 0);
+}
+
+/**
+ * Number of distinct reward options offered (pool to pick from):
  *   1 base
  * + 1 per completed job
- * + 1 if all jobs were completed
+ * + 1 if the deck overhead is at or under budget
  * + pendingSyncRewardBonus (from card effects)
  */
-export function syncRewardOfferCount(s: GameState): number {
+export function syncRewardOfferCount(
+  s: GameState,
+  opts: { underBudget?: boolean } = {},
+): number {
   const completed = s.jobsCompletedThisBlock;
-  const all = completed >= s.syncJobTarget && s.syncJobTarget > 0;
-  return 1 + completed + (all ? 1 : 0) + s.pendingSyncRewardBonus;
+  const budgetBonus = opts.underBudget ? 1 : 0;
+  return 1 + completed + budgetBonus + s.pendingSyncRewardBonus;
 }

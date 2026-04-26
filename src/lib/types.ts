@@ -82,7 +82,7 @@ export type GlyphTag = z.infer<typeof GlyphTagSchema>;
 
 /**
  * A single visual fragment in a dispatch/log/reward array.
- *  - `string` — literal text ("+1", " ", "or", "→")
+ *  - `string` — literal text ("+1", " ", "or", "=>")
  *  - `[ResourceKey]` — small colored resource letter (e.g. `["S"]`)
  *  - `[ActionKey]` / `[ActionKey, number]` — action icon (±count)
  *  - `["R", number]` — Requisition diamond
@@ -243,8 +243,14 @@ export interface GameState {
    * Consumed (reset to 0) when the offers are generated.
    */
   pendingSyncRewardBonus: number;
-  /** ID of the reward already picked this sync (gates the Continue button). */
-  syncRewardPicked: string | null;
+  /** Reward ids picked this sync. Continue gates on length === pick count. */
+  syncRewardsPicked: string[];
+  /**
+   * Lasting sync-reward flag ids — checked by `placeCard` via
+   * `runLastingRewardHooks`. Cleared on `resolveSyncAndAdvance` so
+   * lasting bonuses span exactly one block.
+   */
+  activeSyncRewards: string[];
   /**
    * Snapshot of `activeJobs` at sync entry — the just-ended block's
    * unfinished jobs. Used by the Review tab so it can show ✗ rows

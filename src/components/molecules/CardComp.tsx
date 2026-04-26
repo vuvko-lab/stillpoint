@@ -14,14 +14,14 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import type { HexColor } from "../../lib/colors";
-import type { Card, GlyphPart } from "../../lib/types";
+import type { Card } from "../../lib/types";
 import { usePalette, DEFAULT_ZONE_COLORS } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
-import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardArt } from "../atoms/CardArt";
+import { PayGainSegments } from "../atoms/PayGainSegments";
 import { IconPin, ZONE_ICONS } from "../atoms/icons";
 import { ZONES } from "../../lib/game-data";
 import { CardTooltip } from "./CardTooltip";
@@ -34,12 +34,6 @@ export const PEEK_HIDE = 80;
 
 export type CardAnim = "" | "deal" | "dispatch" | "log" | "discard";
 
-/** Split a dispatch glyph array on "=>" into (cost, reward). */
-function splitOnArrow(parts: GlyphPart[]): { cost: GlyphPart[]; reward: GlyphPart[] } {
-  const i = parts.findIndex((p) => typeof p === "string" && p.trim() === "=>");
-  if (i < 0) return { cost: [], reward: parts };
-  return { cost: parts.slice(0, i), reward: parts.slice(i + 1) };
-}
 
 interface CardCompProps {
   card: Card;
@@ -122,9 +116,6 @@ export function CardComp({
     zIndex: tutGlow ? 820 : selected ? 20 : hov ? 10 : 1,
     ["--tut-color" as keyof CSSProperties]: C.pri,
   } as CSSProperties;
-
-  const { cost: dispCost, reward: dispReward } = splitOnArrow(card.disp);
-  const hasCost = dispCost.length > 0;
 
   const interactive = !disabled && !!onSelect;
   const activate = () => interactive && onSelect!(card);
@@ -331,62 +322,20 @@ export function CardComp({
             >
               DISP
             </span>
-            {hasCost ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                  flex: 1,
-                  minWidth: 0,
-                  flexWrap: "wrap",
-                }}
-              >
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 3,
-                    background: (zoneColors.market ?? DEFAULT_ZONE_COLORS.market) + "22",
-                    padding: "1px 5px",
-                    borderRadius: 3,
-                    fontSize: fs("sm"),
-                    fontWeight: 600,
-                  }}
-                >
-                  <RenderGlyphs parts={dispCost} size={iconSize("md")} />
-                </span>
-                <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 3,
-                    fontSize: fs("sm"),
-                    fontWeight: 600,
-                  }}
-                >
-                  <RenderGlyphs parts={dispReward} size={iconSize("md")} />
-                </span>
-              </div>
-            ) : (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  flex: 1,
-                  minWidth: 0,
-                  fontSize: fs("sm"),
-                  fontWeight: 600,
-                  flexWrap: "wrap",
-                }}
-              >
-                <RenderGlyphs parts={dispReward} size={iconSize("md")} />
-              </span>
-            )}
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                flex: 1,
+                minWidth: 0,
+                flexWrap: "wrap",
+                fontSize: fs("sm"),
+                fontWeight: 600,
+              }}
+            >
+              <PayGainSegments parts={card.disp} />
+            </span>
           </div>
 
           {/* Log bar */}
@@ -414,12 +363,12 @@ export function CardComp({
             >
               LOG
             </span>
-            {card.logE ? (
+            {card.logE && card.logE.length > 0 ? (
               <span
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 4,
+                  gap: 6,
                   flex: 1,
                   minWidth: 0,
                   fontSize: fs("sm"),
@@ -427,7 +376,7 @@ export function CardComp({
                   flexWrap: "wrap",
                 }}
               >
-                <RenderGlyphs parts={card.logE} size={iconSize("md")} />
+                <PayGainSegments parts={card.logE} />
               </span>
             ) : (
               <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>

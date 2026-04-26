@@ -80,8 +80,8 @@ const mkTradeNegotiation = (id: string): Card =>
     id, type: "OPP", name: "Trade Negotiation",
     zones: ["market", "corp", "docks"], rc: 3, accent: C.warn1,
     dispatch: pickOne([
-      { label: [["S", 2], "→", ["M", 4]], check: hasScrap(2), effect: pipe(payScrap(2), addMoney(4)) },
-      { label: [["M", 2], "→", ["S", 3]], check: hasMoney(2), effect: pipe(payMoney(2), addScrap(3)) },
+      { label: [["S", 2], "=>", ["M", 4]], check: hasScrap(2), effect: pipe(payScrap(2), addMoney(4)) },
+      { label: [["M", 2], "=>", ["S", 3]], check: hasMoney(2), effect: pipe(payMoney(2), addScrap(3)) },
     ]),
     log: addReq(2),
   });
@@ -99,7 +99,7 @@ const mkSectorSurvey = (id: string): Card =>
     zones: ["explore", "connect", "docks"], rc: 3, accent: FC.explore,
     dispatch: pickOne([
       { label: [["P"]], check: () => true, effect: addParts(1) },
-      { label: ["-1", ["P"], "→", ["D"]], check: hasParts(1), effect: pipe(payParts(1), draw(1)) },
+      { label: ["-1", ["P"], "=>", ["D"]], check: hasParts(1), effect: pipe(payParts(1), draw(1)) },
     ]),
     log: addInf("explorerInf", 1),
   });

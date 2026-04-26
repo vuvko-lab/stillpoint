@@ -20,7 +20,7 @@ import {
   type IconEntry,
 } from "../atoms/icons";
 import { parseInf } from "../../lib/glyph-utils";
-import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { PayGainSegments } from "../atoms/PayGainSegments";
 
 interface LegendRow {
   key: string;
@@ -221,8 +221,8 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
       </Section>
 
       <Section label="DISPATCH">
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <RenderGlyphs parts={card.disp} size={iconSize("md")} />
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          <PayGainSegments parts={card.disp} />
         </div>
         <div style={{ color: C.muted, marginTop: 3 }}>
           Triggers after the rewards from the zone slot.
@@ -233,8 +233,8 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
       <Section label="LOG">
         {card.logE && card.logE.length ? (
           <>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <RenderGlyphs parts={card.logE} size={iconSize("md")} />
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <PayGainSegments parts={card.logE} />
             </div>
             <div style={{ color: C.muted, marginTop: 3 }}>
               Triggers when the card stays in hand at the end of dispatch.

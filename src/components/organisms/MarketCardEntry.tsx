@@ -14,11 +14,9 @@ import { CardArt } from "../atoms/CardArt";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { Tip } from "../atoms/Tip";
-import { IconPin, ZONE_ICONS } from "../atoms/icons";
+import { IconArrow, IconPin, ZONE_ICONS } from "../atoms/icons";
 import { ZONES } from "../../lib/game-data";
 import { CardHoverPreview } from "./CardNameLink";
-
-const COST_TINT = "#e8944a22";
 
 function splitOnArrow(parts: GlyphPart[]): {
   cost: GlyphPart[];
@@ -195,10 +193,11 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 2,
-                  padding: "4px 5px",
+                  padding: "2px 6px",
                   marginLeft: 5,
-                  background: COST_TINT,
-                  borderRadius: "3px 0 0 3px",
+                  background: C.err0 + "33",
+                  border: `1px solid ${C.err0}55`,
+                  borderRadius: 3,
                   fontSize: fs("sm"),
                   fontWeight: 700,
                 }}
@@ -211,12 +210,9 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  background: "linear-gradient(to right, #e8944a18, transparent)",
                 }}
               >
-                <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "block" }}>
-                  <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <IconArrow color={C.muted} size="11px" />
               </div>
             </>
           )}

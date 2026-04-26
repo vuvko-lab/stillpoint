@@ -18,7 +18,7 @@ import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { SquareTracker } from "../molecules/SquareTracker";
 import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
 import { DeckBudget } from "../molecules/DeckBudget";
-import { ZONE_ICONS } from "../atoms/icons";
+import { IconHazard, ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
 
@@ -128,7 +128,7 @@ export function ZonePanel({
           )}
           {state.zoneExtraCosts[zone.id] && (
             <div style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 600, marginBottom: 4 }}>
-              ⚠ +{state.zoneExtraCosts[zone.id].label} surcharge (event)
+              <IconHazard color="#e8944a" size="0.95em" /> +{state.zoneExtraCosts[zone.id].label} surcharge (event)
             </div>
           )}
 
@@ -231,7 +231,7 @@ export function ZonePanel({
                   }
 
                   return (
-                    <Tip key={`${group.job.id}-${j}`} block tip={<SlotPopoverBody slot={sl} zoneColor={zc} occupied={occupied} extraCost={state.zoneExtraCosts[zone.id]} />} wide>
+                    <Tip key={`${group.job.id}-${j}`} block tip={<SlotPopoverBody slot={sl} zoneColor={zc} occupied={occupied} />} wide>
                       <div
                         onClick={() => ok && onPlace(zone.id, i)}
                         style={{
@@ -371,7 +371,7 @@ export function ZonePanel({
               }
 
               return (
-                <Tip key={i} block tip={<SlotPopoverBody slot={sl} zoneColor={zc} occupied={occupied} extraCost={state.zoneExtraCosts[zone.id]} />} wide>
+                <Tip key={i} block tip={<SlotPopoverBody slot={sl} zoneColor={zc} occupied={occupied} />} wide>
                   <div
                     onClick={() => ok && onPlace(zone.id, i)}
                     style={{

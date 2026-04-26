@@ -7,6 +7,7 @@
 import type { CSSProperties } from "react";
 import type { Card, GameState, Slot, Zone } from "../../lib/types";
 import { DEFAULT_ZONE_COLORS, usePalette, useSettingsStore } from "../../stores/settings-store";
+import { getActiveLastingLines } from "../../lib/sync-rewards";
 import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
@@ -45,12 +46,13 @@ export function SlotPopoverBody({
   slot,
   zoneColor,
   occupied,
-  extraCost,
+  affecting,
 }: {
   slot: Slot;
   zoneColor: string;
   occupied: string | undefined;
-  extraCost: { label: string } | undefined;
+  /** Description lines from active events / lasting rewards. */
+  affecting?: string[];
 }) {
   const C = usePalette();
   const hasCost = slot.costTxt && slot.costTxt !== "Free";
@@ -66,16 +68,38 @@ export function SlotPopoverBody({
             parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
           />
         )}
-        {extraCost && (
-          <div style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 600 }}>
-            + {extraCost.label} (event surcharge)
-          </div>
-        )}
         <DescribeGlyphs prefix="Get" parts={slot.reward} />
       </div>
       {!!slot.gate && (
         <div style={{ fontSize: fs("xs"), fontWeight: 600, color: C.err1 }}>
           Requires: {slot.gate}
+        </div>
+      )}
+      {affecting && affecting.length > 0 && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+            paddingTop: 4,
+            borderTop: `1px solid ${C.bd}33`,
+          }}
+        >
+          {affecting.map((line, i) => (
+            <div
+              key={i}
+              style={{
+                fontSize: fs("xs"),
+                fontWeight: 600,
+                color: "#FFA348",
+                display: "flex",
+                gap: 4,
+              }}
+            >
+              <span>✶</span>
+              <span>{line}</span>
+            </div>
+          ))}
         </div>
       )}
       {occupied && (
@@ -117,6 +141,22 @@ export function SlotNode({
   const gated = !!slot.gate && !slot.check(state);
   const zc = zoneColor || "#888";
   const hasCost = slot.costTxt && slot.costTxt !== "Free";
+
+  // Lines describing every event/lasting reward that touches this slot.
+  // Used to render the ★ corner indicator and the affecting-effects
+  // section in the hover tooltip.
+  const affectingLines: string[] = [];
+  if (extraCost) {
+    affectingLines.push(`Surcharge: +${extraCost.label} per dispatch`);
+  }
+  if (eventLocked) {
+    affectingLines.push(`Locked: ${eventLocked}`);
+  }
+  if (state.freedSlotCosts[sk]) {
+    affectingLines.push("Cost waived this period");
+  }
+  affectingLines.push(...getActiveLastingLines(state, zone.id));
+  const isAffected = affectingLines.length > 0;
 
   if (locked) {
     return (
@@ -212,7 +252,7 @@ export function SlotNode({
       slot={slot}
       zoneColor={zc}
       occupied={occupied}
-      extraCost={extraCost}
+      affecting={affectingLines}
     />
   );
 
@@ -244,6 +284,25 @@ export function SlotNode({
         className={tutTarget ? "tut-glow" : ""}
         style={wrapperStyle}
       >
+        {isAffected && (
+          <span
+            aria-label="affected by event or lasting reward"
+            style={{
+              position: "absolute",
+              top: -6,
+              left: -2,
+              color: "#FFA348",
+              fontSize: fs("md"),
+              fontWeight: 800,
+              lineHeight: 1,
+              pointerEvents: "none",
+              textShadow: `0 0 4px ${C.bg}, 0 0 6px ${C.bg}`,
+              zIndex: 2,
+            }}
+          >
+            ✶
+          </span>
+        )}
         <div style={nodeStyle}>
           {occupied ? (
             <div
@@ -273,18 +332,13 @@ export function SlotNode({
                   borderRight: `1px solid ${C.bd}33`,
                   fontSize: fs("sm"),
                   fontWeight: 700,
-                  background: hasCost || extraCost ? "#e8944a28" : "transparent",
+                  background: hasCost ? "#e8944a28" : "transparent",
                 }}
               >
                 {hasCost && (
                   <RenderGlyphs
                     parts={Array.isArray(slot.costTxt) ? slot.costTxt : []}
                   />
-                )}
-                {extraCost && (
-                  <span style={{ fontSize: fs("xs"), color: "#e8944a", fontWeight: 700 }}>
-                    +{extraCost.label}
-                  </span>
                 )}
               </div>
               <div

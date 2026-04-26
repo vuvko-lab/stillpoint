@@ -128,6 +128,7 @@ export function CreditsPanel() {
               <div>screwdriver — Lorc</div>
               <div>circuitry — Lorc</div>
               <div>plain-padlock — Delapouite</div>
+              <div>hazard-sign — Lorc</div>
               <div>moon-orbit — Delapouite (favicon)</div>
             </div>
           </div>
@@ -144,6 +145,19 @@ export function CreditsPanel() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title="deck of cards Icons"
+                  style={{ color: C.pri, textDecoration: "none" }}
+                >
+                  Noun Project
+                </a>
+                )
+              </div>
+              <div>
+                arrow — Rainbow Designs (
+                <a
+                  href="https://thenounproject.com/browse/icons/term/arrow/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Arrow Icons"
                   style={{ color: C.pri, textDecoration: "none" }}
                 >
                   Noun Project

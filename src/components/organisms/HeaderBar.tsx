@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
-import { IconDeck, IconMenu, IconAction } from "../atoms/icons";
+import { IconDeck, IconHazard, IconMenu, IconAction } from "../atoms/icons";
 import { ResourceChip } from "../molecules/ResourceChip";
 import { BoardViewToggle } from "../molecules/BoardViewToggle";
 import { StrikesIndicator } from "./StrikesIndicator";
@@ -144,7 +144,10 @@ export function HeaderBar({
                   cursor: "pointer",
                 }}
               >
-                ⚠ {activeEventCount}
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <IconHazard color="#e8944a" size="0.95em" />
+                  {activeEventCount}
+                </span>
               </button>
             </Tip>
             {eventsOpen && (

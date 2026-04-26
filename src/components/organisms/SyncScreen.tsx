@@ -14,10 +14,11 @@
 import { useMemo, useState } from "react";
 import { calcOH } from "../../lib/deck";
 import { SYNC_SHOP } from "../../lib/sync-shop";
-import { getSyncReward } from "../../lib/sync-rewards";
+import { getSyncReward, syncRewardPickCount } from "../../lib/sync-rewards";
 import type { Card, GameState, SyncShopDef } from "../../lib/types";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { Diamond } from "../atoms/Diamond";
+import { IconHazard } from "../atoms/icons";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardNameLink } from "./CardNameLink";
 import { panelBtnStyle } from "./CardPickerPanel";
@@ -200,6 +201,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
   const oh = useMemo(() => calcOH(state), [state]);
   const effectiveBudget = state.deckBudget + state.syncBudgetBonus;
   const shortfall = Math.max(0, oh - effectiveBudget);
+  const pickLimit = syncRewardPickCount(state);
 
   const budgetItems = SYNC_SHOP.filter((i) => i.kind === "budget");
   const cardItems = SYNC_SHOP.filter((i) => i.kind === "card");
@@ -400,14 +402,16 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
                   );
                 })()}
                 {state.jobsCompletedThisBlock < state.syncJobTarget && (
-                  <div style={{ fontSize: fs("xs"), color: C.err1, marginTop: 6 }}>⚠ STRIKE on continue</div>
+                  <div style={{ fontSize: fs("xs"), color: C.err1, marginTop: 6, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <IconHazard color={C.err1} size="0.9em" /> STRIKE on continue
+                  </div>
                 )}
               </div>
 
               <div style={{ background: C.bg2 + "55", borderRadius: 8, padding: "10px 12px" }}>
-                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 6 }}>OVERHEAD</div>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 6 }}>SYNC BUDGET</div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs("sm"), color: C.muted, marginBottom: 2 }}>
-                  <span>Budget</span>
+                  <span>Deck Budget</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
                     <Diamond value={effectiveBudget} size={16} />
                     {state.syncBudgetBonus > 0 && (
@@ -416,7 +420,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
                   </span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs("sm"), color: C.muted, marginBottom: 4 }}>
-                  <span>Cost</span>
+                  <span>Deck Cost</span>
                   <Diamond value={oh} size={16} bg={shortfall > 0 ? C.err0 : undefined} />
                 </div>
                 {shortfall > 0 ? (
@@ -431,7 +435,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
 
             {/* Budget boost */}
             <div>
-              <SectionLabel label="SPEND CREDITS · BUDGET BOOST" />
+              <SectionLabel label="SPEND CREDITS TO BOOST BUDGET" />
               {budgetItems.map((item) => (
                 <ShopRow key={item.id} item={item} state={state} onBuy={handleShopBuy} />
               ))}
@@ -442,7 +446,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
 
             {/* Card additions */}
             <div>
-              <SectionLabel label="ACQUIRE CARDS" />
+              <SectionLabel label="ACQUIRE CARDS TO LOWER DECK COST" />
               {cardItems.map((item) => (
                 <ShopRow key={item.id} item={item} state={state} onBuy={handleShopBuy} />
               ))}
@@ -451,16 +455,20 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
         )}
 
         {/* ── EFFECTS ────────────────────────────────────── */}
-        {activeTab === "effects" && (
+        {activeTab === "effects" && (() => {
+          const limit = pickLimit;
+          const picksSoFar = state.syncRewardsPicked.length;
+          const full = picksSoFar >= limit;
+          return (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.06em" }}>
-                CHOOSE 1 REWARD
+                {limit > 1 ? `CHOOSE ${limit} REWARDS` : "CHOOSE 1 REWARD"}
               </span>
               <span style={{ fontSize: fs("xs"), color: C.muted }}>
-                {state.syncRewardPicked
-                  ? "Locked in"
-                  : `${state.pendingSyncRewardOffers.length} option${state.pendingSyncRewardOffers.length === 1 ? "" : "s"}`}
+                {full
+                  ? `${picksSoFar}/${limit} picked`
+                  : `${picksSoFar}/${limit} picked · ${state.pendingSyncRewardOffers.length} option${state.pendingSyncRewardOffers.length === 1 ? "" : "s"}`}
               </span>
             </div>
             {state.pendingSyncRewardOffers.length === 0 ? (
@@ -472,9 +480,9 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
                 {state.pendingSyncRewardOffers.map((rid) => {
                   const reward = getSyncReward(rid);
                   if (!reward) return null;
-                  const isPicked = state.syncRewardPicked === rid;
-                  const dimmed = !!state.syncRewardPicked && !isPicked;
-                  const disabled = !!state.syncRewardPicked || !onPickSyncReward;
+                  const isPicked = state.syncRewardsPicked.includes(rid);
+                  const dimmed = full && !isPicked;
+                  const disabled = isPicked || full || !onPickSyncReward;
                   return (
                     <button
                       key={rid}
@@ -507,7 +515,8 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* ── SUPPLY ─────────────────────────────────────── */}
         {activeTab === "supply" && (
@@ -618,7 +627,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
             Step {TAB_ORDER.indexOf(activeTab) + 1} / {TAB_ORDER.length}
             {shortfall > 0 && (
               <span style={{ color: C.err1, marginLeft: 12 }}>
-                ⚠ Over budget by <Diamond value={shortfall} size={12} bg={C.err0} /> — penalty applies on continue
+                <IconHazard color={C.err1} size="0.9em" /> Over budget by <Diamond value={shortfall} size={12} bg={C.err0} /> — penalty applies on continue
               </span>
             )}
           </span>
@@ -626,9 +635,10 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
             const idx = TAB_ORDER.indexOf(activeTab);
             const isLast = idx === TAB_ORDER.length - 1;
             const offers = state.pendingSyncRewardOffers ?? [];
+            const picksDue = pickLimit - state.syncRewardsPicked.length;
             const needsRewardPick =
-              activeTab === "effects" && offers.length > 0 && !state.syncRewardPicked;
-            const blockedFinish = isLast && offers.length > 0 && !state.syncRewardPicked;
+              activeTab === "effects" && offers.length > 0 && picksDue > 0;
+            const blockedFinish = isLast && offers.length > 0 && picksDue > 0;
             const disabled = needsRewardPick || blockedFinish;
             const next = () => {
               if (disabled) return;

@@ -11,10 +11,7 @@
  */
 
 import {
-  addInf,
-  addMoney,
   addParts,
-  addReq,
   addScrap,
   addTech,
   and,
@@ -23,6 +20,7 @@ import {
   hasParts,
   hasScrap,
   hasTech,
+  noop,
   payMoney,
   payParts,
   payScrap,
@@ -80,46 +78,46 @@ export const JOBS: Job[] = [
     id: "j_salvage",
     name: "Salvage Run",
     target: 3,
-    reward: pipe(addMoney(4), addReq(1)),
-    tip: "Standard cargo recovery. 3 dispatches to complete; pays 4 Money + 1 Req.",
+    reward: noop(),
+    tip: "Standard cargo recovery. 3 dispatches to complete.",
   }),
   newJob({
     id: "j_repair",
     name: "Hull Repair",
     target: 2,
     cost: guard(hasParts(1), payParts(1), { gateLabel: "P1" }),
-    reward: pipe(addMoney(6), addInf("corpInf", 1)),
-    tip: "Spend 1 Part per dispatch. 2 dispatches for 6 Money + 1 Corporate influence.",
+    reward: noop(),
+    tip: "Spend 1 Part per dispatch. 2 dispatches to complete.",
   }),
   newJob({
     id: "j_cleanup",
     name: "Deck Cleanup",
     target: 2,
     cost: guard(hasScrap(1), payScrap(1), { gateLabel: "S1" }),
-    reward: pipe(addMoney(3), addReq(2)),
-    tip: "Spend 1 Scrap per dispatch. 2 dispatches for 3 Money + 2 Req.",
+    reward: noop(),
+    tip: "Spend 1 Scrap per dispatch. 2 dispatches to complete.",
   }),
   newJob({
     id: "j_priority",
     name: "Priority Freight",
     target: 4,
-    reward: pipe(addMoney(7), addReq(2)),
-    tip: "Long haul. 4 dispatches to complete; pays 7 Money + 2 Req.",
+    reward: noop(),
+    tip: "Long haul. 4 dispatches to complete.",
   }),
   newJob({
     id: "j_inspection",
     name: "Safety Inspection",
     target: 2,
-    reward: pipe(addMoney(3), addInf("localInf", 1)),
-    tip: "Quick job. 2 dispatches for 3 Money + 1 Local influence.",
+    reward: noop(),
+    tip: "Quick job. 2 dispatches to complete.",
   }),
   newJob({
     id: "j_retrofit",
     name: "Retrofit Install",
     target: 3,
     cost: guard(hasParts(1), payParts(1), { gateLabel: "P1" }),
-    reward: pipe(addMoney(8), addInf("corpInf", 1)),
-    tip: "Spend 1 Part per dispatch. 3 dispatches for 8 Money + 1 Corporate influence.",
+    reward: noop(),
+    tip: "Spend 1 Part per dispatch. 3 dispatches to complete.",
   }),
 ];
 
@@ -146,9 +144,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 2,
     target: 6,
     progressPerDispatch: 1,
-    rewardFn: addMoney(4).fn,
-    rewardGlyph: addMoney(4).glyph,
-    tip: "Routine hull patching. 6 progress to complete; pays 4M.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Routine hull patching. 6 progress to complete.",
     jobSlots: [
       s({
         costCheck: hasParts(1),
@@ -173,9 +171,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 1,
     target: 4,
     progressPerDispatch: 1,
-    rewardFn: pipe(addMoney(2), addReq(1)).fn,
-    rewardGlyph: pipe(addMoney(2), addReq(1)).glyph,
-    tip: "System upkeep. 4 progress to complete; pays 2M + 1 Req.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "System upkeep. 4 progress to complete.",
     jobSlots: [
       s({
         costCheck: hasParts(1),
@@ -200,9 +198,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 1,
     target: 3,
     progressPerDispatch: 1,
-    rewardFn: addMoney(2).fn,
-    rewardGlyph: addMoney(2).glyph,
-    tip: "Cargo accounting. 3 progress to complete; pays 2M.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Cargo accounting. 3 progress to complete.",
     jobSlots: [
       s({
         costCheck: hasParts(1),
@@ -227,9 +225,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 2,
     target: 4,
     progressPerDispatch: 1,
-    rewardFn: pipe(addMoney(2), addTech(1)).fn,
-    rewardGlyph: pipe(addMoney(2), addTech(1)).glyph,
-    tip: "Improve station systems. 4 progress to complete; pays 2M + 1 Tech.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Improve station systems. 4 progress to complete.",
     jobSlots: [
       s({
         costCheck: hasParts(1),
@@ -254,9 +252,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 3,
     target: 8,
     progressPerDispatch: 1,
-    rewardFn: pipe(addMoney(3), addTech(2)).fn,
-    rewardGlyph: pipe(addMoney(3), addTech(2)).glyph,
-    tip: "Build station hardware. 8 progress to complete; pays 3M + 2 Tech.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Build station hardware. 8 progress to complete.",
     jobSlots: [
       s({
         costCheck: and(hasScrap(1), hasParts(1)),
@@ -288,9 +286,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 1,
     target: 4,
     progressPerDispatch: 1,
-    rewardFn: addMoney(2).fn,
-    rewardGlyph: addMoney(2).glyph,
-    tip: "Salvage derelict vessel. 4 progress to complete; pays 2M.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Salvage derelict vessel. 4 progress to complete.",
     jobSlots: [
       s({
         progressPerDispatch: 1,
@@ -315,9 +313,9 @@ export const SRV_JOB_POOL: Job[] = [
     budgetCost: 3,
     target: 12,
     progressPerDispatch: 1,
-    rewardFn: pipe(addMoney(4), addReq(1)).fn,
-    rewardGlyph: pipe(addMoney(4), addReq(1)).glyph,
-    tip: "Salvage capital vessel. 12 progress to complete; pays 4M + 1 Req.",
+    rewardFn: noop().fn,
+    rewardGlyph: noop().glyph,
+    tip: "Salvage capital vessel. 12 progress to complete.",
     jobSlots: [
       s({
         progressPerDispatch: 1,
