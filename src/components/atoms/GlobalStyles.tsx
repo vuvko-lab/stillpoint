@@ -103,6 +103,8 @@ export function GlobalStyles() {
       .menu-curtain{animation:menuCurtain 0.5s cubic-bezier(.4,0,.2,1) both}
       @keyframes menuBgFadeIn{0%{opacity:0}100%{opacity:1}}
       @keyframes menuTitleIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
+      @keyframes menuFadeIn{0%{opacity:0}100%{opacity:1}}
+      @keyframes menuNoiseRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     `}</style>
   );
 }

@@ -36,19 +36,18 @@ export function ZoneColorPicker({
       <span
         style={{
           fontSize: fs("base"),
+          lineHeight: 1,
+          display: "inline-block",
           color: currentColor,
           opacity: 0.7,
+          transform: "translateY(-0.08em)",
           transition: "opacity 0.15s",
         }}
         onMouseEnter={(e) => {
-          const el = e.currentTarget;
-          el.style.opacity = "1";
-          el.style.fontSize = fs("md");
+          e.currentTarget.style.opacity = "1";
         }}
         onMouseLeave={(e) => {
-          const el = e.currentTarget;
-          el.style.opacity = "0.7";
-          el.style.fontSize = fs("base");
+          e.currentTarget.style.opacity = "0.7";
         }}
       >
         ⚙

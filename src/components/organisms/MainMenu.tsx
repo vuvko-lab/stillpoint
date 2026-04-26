@@ -54,6 +54,45 @@ function MenuBtn({
   );
 }
 
+type BlendMode = NonNullable<React.CSSProperties["mixBlendMode"]>;
+
+interface NoiseCfg {
+  baseFreq: number;
+  octaves: number;
+  tile: number;
+  opacity: number;
+  blend: BlendMode;
+  periodSec: number;
+  direction: "cw" | "ccw";
+  pivotX: number; // vw
+  pivotY: number; // vh
+  seed: number;
+}
+
+const DEFAULT_NOISE: NoiseCfg = {
+  baseFreq: 0.85,
+  octaves: 2,
+  tile: 288,
+  opacity: 0.36,
+  blend: "color-dodge",
+  periodSec: 3600,
+  direction: "ccw",
+  pivotX: 300,
+  pivotY: -150,
+  seed: 3,
+};
+
+
+function buildNoiseUrl(c: NoiseCfg): string {
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${c.tile}' height='${c.tile}'>` +
+    `<filter id='n'>` +
+    `<feTurbulence type='fractalNoise' baseFrequency='${c.baseFreq}' numOctaves='${c.octaves}' stitchTiles='stitch' seed='${c.seed}'/>` +
+    `</filter>` +
+    `<rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${svg.replace(/#/g, "%23").replace(/"/g, "'")}")`;
+}
+
 export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRestart, onContinueStory, onContinueSurvival }: MainMenuProps) {
   const C = usePalette();
   const panelAnim = useSettingsStore((s) => s.panelAnim);
@@ -64,6 +103,7 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
 
   const [storySave, setStorySave] = useState<{ cycle: number; savedAt: number } | null>(null);
   const [survivalSave, setSurvivalSave] = useState<{ cycle: number; savedAt: number } | null>(null);
+  const noise = DEFAULT_NOISE;
 
   useEffect(() => {
     setStorySave(hasSave("story") ? getSaveInfo("story") : null);
@@ -93,6 +133,25 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
               filter: "sepia(1) hue-rotate(195deg) saturate(2.5) brightness(0.45)",
               pointerEvents: "none",
               animation: "menuBgFadeIn 1.5s ease both",
+            }}
+          />
+          <div
+            aria-hidden
+            style={{
+              position: "fixed",
+              width: "1600vmax",
+              height: "1600vmax",
+              left: `calc(${noise.pivotX}vw - 800vmax)`,
+              top: `calc(${noise.pivotY}vh - 800vmax)`,
+              zIndex: 898,
+              pointerEvents: "none",
+              backgroundImage: buildNoiseUrl(noise),
+              backgroundRepeat: "repeat",
+              backgroundSize: `${noise.tile}px ${noise.tile}px`,
+              transformOrigin: "center",
+              animation: `menuNoiseRotate ${noise.periodSec}s linear infinite ${noise.direction === "ccw" ? "reverse" : "normal"}`,
+              opacity: noise.opacity,
+              mixBlendMode: noise.blend,
             }}
           />
           <div
@@ -127,8 +186,8 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
                 color: C.pri5,
                 letterSpacing: "0.04em",
                 lineHeight: 1.05,
-                textShadow: `0 2px 24px ${C.bg}, 0 0 60px ${C.pri}44`,
-                animation: "menuTitleIn 1.5s ease both",
+                textShadow: `0 0 18px ${C.bg}, 0 0 36px ${C.bg}, 0 2px 4px ${C.bg}, 0 0 60px ${C.pri}44`,
+                animation: "menuFadeIn 1.5s ease both",
                 animationDelay: "1.5s",
               }}
             >
@@ -138,11 +197,11 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
               style={{
                 fontSize: fs("base"),
                 fontWeight: 500,
-                color: C.muted,
+                color: C.pri3,
                 letterSpacing: "0.25em",
                 textTransform: "uppercase",
-                textShadow: `0 1px 8px ${C.bg}`,
-                animation: "menuTitleIn 0.75s ease both",
+                textShadow: `0 0 12px ${C.bg}, 0 0 24px ${C.bg}, 0 1px 3px ${C.bg}`,
+                animation: "menuFadeIn 0.75s ease both",
                 animationDelay: "2.1s",
               }}
             >
