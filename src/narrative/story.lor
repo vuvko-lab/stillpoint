@@ -29,7 +29,7 @@ function tut_sync_complete()
 
 beat survival_intro
   title("Assignment Briefing")
-  corporate_relay: You are a new middle manager for a remote dock and supply station — DS-4 Stillpoint, on the Helene moon in Saturn's Trojan cluster.
+  corporate_relay: You are a new middle manager for Wayland Logistics, a huge space logistics company. Your new office is a remote dock and supply station — DS-4 Stillpoint, on the Helene moon in Saturn's Trojan cluster.
   corporate_relay: Your goal is to survive the ever-increasing demands for dock jobs and the random events that come with running a station at the edge of the network.
   corporate_relay: Every 5 cycles your performance will be evaluated. The potential benefits and effects will be revealed.
   corporate_relay: Be aware of your budget constraints. They can bite you as hard as a failed task.
