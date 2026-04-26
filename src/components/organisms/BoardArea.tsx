@@ -21,7 +21,6 @@ const LIST_GROUPS: readonly (readonly string[])[] = [
 
 interface BoardAreaProps {
   state: GameState;
-  overhead: number;
   canBuy: boolean;
   resetVersion: number;
   zoneColors: Record<string, HexColor>;
@@ -35,7 +34,6 @@ interface BoardAreaProps {
 
 export function BoardArea({
   state: s,
-  overhead,
   canBuy,
   resetVersion,
   zoneColors,
@@ -105,7 +103,6 @@ export function BoardArea({
 
       <RightPanel
         state={s}
-        overhead={overhead}
         canBuy={canBuy}
         onOpenMarket={onOpenMarket}
         onDock={onDock}

@@ -201,6 +201,53 @@ export function IconReq({ color = "#ade2ff", size = "1em" }: IconProps) {
   );
 }
 
+/** Shared SVG path for the green gain-cap triangle drawn above an icon. */
+export function influenceGainCapPath(F: number): string {
+  return `M1 0 L${F / 2} -5 L${F - 1} 0 Z`;
+}
+export const INFLUENCE_GAIN_COLOR = "#47d5a6";
+
+/**
+ * Sync-budget bonus glyph: a Req-blue diamond with a white "B" inside
+ * and a green influence-style gain cap above. Signals "budget temporarily
+ * boosted until next sync".
+ */
+export function IconBudgetBoost({ size = "1em" }: IconProps) {
+  const F = 16;
+  return (
+    <svg
+      viewBox={`0 0 ${F} ${F}`}
+      width={size}
+      height={size}
+      style={{ display: "inline-block", verticalAlign: "middle", overflow: "visible" }}
+    >
+      <rect
+        x="3.5"
+        y="3.5"
+        width="9"
+        height="9"
+        rx="1.5"
+        fill="none"
+        stroke="#ade2ff"
+        strokeWidth="1.3"
+        transform="rotate(45 8 8)"
+      />
+      <text
+        x="8"
+        y="11"
+        textAnchor="middle"
+        fontSize="8"
+        fontWeight="800"
+        fill="#dcf2ff"
+        style={{ fontFamily: "inherit" }}
+      >
+        B
+      </text>
+      <path d={influenceGainCapPath(F)} fill={INFLUENCE_GAIN_COLOR} />
+    </svg>
+  );
+}
+
 // ── Faction icons (game-icons.net, CC BY 3.0, 512×512) ─────────────────
 
 // riposte — Lorc (Corporate: thrust/defense emblem)
@@ -256,7 +303,6 @@ export function IconInfluence({
   const p = FACTION_PATHS[faction];
   if (!p) return null;
   const isGain = mode === "gain";
-  const capColor = isGain ? "#47d5a6" : "#d94a4a";
   const F = 20;
   return (
     <svg
@@ -273,9 +319,9 @@ export function IconInfluence({
         <path d={p} fill={color} fillOpacity="0.85" />
       </svg>
       {isGain ? (
-        <path d={`M1 0 L${F / 2} -5 L${F - 1} 0 Z`} fill={capColor} />
+        <path d={influenceGainCapPath(F)} fill={INFLUENCE_GAIN_COLOR} />
       ) : (
-        <path d={`M1 ${F} L${F / 2} ${F + 5} L${F - 1} ${F} Z`} fill={capColor} />
+        <path d={`M1 ${F} L${F / 2} ${F + 5} L${F - 1} ${F} Z`} fill="#d94a4a" />
       )}
     </svg>
   );
@@ -402,6 +448,12 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
     color: "#d45b5b",
     name: "Progress",
     desc: "Dock job progress toward sync target.",
+  },
+  U: {
+    comp: IconBudgetBoost,
+    color: "#ade2ff",
+    name: "Budget Boost",
+    desc: "Temporarily increases your deck budget until the next sync.",
   },
 };
 

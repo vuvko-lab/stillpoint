@@ -29,7 +29,6 @@ function splitOnArrow(parts: GlyphPart[]): {
 
 interface RightPanelProps {
   state: GameState;
-  overhead: number;
   canBuy: boolean;
   onOpenMarket: () => void;
   onDock: () => void;
@@ -38,7 +37,6 @@ interface RightPanelProps {
 
 export function RightPanel({
   state: s,
-  overhead,
   canBuy,
   onOpenMarket,
   onDock,
@@ -57,48 +55,6 @@ export function RightPanel({
         overflowY: "auto",
       }}
     >
-      <Tip
-        block
-        tip={`Deck budget is ${s.deckBudget} REQ/sync. Your deck currently costs ${overhead} REQ/sync. Overbudget amount is paid from Money at each sync; if you can't pay, lose Corporate influence.`}
-      >
-        <div
-          style={{
-            width: "100%",
-            padding: "8px 10px",
-            background: C.bg1,
-            borderRadius: 6,
-            border: `1px solid ${C.bd}`,
-            display: "flex",
-            flexDirection: "column",
-            gap: 3,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>DECK BUDGET</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-              <Diamond value={s.deckBudget} size={18} />
-              <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.muted }}> / SYNC</span>
-            </span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>CURRENT COST</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-              <Diamond value={overhead} size={18} bg={overhead > s.deckBudget ? C.err0 : undefined} />
-              <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.muted }}> / SYNC</span>
-            </span>
-          </div>
-          {(() => {
-            const delta = s.deckBudget - overhead;
-            return (
-              <div style={{ fontSize: fs("sm"), fontWeight: 700, color: delta >= 0 ? C.ok1 : C.err1, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 3 }}>
-                {delta >= 0
-                  ? <>Under budget: <Diamond value={delta} size={16} /></>
-                  : <>Over budget: <Diamond value={-delta} size={16} bg={C.err0} /></>}
-              </div>
-            );
-          })()}
-        </div>
-      </Tip>
       <Tip
         block
         tip={`Strikes: ${s.strikes}/3. Miss a dock job deadline or can't pay overhead with 0 Corp influence = strike. 3 strikes = fired.`}

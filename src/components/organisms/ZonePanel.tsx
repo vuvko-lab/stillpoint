@@ -16,6 +16,7 @@ import { InfTrack } from "../molecules/InfTrack";
 import { SlotPopoverBody } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
+import { DeckBudget } from "../molecules/DeckBudget";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
@@ -433,6 +434,11 @@ export function ZonePanel({
                 </Tip>
               );
             })
+          )}
+          {zone.id === "corp" && (
+            <div style={{ marginTop: 6 }}>
+              <DeckBudget state={state} />
+            </div>
           )}
         </div>
       </div>

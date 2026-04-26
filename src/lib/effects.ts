@@ -103,7 +103,7 @@ export const addEnergy = (n: number): Effect => ({
 
 export const addSyncBudget = (n: number): Effect => ({
   fn: (s) => ({ ...s, syncBudgetBonus: s.syncBudgetBonus + n }),
-  glyph: ["+", n.toString(), " budget"],
+  glyph: qty("U", n),
   tip: `+${n} sync budget`,
 });
 

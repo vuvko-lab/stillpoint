@@ -18,6 +18,7 @@ import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
+import { DeckBudget } from "../molecules/DeckBudget";
 import { Tip } from "../atoms/Tip";
 import { ZONE_ICONS } from "../atoms/icons";
 import { fs } from "../../lib/fs";
@@ -295,25 +296,28 @@ export function MapBoard({
                 ))}
               </div>
             ) : (
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {getZoneSlots(state, zone).map((sl, i) => (
-                  <SlotNode
-                    key={i}
-                    zone={zone}
-                    slot={sl}
-                    slotIdx={i}
-                    tutTarget={
-                      !!tutHighlight &&
-                      tutHighlight.zoneId === zone.id &&
-                      tutHighlight.slotIdx === i
-                    }
-                    state={state}
-                    sel={sel}
-                    zoneColor={zc}
-                    onPlace={onPlace}
-                  />
-                ))}
-              </div>
+              <>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {getZoneSlots(state, zone).map((sl, i) => (
+                    <SlotNode
+                      key={i}
+                      zone={zone}
+                      slot={sl}
+                      slotIdx={i}
+                      tutTarget={
+                        !!tutHighlight &&
+                        tutHighlight.zoneId === zone.id &&
+                        tutHighlight.slotIdx === i
+                      }
+                      state={state}
+                      sel={sel}
+                      zoneColor={zc}
+                      onPlace={onPlace}
+                    />
+                  ))}
+                </div>
+                {zone.id === "corp" && <DeckBudget state={state} />}
+              </>
             )}
           </div>
         );

@@ -52,7 +52,7 @@ export interface SyncShopDef {
 // ── Glyphs ─────────────────────────────────────────────────────────────
 // Tokens rendered inside card/slot dispatch and log descriptions.
 
-export const ActionKeySchema = z.enum(["D", "X", "Y", "Z", "B", "W", "A", "V"]);
+export const ActionKeySchema = z.enum(["D", "X", "Y", "Z", "B", "W", "A", "V", "U"]);
 export type ActionKey = z.infer<typeof ActionKeySchema>;
 
 /** Two-char faction-influence codes — gain (`+`) or spend (`-`). */

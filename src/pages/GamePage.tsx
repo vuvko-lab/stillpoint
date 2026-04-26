@@ -10,7 +10,6 @@
  */
 
 import { lazy, Suspense } from "react";
-import { calcOH } from "../lib/deck";
 import { useGameStore } from "../stores/game-store";
 import { useUIStore } from "../stores/ui-store";
 import { useSettingsStore, usePalette } from "../stores/settings-store";
@@ -83,7 +82,6 @@ export default function GamePage() {
   const flow = useAppFlow();
 
   const C = usePalette();
-  const overhead = calcOH(s);
   const canBuy = s.phase === "spending";
   const gameOver = s.strikes >= 3 || (!s.cycleCapLifted && s.cycle > 30);
   const showPromotion = s.phase === "sync" && s.cycle === 30 && !s.cycleCapLifted;
@@ -172,7 +170,6 @@ export default function GamePage() {
 
           <BoardArea
             state={s}
-            overhead={overhead}
             canBuy={canBuy}
             resetVersion={resetVersion}
             zoneColors={zoneColors}
