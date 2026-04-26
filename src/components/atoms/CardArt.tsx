@@ -53,15 +53,18 @@ interface CardArtProps {
 export function CardArt({ card, palette, zoneColors }: CardArtProps) {
   const seed = hashSeed(card.id);
   const rng = seededRand(seed);
-  const primaryZone = card.zones[0] ?? "market";
+  // Cards without listed zones (rare; tutorial/fallback) borrow the
+  // workshop palette purely for art tinting — they remain undispatchable.
+  const artZones = card.zones.length > 0 ? card.zones : ["shop"];
+  const primaryZone = artZones[0];
   const W = ART_W;
   const H = ART_H;
 
   const zc = zoneColors[primaryZone] ?? "#888";
-  const zc2 = zoneColors[card.zones[1]] ?? zc;
-  const zc3 = zoneColors[card.zones[2]] ?? zc2;
-  const zoneCol = (i: number) => zoneColors[card.zones[i % card.zones.length]] ?? zc;
-  const useRadial = card.zones.length >= 4;
+  const zc2 = zoneColors[artZones[1]] ?? zc;
+  const zc3 = zoneColors[artZones[2]] ?? zc2;
+  const zoneCol = (i: number) => zoneColors[artZones[i % artZones.length]] ?? zc;
+  const useRadial = artZones.length >= 4;
 
   const oh = Math.max(1, card.rc || 1);
   const isCrew = card.type === "CREW";
@@ -94,7 +97,7 @@ export function CardArt({ card, palette, zoneColors }: CardArtProps) {
           ? { x1: "100%", y1: "100%", x2: "0%", y2: "0%" }
           : { x1: "0%", y1: "100%", x2: "100%", y2: "0%" };
 
-  const zones = card.zones;
+  const zones = artZones;
   const gradStops: ReactNode[] = [];
   const radialDefs: ReactNode[] = [];
   const radialRects: ReactNode[] = [];

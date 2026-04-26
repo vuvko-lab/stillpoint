@@ -144,11 +144,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
     ? "Permanent. Returns to your hand at the start of every cycle."
     : "Opportunity. After dispatch or log, goes to the discard pile.";
 
-  // Docks accepts every card regardless of listed zones.
-  const zoneIds = card.zones.includes("docks")
-    ? card.zones
-    : [...card.zones, "docks"];
-  const zoneRecords = zoneIds
+  const zoneRecords = card.zones
     .map((id) => ZONES.find((z) => z.id === id))
     .filter((z): z is NonNullable<typeof z> => !!z);
 

@@ -66,8 +66,11 @@ export function CardComp({
 }: CardCompProps) {
   const C = usePalette();
   const isCrew = card.type === "CREW";
-  const zones = [...card.zones];
-  if (!zones.includes("docks")) zones.push("docks");
+  // Icon strip shows only declared zones (none for unplaceable cards).
+  const zones = card.zones;
+  // Tint/color borrows the workshop palette for zoneless cards so the
+  // generated art still has a hue. Placement is still gated by `zones`.
+  const tintZone = zones[0] ?? "shop";
   const [hov, setHov] = useState(false);
 
   // Build zone colors with defaults for any missing zones
@@ -76,7 +79,7 @@ export function CardComp({
     return { ...DEFAULT_ZONE_COLORS, ...zoneColorsProp };
   }, [zoneColorsProp]);
 
-  const primaryZc = zoneColors[card.zones[0]] ?? zoneColors.market ?? DEFAULT_ZONE_COLORS.market;
+  const primaryZc = zoneColors[tintZone] ?? zoneColors.shop ?? DEFAULT_ZONE_COLORS.shop;
   const shopColor = zoneColors.shop ?? DEFAULT_ZONE_COLORS.shop;
   const docksColor = zoneColors.docks ?? DEFAULT_ZONE_COLORS.docks;
 
@@ -178,7 +181,7 @@ export function CardComp({
               padding: "8px 10px 12px",
               background: isCrew
                 ? `linear-gradient(to bottom, ${shopColor}cc 0%, ${shopColor}88 40%, ${shopColor}44 70%, transparent 100%)`
-                : `linear-gradient(to bottom, ${C.bg}f0 0%, ${C.bg}cc 60%, ${C.bg}88 85%, transparent 100%)`,
+                : "transparent",
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "space-between",
@@ -214,7 +217,6 @@ export function CardComp({
                 alignItems: "center",
                 gap: 3,
                 padding: "4px 0 4px 5px",
-                background: `linear-gradient(to right, ${C.bg}88, transparent)`,
               }}
             >
               {zones.map((z) => {
@@ -254,7 +256,6 @@ export function CardComp({
                   alignItems: "center",
                   gap: 4,
                   padding: "2px 8px 0 2px",
-                  background: `linear-gradient(to bottom, ${C.bg}77, transparent 90%)`,
                   flexWrap: "wrap",
                 }}
               >
@@ -273,18 +274,19 @@ export function CardComp({
                 >
                   {isCrew ? "★ CREW" : "OPP"}
                 </span>
-                {isCrew && card.title && (
-                  <span
-                    style={{
-                      fontSize: fs("xs"),
-                      color: C.dim,
-                      textShadow: `0 1px 4px ${C.bg}, 0 0 8px ${C.bg}`,
-                    }}
-                  >
-                    {card.title}
-                  </span>
-                )}
               </div>
+              {isCrew && card.title && (
+                <div
+                  style={{
+                    fontSize: fs("xs"),
+                    color: C.pri3,
+                    textShadow: `0 1px 2px ${C.bg}, 0 0 6px ${C.bg}cc`,
+                    padding: "2px 8px 0 2px",
+                  }}
+                >
+                  {card.title}
+                </div>
+              )}
               <div style={{ flex: 1 }} />
             </div>
           </div>

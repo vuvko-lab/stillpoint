@@ -106,7 +106,7 @@ export function SlotNode({
   const locked =
     state.cycle === 0 && (zone.type === "faction" || zone.id === "docks");
   const canAccess =
-    !locked && !eventLocked && !!sel && (zone.id === "docks" || sel.zones.includes(zone.id));
+    !locked && !eventLocked && !!sel && sel.zones.includes(zone.id);
   const workshopBlocked = zone.id === "shop" && !!sel && sel.type !== "CREW";
   const ok =
     canAccess &&

@@ -351,7 +351,7 @@ export function placeCard(
     return t;
   }
 
-  if (zoneId !== "docks" && !card.zones.includes(zoneId)) return t;
+  if (!card.zones.includes(zoneId)) return t;
   if (zoneId === "shop" && card.type !== "CREW") return t;
   const sk = `${zoneId}:${slotIdx}`;
   if (t.usedSlots[sk]) return t;
