@@ -183,6 +183,7 @@ export function MapBoard({
         return (
           <div
             key={zone.id}
+            data-tutorial-id={`zone-${zone.id}`}
             style={{
               position: "absolute",
               left: `${pos.x}%`,

@@ -304,6 +304,21 @@ export const addToDiscard = (card: Card): Effect => ({
   tip: `Gain ${card.name} (to discard)`,
 });
 
+/**
+ * Push a fresh copy of `card` onto the front of the market row so the
+ * player can hire / buy it next sync. Used by faction "recruit" cards
+ * that surface a crew prospect rather than gain it directly.
+ */
+export const addToMarket = (card: Card): Effect => ({
+  fn: (s) => {
+    const newId = `${card.id}_${Date.now()}`;
+    const fresh: Card = { ...card, id: newId };
+    return { ...s, market: [fresh, ...s.market] };
+  },
+  glyph: ["+ ", card.name, " → market"] as GlyphPart[],
+  tip: `Add ${card.name} to the top of the market row`,
+});
+
 export const modifySyncTarget = (delta: number): Effect => ({
   fn: (s) => ({ ...s, syncJobTarget: Math.max(1, s.syncJobTarget + delta) }),
   glyph: delta >= 0
@@ -538,6 +553,37 @@ export const comboByDraw = (
         : "If no card was drawn this turn";
   return {
     fn: (s) => applyCombo(s.drawnThisCycle, mode, reward, s),
+    glyph,
+    tip: `${tipPrefix}: ${reward.tip}`,
+  };
+};
+
+/**
+ * Combo by current influence: scale reward by the player's current influence
+ * with `key` (e.g. `s.corpInf`). Independent of `s.placed`, so it triggers
+ * on the *standing* influence at dispatch time.
+ */
+export const comboByInf = (
+  key: InfluenceKey,
+  mode: "each" | "any" | "none",
+  reward: Effect,
+): Effect => {
+  const faction = INF_FACTION[key];
+  const glyph: GlyphPart[] = [
+    COMBO_GLYPH[mode],
+    " ",
+    [`${faction}+` as const],
+    " ",
+    ...reward.glyph,
+  ];
+  const tipPrefix =
+    mode === "each"
+      ? `For each ${INF_LONG[key]} influence`
+      : mode === "any"
+        ? `If any ${INF_LONG[key]} influence`
+        : `If no ${INF_LONG[key]} influence`;
+  return {
+    fn: (s) => applyCombo(s[key], mode, reward, s),
     glyph,
     tip: `${tipPrefix}: ${reward.tip}`,
   };

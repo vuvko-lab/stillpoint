@@ -15,7 +15,7 @@ export const GATED_SLOT_REQUIREMENTS = {
 
 // ── Player Resources ───────────────────────────────────────────────────────
 export const STARTING_RESOURCES = {
-  story: { scrap: 1, parts: 0, tech: 0, credits: 0 },
+  story: { scrap: 1, parts: 0, tech: 0, credits: 1 },
   survival: { scrap: 0, parts: 0, tech: 0, credits: 0 },
 };
 

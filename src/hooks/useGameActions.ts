@@ -137,11 +137,28 @@ export function useGameActions(): GameActions {
   const doPlace = useCallback(
     (zoneId: string, slotIdx: number) => {
       if (narrative) return;
-      if (
-        tutHighlight &&
-        (zoneId !== tutHighlight.zoneId || slotIdx !== tutHighlight.slotIdx)
-      )
-        return;
+      // Tutorial gating: accept the click only if the target matches the
+      // active highlight. Two flavors:
+      //   1) zoneId+slotIdx pair on the highlight (legacy single-slot)
+      //   2) slotTargetId list on the highlight (multi-slot)
+      // When neither is set, the highlight is informational and we let
+      // the click through unrestricted.
+      if (tutHighlight) {
+        const slotKey = `slot-${zoneId}-${slotIdx}`;
+        const slotIds = tutHighlight.slotTargetId
+          ? Array.isArray(tutHighlight.slotTargetId)
+            ? tutHighlight.slotTargetId
+            : [tutHighlight.slotTargetId]
+          : null;
+        const slotConstraint =
+          tutHighlight.zoneId !== undefined && tutHighlight.slotIdx !== undefined;
+        if (slotIds) {
+          if (!slotIds.includes(slotKey)) return;
+        } else if (slotConstraint) {
+          if (zoneId !== tutHighlight.zoneId || slotIdx !== tutHighlight.slotIdx)
+            return;
+        }
+      }
 
       // Capture source position at click time (before any timeout)
       const slotEl = document.querySelector(
@@ -181,7 +198,10 @@ export function useGameActions(): GameActions {
   );
 
   const doLog = useCallback(() => {
-    if (cardAnim || narrative || tutHighlight) return;
+    if (cardAnim || narrative) return;
+    // Tutorial gating: a highlight that explicitly targets log-btn means
+    // "click this" — don't reject the click. Other targets still block.
+    if (tutHighlight && tutHighlight.targetId !== "log-btn") return;
     const sourceRect =
       document.querySelector('[data-testid="log-btn"]')?.getBoundingClientRect() ??
       null;

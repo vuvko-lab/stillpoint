@@ -219,6 +219,15 @@ export function selectSyncEvents(s: GameState): {
   state: GameState;
   debug: { roll: number; budget: number; totalCost: number; maxEvents: number };
 } {
+  // Tutorial: skip event draws on the closing tutorial sync so the
+  // walkthrough isn't disrupted by random locks/surcharges.
+  if (s.tutStep < 99) {
+    return {
+      events: [],
+      state: s,
+      debug: { roll: 0, budget: 0, totalCost: 0, maxEvents: 0 },
+    };
+  }
   const roll =
     SURVIVAL_CONFIG.eventBudgetRollMin +
     Math.floor(

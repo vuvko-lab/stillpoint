@@ -45,6 +45,18 @@ const energyBoost: Effect = {
   tip: "+1 max Energy",
 };
 
+const HAND_SIZE_CAP = 8;
+
+/** Reward effect that permanently raises the hand-size draw target. */
+const handSizeBoost: Effect = {
+  fn: (s) => ({
+    ...s,
+    handSize: Math.min(HAND_SIZE_CAP, s.handSize + 1),
+  }),
+  glyph: ["+1 hand"],
+  tip: "+1 hand size",
+};
+
 /** Effect builder: register a lasting-reward flag on `activeSyncRewards`. */
 function installLastingFlag(flagId: string, glyph: GlyphPart[], tip: string): Effect {
   return {
@@ -99,6 +111,13 @@ export const SYNC_REWARDS: SyncReward[] = [
     desc: "+1 max Energy permanently.",
     glyph: energyBoost.glyph,
     effect: energyBoost,
+  },
+  {
+    id: "hand_size_1",
+    name: "Roster Expansion",
+    desc: "+1 hand size permanently.",
+    glyph: handSizeBoost.glyph,
+    effect: handSizeBoost,
   },
   {
     id: "lasting_corp_connect",

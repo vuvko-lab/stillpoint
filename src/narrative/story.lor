@@ -20,12 +20,13 @@ character corporate_relay_alt
   name: "CORPORATE RELAY"
   color: "#d75a5a"
 
+character email
+  name: "EMAIL · CORPORATE RELAY"
+  color: "#d7ac61"
+
 function title(text)
-function tut_intro_accept()
-function tut_dispatch_select_voss()
+function advance_tut(n)
 function arm_voss_spotlight()
-function tut_voss_done_continue()
-function tut_sync_complete()
 
 beat survival_intro
   title("Assignment Briefing")
@@ -39,49 +40,59 @@ beat survival_intro
     Great. Let's get to work.
       -> .
 
-beat tut_intro
-  title("Transfer Orders")
-  chen: A woman in a worn maintenance jumpsuit meets you at the airlock. She doesn't smile, but there's something steady in the way she looks at you.
-  chen: "You're the new station manager. I'm Chen, maintenance lead. Welcome to DS-4 Stillpoint."
-  chen: She gestures at the dim corridor. "Your corporate permissions are still being configured in the system, so faction channels are locked for now. Don't worry about that yet."
-  chen: "The next supply sync is coming up. We have one cycle to get ready — review the station, see what we're working with. I'll walk you through it."
+beat tut_email_welcome
+  title("Welcome to a new chapter!")
+  email: "From — Chuck Harrinson, Progressive Development Department."
+  email: "Subject — Welcome to a new chapter!"
+  email: "From the Management of Progressive Development Department I want to congratulate you on the promotion to a new station!"
+  email: "The Helene Moon was once a frontier mission to colonise Titan. So this is a big step into not only the corporate ladder, but also the history of mankind!"
+  email: "Your post is ready for your first day of work. But I encourage you to meet your coworkers earlier for smoother socialization and team spirit!"
+  email: "Here in Wayland Logistics we value the timetable above all else. Please get comfortable with your software before the next SYNC evaluation."
   choice
-    Lead the way.
-      tut_intro_accept()
+    Better get started.
+      advance_tut(1)
       -> .
 
-beat tut_dispatch
-  title("Dispatch")
-  chen: "This is the dispatch phase. You've got your hand — crew and opportunity cards. Each card can be sent to a zone slot on the board. That's one action."
-  chen: She taps the board display. "Faction zones are locked until your permissions come through. But the Workshop, Market, and Connections are open."
-  chen: A stocky man in grease-stained overalls leans in through the doorway.
-  voss: "Voss, chief mechanic. Nothing urgent on the docks right now. I could head to the Workshop — turn some of this scrap into usable parts."
+beat tut_chen_voss_greet
+  title("Meet the Crew")
+  chen: A middle-aged woman in an orange-olive jumpsuit, black short hair, a tablet on her belt — Chen, station foreman.
+  chen: "You're an early bird, Mr. New Manager. The automated systems should already work with your corporate identity card, but some of the credentials are still in transit."
+  chen: "We should start with a welcoming tour, showing you those old tunnels and machines. And of course, meet our Chief Mechanic."
+  voss: A sturdy man in his forties — greying hair, the same orange-olive jumpsuit, a red mechanic's chevron on the right arm.
+  voss: "Those corporates only send anyone here when they want them out of sight. Greetings, and my condolences for your new status."
   choice
-    Dispatch Voss to the Workshop.
-      tut_dispatch_select_voss()
-      arm_voss_spotlight()
+    Let's continue the tour.
+      advance_tut(3)
       -> .
 
-beat tut_voss_done
-  title("Workshop Report")
-  voss: Voss wipes his hands on a rag and reports back.
-  voss: "Ran 1 Scrap through the fabricator. Got 1 Part out of it — that's the Workshop slot. But I know these machines. Always manage to pull a spare Part from somewhere."
-  voss: He taps his temple. "That's my dispatch bonus: +1 Part, on top of whatever the slot gives. Keep that in mind when you're deciding who goes where."
-  voss: "You've still got actions left this cycle. Dispatch more cards, or hit LOG when you're ready to wrap up."
+beat tut_chen_voss_planning
+  title("Planning Session")
+  chen: "We have several interns working here from time to time. Some of them are showing potential — I've marked them on your tablet. Don't bother to remember their names. They will be gone from here in a few cycles."
+  chen: "The planning session is at the next station cycle. We have time to plan a few tasks before that."
   choice
-    Got it. Let me continue.
-      tut_voss_done_continue()
+    Got it. Show me the controls.
+      advance_tut(7)
       -> .
 
-beat tut_sync
-  title("Supply Sync")
-  chen: The station hums as the docking clamps engage. Through the viewport, you can see the supply shuttle latching onto the ring — automated, efficient, impersonal.
-  chen: "First sync delivery," Chen says, checking her datapad. "Supplies restocked. Corporate's watching now. From here on, every five cycles they'll audit us."
-  chen: "Dock jobs need to be done on time. Overhead needs to be paid. Miss either, and we get a strike. Three strikes..." She doesn't finish the sentence.
-  chen: "You're cleared for all station zones now. Factions, docks, everything. Let's get to work."
+beat tut_email_targets
+  title("Updates on your obligations")
+  email: "From — Chuck Harrinson, Progressive Development Department."
+  email: "Subject — Updates on your obligations."
+  email: "Hello, manager of DS-4 Stillpoint of the Progressive Development Department."
+  email: "I hope you've already met your coworkers and got accustomed to the new position. Because here I am, sending the targets for your next quarter."
+  email: "Carefully plan your time to meet them until the next SYNC phase, in five standard cycles."
   choice
-    Time to prove ourselves.
-      tut_sync_complete()
+    Look at the report.
+      advance_tut(17)
+      -> .
+
+beat tut_voss_post_sync
+  title("Docked for Repairs")
+  voss: "Already seen those targets? They clearly want you to fail."
+  voss: "The ship is already docked for repairs — I will be at my station if you need me."
+  choice
+    Let's see the dock zone.
+      advance_tut(19)
       -> .
 
 beat sync1_pass

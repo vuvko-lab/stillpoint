@@ -41,6 +41,10 @@ export function useAppFlow(): AppFlow {
 
   const start = useCallback(
     (mode: GameMode) => {
+      // Wipe any stale autosave for this mode so a fresh "New Game"
+      // can never inherit a half-corrupted state (e.g. one written by
+      // an older build of the tutorial flow).
+      import("../lib/save-load").then(({ clearSave }) => clearSave(mode));
       resetGame(mode);
       resetUI();
       resetNarrativeSeen();
@@ -54,6 +58,12 @@ export function useAppFlow(): AppFlow {
   const startSurvival = useCallback(() => start("survival"), [start]);
 
   const doFullRestart = useCallback(() => {
+    // "Reset Tutorial" button: wipe story save (and survival, for parity)
+    // so the menu re-renders without a stale Continue button.
+    import("../lib/save-load").then(({ clearSave }) => {
+      clearSave("story");
+      clearSave("survival");
+    });
     resetGame("story");
     resetUI();
     resetNarrativeSeen();

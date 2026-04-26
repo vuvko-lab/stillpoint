@@ -19,6 +19,7 @@ export function LoggedRow({ logged }: LoggedRowProps) {
   if (logged.length === 0) return null;
   return (
     <div
+      data-tutorial-id="logged-row"
       style={{
         display: "flex",
         gap: 6,

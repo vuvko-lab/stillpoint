@@ -70,6 +70,7 @@ export function DispatchConfirm({
   return (
     <div
       data-testid="dispatch-modal"
+      data-tutorial-id="dispatch-confirm-panel"
       data-dispatch-card={pending.card.id}
       style={{
         position: "fixed",

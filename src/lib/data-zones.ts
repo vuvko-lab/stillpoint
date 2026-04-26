@@ -186,6 +186,11 @@ export const ZONES: Zone[] = [
         cost: guard(hasScrap(3), payScrap(3), { gateLabel: "3 S" }),
         reward: addParts(4),
       }),
+      newSlot({
+        name: "Design",
+        cost: guard(hasParts(3), payParts(3), { gateLabel: "3 P" }),
+        reward: addTech(2),
+      }),
     ],
   },
   {

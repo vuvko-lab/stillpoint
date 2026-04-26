@@ -20,10 +20,9 @@ export function buildNarrativeUiEffects(
       setTimeout(
         () =>
           ui.setTutHighlight({
+            targetId: "card-voss",
             cardId: "voss",
-            zoneId: "shop",
-            slotIdx: 0,
-            text: "Select Voss from your hand, then click the Workshop slot to dispatch him.",
+            text: "Select Voss from your hand, then click the Bargain Bin slot.",
           }),
         400,
       );

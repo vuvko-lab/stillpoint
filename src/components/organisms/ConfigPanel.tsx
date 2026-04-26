@@ -5,7 +5,7 @@
  * setters are passed in so the component doesn't touch stores directly.
  */
 
-import { PRESET_LABELS, PRESETS } from "../../lib/colors";
+// import { PRESET_LABELS, PRESETS } from "../../lib/colors";
 import type {
   HexColor,
   PaletteConfig,
@@ -41,21 +41,21 @@ interface ConfigPanelProps {
   onChangeMusicPauseOnFocusLost: (v: boolean) => void;
 }
 
-type CustomBase = { surface: HexColor; accent: HexColor; text: HexColor };
+// type CustomBase = { surface: HexColor; accent: HexColor; text: HexColor };
 
-function currentCustomBase(config: PaletteConfig): CustomBase {
-  if (config.type === "custom") {
-    return { surface: config.surface, accent: config.accent, text: config.text };
-  }
-  const p = PRESETS[config.name];
-  return { surface: p.bg, accent: p.pri, text: p.pri5 };
-}
+// function currentCustomBase(config: PaletteConfig): CustomBase {
+//   if (config.type === "custom") {
+//     return { surface: config.surface, accent: config.accent, text: config.text };
+//   }
+//   const p = PRESETS[config.name];
+//   return { surface: p.bg, accent: p.pri, text: p.pri5 };
+// }
 
-const PANEL_ANIM_OPTIONS: readonly [PanelAnim, string][] = [
-  ["slide", "Slide"],
-  ["faderise", "Fade & Rise"],
-  ["curtain", "Curtain"],
-];
+// const PANEL_ANIM_OPTIONS: readonly [PanelAnim, string][] = [
+//   ["slide", "Slide"],
+//   ["faderise", "Fade & Rise"],
+//   ["curtain", "Curtain"],
+// ];
 
 const NARRATIVE_SPEED_OPTIONS: readonly [NarrativeSpeed, string][] = [
   ["slow", "Slow"],
@@ -69,7 +69,7 @@ export function ConfigPanel({
   narrativeSpeed,
   fontFamily,
   fontSize,
-  paletteConfig,
+  // paletteConfig,
   musicVolume,
   musicMuted,
   musicPauseOnFocusLost,
@@ -77,25 +77,25 @@ export function ConfigPanel({
   onRestart,
   onChangeFontFamily,
   onChangeFontSize,
-  onChangePanelAnim,
+  // onChangePanelAnim,
   onChangeNarrativeSpeed,
-  onChangePalettePreset,
-  onChangePaletteCustom,
+  // onChangePalettePreset,
+  // onChangePaletteCustom,
   onChangeMusicVolume,
   onChangeMusicMuted,
   onChangeMusicPauseOnFocusLost,
 }: ConfigPanelProps) {
   const C = usePalette();
-  const base = currentCustomBase(paletteConfig);
-  const paletteRows: readonly [keyof CustomBase, string][] = [
-    ["surface", "Surface"],
-    ["accent", "Accent"],
-    ["text", "Text"],
-  ];
-  const setBaseField = (k: keyof CustomBase, v: HexColor) => {
-    const next = { ...base, [k]: v };
-    onChangePaletteCustom(next.surface, next.accent, next.text);
-  };
+  // const base = currentCustomBase(paletteConfig);
+  // const paletteRows: readonly [keyof CustomBase, string][] = [
+  //   ["surface", "Surface"],
+  //   ["accent", "Accent"],
+  //   ["text", "Text"],
+  // ];
+  // const setBaseField = (k: keyof CustomBase, v: HexColor) => {
+  //   const next = { ...base, [k]: v };
+  //   onChangePaletteCustom(next.surface, next.accent, next.text);
+  // };
 
   return (
     <>

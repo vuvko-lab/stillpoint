@@ -124,6 +124,7 @@ export function CardComp({
     <Tip tip={<CardTooltip card={card} zoneColors={zoneColors} />} wide style={{ flexShrink: 0 }}>
       <div
         data-testid={`card-${card.id}`}
+        data-tutorial-id={`card-${card.id}`}
         data-card-selected={selected ? "true" : "false"}
         role={interactive ? "button" : undefined}
         tabIndex={interactive ? 0 : -1}

@@ -326,6 +326,7 @@ export function loadGame(mode: GameMode): GameState | null {
     cycle: saved.cycle,
     phase: saved.phase,
     tutStep: saved.tutStep,
+    tutorialDeckTop: [],
     scrap: saved.scrap, parts: saved.parts, tech: saved.tech,
     credits: saved.credits, req: saved.req,
     corpInf: saved.corpInf, localInf: saved.localInf, explorerInf: saved.explorerInf,

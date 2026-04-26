@@ -13,15 +13,38 @@ export type BoardView = "map" | "list";
 export type CardAnim = "" | "deal" | "dispatch" | "log" | "discard";
 
 /**
- * Scripted tutorial spotlight. `cardId` restricts which hand card may be
- * selected; `zoneId`/`slotIdx` restrict which slot accepts the dispatch;
- * `text` is shown in the tutorial banner.
+ * Scripted tutorial spotlight.
+ *
+ * `targetId` matches a `data-tutorial-id` attribute on a DOM node — the
+ * banner reads its bounding rect and renders a 4-rect dim cutout with
+ * an adjacent caption pill. Optional `cardId` / `zoneId` / `slotIdx`
+ * additionally arm the existing card-pulse glow + slot-glow so the
+ * spotlight reads visually even when the player can scroll the panel
+ * the target lives in.
+ *
+ * `requireClick`: when set, the banner advances `tutStep` only after
+ * the user clicks the spotlight or its "Got it" button. When unset,
+ * the step is expected to advance via game state (e.g. dispatch, log).
  */
 export interface TutHighlight {
-  cardId?: string;
-  zoneId: string;
-  slotIdx: number;
+  targetId: string;
   text: string;
+  cardId?: string;
+  zoneId?: string;
+  slotIdx?: number;
+  /**
+   * When `cardId` is set and the player has selected that card, the
+   * spotlight retargets to this DOM id (typically a `slot-<zone>-<idx>`).
+   * Lets two-step "pick card → click slot" prompts route the focus
+   * automatically without authoring two separate tutSteps.
+   *
+   * Pass multiple ids when several slots are valid targets — the banner
+   * renders an animated glow on each rather than a single dim cutout.
+   */
+  slotTargetId?: string | string[];
+  requireClick?: boolean;
+  /** Optional follow-up tutStep value when the banner advances itself. */
+  advanceTo?: number;
 }
 
 interface UIStore {

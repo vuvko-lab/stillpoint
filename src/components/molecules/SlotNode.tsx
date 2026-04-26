@@ -267,6 +267,7 @@ export function SlotNode({
     <Tip tip={popover} wide>
       <div
         data-testid={`slot-${zone.id}-${slotIdx}`}
+        data-tutorial-id={`slot-${zone.id}-${slotIdx}`}
         data-slot-occupied={occupied ? "true" : "false"}
         data-slot-ok={ok ? "true" : "false"}
         role="button"

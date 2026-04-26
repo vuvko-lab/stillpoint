@@ -63,7 +63,7 @@ export function HandArea({
   const remaining = s.energy - s.used;
 
   return (
-    <div style={rootStyle}>
+    <div style={rootStyle} data-tutorial-id="hand-zone">
       {s.phase === "dispatch" && (
         <>
           <div
@@ -230,6 +230,7 @@ export function HandArea({
             >
               <button
                 data-testid="log-btn"
+                data-tutorial-id="log-btn"
                 onClick={onLog}
                 style={{
                   padding: "8px 16px",
@@ -255,6 +256,7 @@ export function HandArea({
             <Tip tip="End this cycle. Discard placed and logged cards. Advance to next cycle.">
               <button
                 data-testid="end-btn"
+                data-tutorial-id="end-btn"
                 onClick={onEnd}
                 style={{
                   padding: "8px 12px",

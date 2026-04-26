@@ -24,6 +24,49 @@ import {
 } from "./effects";
 import type { Card } from "./types";
 
+// ── Hireable crew prospects ────────────────────────────────────────────────
+// Not part of the starter roster. Surfaced via faction "recruit" OPP cards
+// (see data-market.ts) which push these onto the market row. When the player
+// pays Req to buy one, it lands in discard; drawPhase then promotes any
+// CREW-typed card found in discard into `t.crew` so it joins the rotation
+// on the next cycle.
+
+export const auditorMarsh: Card = newCard({
+  id: "crew_auditor",
+  type: "CREW",
+  name: "Auditor Marsh",
+  title: "Compliance Officer",
+  zones: ["corp", "connect", "market", "docks"],
+  rc: 5,
+  accent: C.warn1,
+  dispatch: addMoney(1),
+  log: pipe(addInf("corpInf", 1), addReq(1)),
+});
+
+export const forewomanRieke: Card = newCard({
+  id: "crew_foreman",
+  type: "CREW",
+  name: "Forewoman Rieke",
+  title: "Habitat Foreman",
+  zones: ["local", "shop", "market", "docks"],
+  rc: 5,
+  accent: C.ok1,
+  dispatch: addScrap(1),
+  log: pipe(addInf("localInf", 1), addReq(1)),
+});
+
+export const scoutTavi: Card = newCard({
+  id: "crew_scout",
+  type: "CREW",
+  name: "Scout Tavi",
+  title: "Field Scout",
+  zones: ["explore", "connect", "shop", "docks"],
+  rc: 5,
+  accent: C.info1,
+  dispatch: draw(1),
+  log: pipe(addInf("explorerInf", 1), addReq(1)),
+});
+
 /** Permanent crew roster — always in hand at start of each cycle. */
 export const CREW: Card[] = [
   newCard({

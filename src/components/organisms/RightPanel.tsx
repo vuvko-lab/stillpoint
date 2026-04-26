@@ -5,11 +5,9 @@
  * the parent through callback props.
  */
 
-import { INFLUENCE_CAP } from "../../lib/game-config";
 import { SUPPLY_REQ_DEF } from "../../lib/game-data";
 import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
-import { SpBtn } from "../molecules/SpBtn";
 import { MarketCardEntry } from "./MarketCardEntry";
 import { fs } from "../../lib/fs";
 
@@ -25,13 +23,12 @@ export function RightPanel({
   state: s,
   canBuy,
   onOpenMarket,
-  onDock,
-  onFaction,
 }: RightPanelProps) {
   const C = usePalette();
 
   return (
     <div
+      data-tutorial-id="market-panel"
       style={{
         position: "absolute",
         top: 0,

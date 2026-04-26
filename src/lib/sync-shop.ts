@@ -7,20 +7,16 @@
  */
 
 import {
-  addMoney,
   addParts,
-  addScrap,
+  addProgress,
+  addSyncBudget,
   draw,
-  guard,
   hasInf,
   hasMoney,
   hasTech,
-  hasScrap,
   payTech,
-  payScrap,
   spendInf,
 } from "./effects";
-import { newSlot } from "./card-builder";
 import { SUPPLY_REQ_DEF, createFactionSupportCard } from "./data-sync-cards";
 import type { Card, GlyphPart, Slot, StateFn, SyncShopDef } from "./types";
 
@@ -118,60 +114,121 @@ const shop_reserve_supply: SyncShopDef = {
 
 // ── Card upgrades ──────────────────────────────────────────────────────────
 
-const shop_upgrade_corp: SyncShopDef = {
-  id: "shop_upgrade_corp",
+// Faction-influence upgrades: each faction has a fixed bonus (corp = +2 sync
+// budget, local = +1 draw, explorer = +1 dock progress) and the player picks
+// whether to staple it onto the chosen card's DISP or LOG side.
+
+const shop_upgrade_corp_disp: SyncShopDef = {
+  id: "shop_upgrade_corp_disp",
   kind: "upgrade",
-  title: "Corp Mastery",
+  title: "Corp Mastery — DISP",
   costLabel: "3 Corp inf",
-  rewardLabel: "chosen card LOG +M1",
+  rewardLabel: "chosen card DISP +2 budget",
   costGlyph: [["corp-", 3]],
-  rewardGlyph: ["+", ["M"]],
+  rewardGlyph: ["+", ["U", 2]],
   maxPerSync: 0,
   check: hasInf("corpInf", 3),
   pay: spendInf("corpInf", 3).fn,
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    logFn: compose(card.logFn, addMoney(1).fn),
-    logE: [...(card.logE ?? []), " +", ["M"]] as GlyphPart[],
+    dispatchFn: compose(card.dispatchFn, addSyncBudget(2).fn),
+    disp: [...card.disp, " +", ["U", 2]] as GlyphPart[],
   }),
 };
 
-const shop_upgrade_local: SyncShopDef = {
-  id: "shop_upgrade_local",
+const shop_upgrade_corp_log: SyncShopDef = {
+  id: "shop_upgrade_corp_log",
   kind: "upgrade",
-  title: "Local Network",
+  title: "Corp Mastery — LOG",
+  costLabel: "3 Corp inf",
+  rewardLabel: "chosen card LOG +2 budget",
+  costGlyph: [["corp-", 3]],
+  rewardGlyph: ["+", ["U", 2]],
+  maxPerSync: 0,
+  check: hasInf("corpInf", 3),
+  pay: spendInf("corpInf", 3).fn,
+  targetable: () => true,
+  applyToCard: (card: Card): Card => ({
+    ...card,
+    logFn: compose(card.logFn, addSyncBudget(2).fn),
+    logE: [...(card.logE ?? []), " +", ["U", 2]] as GlyphPart[],
+  }),
+};
+
+const shop_upgrade_local_disp: SyncShopDef = {
+  id: "shop_upgrade_local_disp",
+  kind: "upgrade",
+  title: "Local Network — DISP",
   costLabel: "3 Local inf",
-  rewardLabel: "chosen card LOG +S1",
+  rewardLabel: "chosen card DISP +draw 1",
   costGlyph: [["local-", 3]],
-  rewardGlyph: ["+", ["S"]],
+  rewardGlyph: ["+", ["D"]],
   maxPerSync: 0,
   check: hasInf("localInf", 3),
   pay: spendInf("localInf", 3).fn,
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    logFn: compose(card.logFn, addScrap(1).fn),
-    logE: [...(card.logE ?? []), " +", ["S"]] as GlyphPart[],
+    dispatchFn: compose(card.dispatchFn, draw(1).fn),
+    disp: [...card.disp, " +", ["D"]] as GlyphPart[],
   }),
 };
 
-const shop_upgrade_explorer: SyncShopDef = {
-  id: "shop_upgrade_explorer",
+const shop_upgrade_local_log: SyncShopDef = {
+  id: "shop_upgrade_local_log",
   kind: "upgrade",
-  title: "Explorer Insight",
-  costLabel: "2 Explorer inf",
-  rewardLabel: "chosen card DISP +draw 1",
-  costGlyph: [["explore-", 2]],
+  title: "Local Network — LOG",
+  costLabel: "3 Local inf",
+  rewardLabel: "chosen card LOG +draw 1",
+  costGlyph: [["local-", 3]],
   rewardGlyph: ["+", ["D"]],
+  maxPerSync: 0,
+  check: hasInf("localInf", 3),
+  pay: spendInf("localInf", 3).fn,
+  targetable: () => true,
+  applyToCard: (card: Card): Card => ({
+    ...card,
+    logFn: compose(card.logFn, draw(1).fn),
+    logE: [...(card.logE ?? []), " +", ["D"]] as GlyphPart[],
+  }),
+};
+
+const shop_upgrade_explorer_disp: SyncShopDef = {
+  id: "shop_upgrade_explorer_disp",
+  kind: "upgrade",
+  title: "Explorer Insight — DISP",
+  costLabel: "2 Explorer inf",
+  rewardLabel: "chosen card DISP +1 progress",
+  costGlyph: [["explore-", 2]],
+  rewardGlyph: ["+", ["V"]],
   maxPerSync: 0,
   check: hasInf("explorerInf", 2),
   pay: spendInf("explorerInf", 2).fn,
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    dispatchFn: compose(card.dispatchFn, draw(1).fn),
-    disp: [...card.disp, " +", ["D"]] as GlyphPart[],
+    dispatchFn: compose(card.dispatchFn, addProgress(1).fn),
+    disp: [...card.disp, " +", ["V"]] as GlyphPart[],
+  }),
+};
+
+const shop_upgrade_explorer_log: SyncShopDef = {
+  id: "shop_upgrade_explorer_log",
+  kind: "upgrade",
+  title: "Explorer Insight — LOG",
+  costLabel: "2 Explorer inf",
+  rewardLabel: "chosen card LOG +1 progress",
+  costGlyph: [["explore-", 2]],
+  rewardGlyph: ["+", ["V"]],
+  maxPerSync: 0,
+  check: hasInf("explorerInf", 2),
+  pay: spendInf("explorerInf", 2).fn,
+  targetable: () => true,
+  applyToCard: (card: Card): Card => ({
+    ...card,
+    logFn: compose(card.logFn, addProgress(1).fn),
+    logE: [...(card.logE ?? []), " +", ["V"]] as GlyphPart[],
   }),
 };
 
@@ -196,44 +253,48 @@ const shop_upgrade_tech: SyncShopDef = {
 
 // ── Board upgrades ─────────────────────────────────────────────────────────
 
+// Zone-wide progress bonuses. These don't add new slots — they're presence
+// markers checked in `placeCard` after a slot's normal reward fires, and
+// grant +1 dock job progress on every dispatch into the listed zone.
+// Bonuses apply to slots that don't exist yet at purchase time too (future
+// dock jobs, board-upgrade slots), since the check is by `zoneId`.
+
 const shop_board_workshop: SyncShopDef = {
   id: "shop_board_workshop",
   kind: "board",
-  title: "Workshop Expansion",
+  title: "Workshop Pipeline",
   costLabel: "4 Tech",
-  rewardLabel: "2nd Fabricate slot",
+  rewardLabel: "+1 progress on every Workshop dispatch",
   costGlyph: [["T", 4]],
-  rewardGlyph: ["+ Fabricate slot"],
+  rewardGlyph: ["+", ["V"], " Workshop"],
   maxPerSync: 1,
   check: (s) => s.tech >= 4 && !s.boardUpgradeIds.includes("shop_board_workshop"),
   pay: payTech(4).fn,
   boardZoneId: "shop",
-  makeBoardSlot: (): Slot =>
-    newSlot({
-      name: "Fabricate",
-      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "S3" }),
-      reward: addParts(4),
-    }),
 };
 
 const shop_board_market: SyncShopDef = {
-  id: "shop_board_market",
+  id: "shop_board_dock",
   kind: "board",
-  title: "Market Booth",
+  title: "Dock Tooling",
   costLabel: "3 Tech",
-  rewardLabel: "Bulk Supply slot",
+  rewardLabel: "+1 progress on every Dock dispatch (current + future jobs)",
   costGlyph: [["T", 3]],
-  rewardGlyph: ["+ Bulk Supply slot"],
+  rewardGlyph: ["+", ["V"], " Docks"],
   maxPerSync: 1,
-  check: (s) => s.tech >= 3 && !s.boardUpgradeIds.includes("shop_board_market"),
+  check: (s) => s.tech >= 3 && !s.boardUpgradeIds.includes("shop_board_dock"),
   pay: payTech(3).fn,
-  boardZoneId: "market",
-  makeBoardSlot: (): Slot =>
-    newSlot({
-      name: "Bulk Supply",
-      cost: guard(hasScrap(3), payScrap(3), { gateLabel: "S3" }),
-      reward: addMoney(3),
-    }),
+  boardZoneId: "docks",
+};
+
+/**
+ * Zones that grant +1 dock job progress on every successful dispatch when
+ * the corresponding board upgrade has been purchased. Read by `placeCard`
+ * after the slot's normal reward fires.
+ */
+export const ZONE_PROGRESS_BONUS: Record<string, string> = {
+  shop_board_workshop: "shop",
+  shop_board_dock: "docks",
 };
 
 // ── Exports ────────────────────────────────────────────────────────────────
@@ -244,9 +305,12 @@ export const SYNC_SHOP: SyncShopDef[] = [
   shop_local_support,
   shop_explorer_support,
   shop_reserve_supply,
-  shop_upgrade_corp,
-  shop_upgrade_local,
-  shop_upgrade_explorer,
+  shop_upgrade_corp_disp,
+  shop_upgrade_corp_log,
+  shop_upgrade_local_disp,
+  shop_upgrade_local_log,
+  shop_upgrade_explorer_disp,
+  shop_upgrade_explorer_log,
   shop_upgrade_tech,
   shop_board_workshop,
   shop_board_market,
@@ -255,6 +319,10 @@ export const SYNC_SHOP: SyncShopDef[] = [
 /** Return extra board slots injected by purchased board upgrades for a given zone. */
 export function getBoardUpgradeSlots(boardUpgradeIds: string[], zoneId: string): Slot[] {
   return SYNC_SHOP.filter(
-    (item) => item.kind === "board" && item.boardZoneId === zoneId && boardUpgradeIds.includes(item.id),
+    (item) =>
+      item.kind === "board" &&
+      item.boardZoneId === zoneId &&
+      boardUpgradeIds.includes(item.id) &&
+      !!item.makeBoardSlot,
   ).map((item) => item.makeBoardSlot!());
 }

@@ -15,6 +15,7 @@ import { useUIStore } from "../stores/ui-store";
 import { useSettingsStore, usePalette } from "../stores/settings-store";
 import { useGameActions } from "../hooks/useGameActions";
 import { useNarrative } from "../hooks/useNarrative";
+import { useTutorial } from "../hooks/useTutorial";
 import { useMusic } from "../hooks/useMusic";
 import { useAppFlow } from "../hooks/useAppFlow";
 import { useGameAutoSave } from "../hooks/useGameAutoSave";
@@ -76,6 +77,7 @@ export default function GamePage() {
   useMusic(screen);
   const actions = useGameActions();
   const { onChoice: onNarrativeChoice } = useNarrative();
+  useTutorial();
   const flow = useAppFlow();
 
   const C = usePalette();

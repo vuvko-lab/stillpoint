@@ -191,6 +191,7 @@ export function HeaderBar({
           tip={`${remaining} dispatch energy remaining this cycle out of ${s.energy} total.`}
         >
           <span
+            data-tutorial-id="header-energy"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -204,10 +205,15 @@ export function HeaderBar({
             {remaining}/{s.energy}
           </span>
         </Tip>
-        <ResourceChip code="S" value={s.scrap} testId="res-scrap" />
-        <ResourceChip code="P" value={s.parts} testId="res-parts" />
-        <ResourceChip code="T" value={s.tech} testId="res-tech" />
-        <ResourceChip code="M" value={s.credits} testId="res-money" />
+        <span
+          data-tutorial-id="header-resources"
+          style={{ display: "inline-flex", alignItems: "center", gap: 10 }}
+        >
+          <ResourceChip code="S" value={s.scrap} testId="res-scrap" />
+          <ResourceChip code="P" value={s.parts} testId="res-parts" />
+          <ResourceChip code="T" value={s.tech} testId="res-tech" />
+          <ResourceChip code="M" value={s.credits} testId="res-money" />
+        </span>
         <StrikesIndicator strikes={s.strikes} />
       </div>
       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>

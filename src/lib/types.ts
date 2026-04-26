@@ -205,6 +205,20 @@ export interface GameState {
   /** Incremented only by draw() effect; reset at start of dispatch phase. */
   drawnThisCycle: number;
   pendingDispatch: PendingDispatch[];
+  /**
+   * Tutorial: card ids to deal first from the deck. `drawN` splices these
+   * out before pulling from the shuffle. Consumed entries pop off as they
+   * are drawn. Empty for survival mode.
+   *
+   * Tutorial step ladder (story mode):
+   *   0  intro_email · 1 hand_drawn · 2 crew_intro · 3 dispatch_volunteer
+   *   4  energy_intro · 5 resources_intro · 6 voss_intro · 7 dispatch_voss
+   *   8  chen_intro · 9 dispatch_chen · 10 chen_optional · 11 energy_zero
+   *   12 log_intro · 13 logged_zone · 14 spend_intro · 15 end_turn
+   *   16 sync_email · 17 sync_review/effects/supply/targets walkthrough
+   *   18 sync_done_voss · 19 dock_intro · 99 complete
+   */
+  tutorialDeckTop: string[];
   /** Events applied at the most recent sync — shown read-only on SyncScreen. */
   appliedSyncEvents: AppliedSyncEvent[];
   syncNumber: number;

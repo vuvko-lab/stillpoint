@@ -1,7 +1,7 @@
 {
   "name": "ds4-stillpoint",
   "private": true,
-  "version": "0.3.4",
+  "version": "0.5.0",
   "type": "module",
   "description": "DS-4 STILLPOINT — solo deck-building + worker placement card game for Gamedev.js Jam 2026",
   "scripts": {

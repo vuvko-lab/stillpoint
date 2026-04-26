@@ -13,7 +13,8 @@ import {
   CREW, OPP, MKT, ZONES,
   newSupplyReq,
 } from "./game-data";
-import { SYNC_SHOP, getBoardUpgradeSlots } from "./sync-shop";
+import { SYNC_SHOP, ZONE_PROGRESS_BONUS, getBoardUpgradeSlots } from "./sync-shop";
+import { addProgress } from "./effects";
 import {
   getSyncReward,
   pickSyncRewardOffers,
@@ -22,6 +23,7 @@ import {
   syncRewardPickCount,
 } from "./sync-rewards";
 import { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
+import { tutDebug } from "./tutorial-debug";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
 import { track } from "./analytics";
 import {
@@ -35,7 +37,7 @@ import {
   SURVIVAL_JOB_BUDGET_START,
   SURVIVAL_JOB_BUDGET_PER_SYNC,
 } from "./game-config";
-import { JOBS, SRV_JOB_POOL } from "./jobs";
+import { SRV_JOB_POOL } from "./jobs";
 import type {
   ActiveJob,
   Card,
@@ -56,18 +58,40 @@ export { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
   const isSurvival = mode === "survival";
+  // Story mode is now a tutorial-flavored survival run: cycle 0 is the
+  // scripted prep cycle (faction zones + docks locked via lockedSlots),
+  // cycles 1–5 are free play with `s_basic_repairs` as the active job,
+  // cycle 5 SYNC walks the player through the four tabs.
   const cycle = isSurvival ? 1 : 0;
 
-  const jobsDeck = isSurvival ? [] : [...JOBS].sort(() => Math.random() - 0.5);
+  // Story mode: don't draw from JOBS — survival pipeline (with a forced
+  // `s_basic_repairs` queued at the end of cycle 0) is what we want.
+  const jobsDeck = isSurvival ? [] : [];
 
   const startRes = STARTING_RESOURCES[mode];
   const shuffledMkt = [...MKT].sort(() => Math.random() - 0.5);
+
+  // Lock faction zones + docks during the tutorial prep cycle. Cleared
+  // when `endCycle` advances 0 → 1.
+  const lockedSlots: Record<string, string> = {};
+  if (!isSurvival) {
+    for (const zone of ZONES) {
+      if (zone.type !== "faction" && zone.id !== "docks") continue;
+      // Use the static slot count; the docks zone has no static slots,
+      // and a tutorial-cycle zone-level guard in `placeCard` blocks
+      // dispatches there regardless.
+      zone.slots.forEach((_, i) => {
+        lockedSlots[`${zone.id}:${i}`] = "Locked until next cycle";
+      });
+    }
+  }
 
   const state: GameState = {
     mode,
     cycle,
     phase: isSurvival ? "draw" : "tutorial",
     tutStep: isSurvival ? 99 : 0,
+    tutorialDeckTop: isSurvival ? [] : ["vol1"],
     collection: [...CREW, ...OPP].map((c) => ({ ...c })),
     crew: CREW.map((c) => ({ ...c })),
     deck: [...OPP].sort(() => Math.random() - 0.5),
@@ -99,7 +123,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     reserveBought: 0,
     reserveMax: RESERVE_MAX,
     usedSlots: {},
-    lockedSlots: {},
+    lockedSlots,
     drawnThisCycle: 0,
     pendingDispatch: [],
     appliedSyncEvents: [],
@@ -113,7 +137,7 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     zoneExtraCosts: {},
     freedSlotCosts: {},
     syncDebug: null,
-    survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : 0,
+    survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : SURVIVAL_JOB_BUDGET_START,
     deckBudget: DECK_OVERHEAD_BUDGET,
     cycleCapLifted: false,
     pendingSyncRewardOffers: [],
@@ -124,9 +148,44 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     log: [],
     sel: null,
   };
-  if (!isSurvival) return state;
-  const filled = fillSurvivalJobs(state, state.survivalJobBudgetBase);
-  return { ...filled, syncJobTarget: filled.activeJobs.length };
+  // Survival: greedily fill the first block.
+  // Story (tutorial): start with no active jobs and `syncJobTarget: 0`
+  // so the cycle-0 sync passes (no expectation of dock work in prep).
+  // The cycle-0 sync's job-draw will queue `s_basic_repairs` for the
+  // next block — the docks zone unlocks at cycle 0 → 1 and the player
+  // starts the actual work then.
+  if (isSurvival) {
+    const filled = fillSurvivalJobs(state, state.survivalJobBudgetBase);
+    return { ...filled, syncJobTarget: filled.activeJobs.length };
+  }
+  return { ...state, syncJobTarget: 0 };
+}
+
+/**
+ * Tutorial: advance `tutStep` based on a successful dispatch. Action
+ * steps are detected here; informational banner steps advance via the
+ * banner's "Got it" button (see `useTutorial`).
+ */
+export function advanceTutorialOnDispatch(
+  s: GameState,
+  cardId: string,
+  zoneId: string,
+): GameState {
+  if (s.tutStep >= 99) return s;
+  let next = s;
+  if (s.tutStep === 3 && cardId === "vol1") next = { ...s, tutStep: 4 };
+  else if (s.tutStep === 7 && cardId === "voss" && zoneId === "market") {
+    next = { ...s, tutStep: 9 };
+  } else if (s.tutStep === 9 && cardId === "chen") next = { ...s, tutStep: 10 };
+  if (next !== s) {
+    tutDebug("advanceTutorialOnDispatch", {
+      cardId,
+      zoneId,
+      from: s.tutStep,
+      to: next.tutStep,
+    });
+  }
+  return next;
 }
 
 /**
@@ -259,19 +318,23 @@ export function drawPhase(s: GameState): GameState {
   // Crew cards return to hand automatically — remove them from the discard
   // first so the reshuffle below doesn't pull them back into the deck.
   const crewIds = new Set(t.crew.map((c) => c.id));
+  // Promote any CREW-typed cards sitting in discard (e.g. just hired from
+  // the market) into the permanent roster before the discard filter runs.
+  const newCrew = t.discard.filter(
+    (c) => c.type === "CREW" && !crewIds.has(c.id),
+  );
+  if (newCrew.length > 0) {
+    t.crew = [...t.crew, ...newCrew];
+    for (const nc of newCrew) crewIds.add(nc.id);
+  }
   t.discard = t.discard.filter((c) => !crewIds.has(c.id));
   const cr = t.crew.map((c) => ({ ...c }));
   const n = t.handSize - cr.length;
-  const drawn: Card[] = [];
-  for (let i = 0; i < n; i++) {
-    if (!t.deck.length) {
-      t.deck = [...t.discard].sort(() => Math.random() - 0.5);
-      t.discard = [];
-    }
-    const next = t.deck.pop();
-    if (next) drawn.push(next);
-  }
-  t.hand = [...cr, ...drawn];
+  // Seed crew first, then delegate non-crew draws to `drawN` so the
+  // tutorial seed (`tutorialDeckTop`) can guarantee specific opening
+  // cards. `drawN` handles its own discard reshuffle (crew-aware).
+  t = { ...t, hand: cr };
+  t = drawN(t, n);
   t.used = 0;
   t.req = 0;
   t.placed = [];
@@ -302,8 +365,10 @@ export function placeCard(
   const card = t.hand[ci];
   const zone = ZONES.find((z) => z.id === zoneId);
   if (!zone) return t;
-  if (t.cycle === 0 && (zone.type === "faction" || zone.id === "docks"))
-    return t;
+  // Tutorial cycle-0: docks zone has no static slots, so the lockedSlots
+  // seed cannot cover dispatches there. Block the zone explicitly while
+  // the tutorial cycle is in progress.
+  if (t.cycle === 0 && t.tutStep < 99 && zone.id === "docks") return t;
 
   // Dispatch to any zone: skip zone restriction, slot cost, and slot reward; just gain faction influence
   if (card.dispatchToAnyZone) {
@@ -319,7 +384,7 @@ export function placeCard(
     t.log = [...t.log, `→ ${card.name} · ${zone.name}`];
     track({ kind: "dispatched", cycle: t.cycle, card: card.name, cardId: card.id, zone: zone.name, slot: "Any Zone" });
     // Tutorial: detect Voss → Workshop
-    if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
+    t = advanceTutorialOnDispatch(t, card.id, zoneId);
     // Apply non-optional dispatch effect inline
     if (!card.dispatchOptional) {
       t = card.dispatchFn(t);
@@ -365,6 +430,14 @@ export function placeCard(
   // slot's normal reward so they stack on top.
   t = runLastingRewardHooks(t, zoneId);
 
+  // Zone-wide board upgrades (Workshop Pipeline, Dock Tooling) grant +1
+  // dock progress on every dispatch into the listed zone.
+  for (const upgradeId of t.boardUpgradeIds) {
+    if (ZONE_PROGRESS_BONUS[upgradeId] === zoneId) {
+      t = addProgress(1).fn(t);
+    }
+  }
+
   if (zone.type === "faction" && zone.fk) {
     const key = zone.fk as InfluenceKey;
     t[key] = Math.min(INFLUENCE_CAP, t[key] + 1);
@@ -381,8 +454,7 @@ export function placeCard(
   t.sel = null;
   t.log = [...t.log, `→ ${card.name} · ${zone.name}: ${sl.name}`];
   track({ kind: "dispatched", cycle: t.cycle, card: card.name, cardId: card.id, zone: zone.name, slot: sl.name });
-  // Tutorial: detect Voss → Workshop
-  if (t.tutStep === 2 && card.id === "voss" && zoneId === "shop") t.tutStep = 3;
+  t = advanceTutorialOnDispatch(t, card.id, zoneId);
 
   // 1. Non-optional card dispatch fires inline before any deferred choices.
   if (!card.dispatchOptional) {
@@ -697,7 +769,11 @@ export function endCycle(s: GameState): GameState {
   t.usedSlots = {};
   t.pendingDispatch = [];
 
-  if (t.cycle > 0 && t.cycle % 5 === 0) {
+  // Tutorial: also fire a SYNC at the end of cycle 0 (the prep cycle).
+  // The cycle-0 sync has 0 job target and no event draw (gated in
+  // `selectSyncEvents`), so it's purely a guided tour through the tabs.
+  const isTutorialPrepSync = t.cycle === 0 && t.tutStep < 99;
+  if ((t.cycle > 0 && t.cycle % 5 === 0) || isTutorialPrepSync) {
     t.syncBudgetBonus = 0;
     t.syncShopPurchases = {};
     const { events, state: afterEvents, debug } = selectSyncEvents(t);
@@ -721,22 +797,38 @@ export function endCycle(s: GameState): GameState {
     // tab can show them. The audit on resolve still uses the OLD
     // syncJobTarget; the target is updated to match the new activeJobs
     // at resolve time.
-    if (t.mode === "survival") {
+    if (isTutorialPrepSync) {
+      // Tutorial prep sync: hardcode `s_basic_repairs` as the upcoming
+      // block's only job so the Targets tab matches the scripted copy.
+      const basic = SRV_JOB_POOL.find((j) => j.id === "s_basic_repairs");
+      if (basic && !t.activeJobs.some((j) => j.id === basic.id)) {
+        t = { ...t, activeJobs: [...t.activeJobs, { ...basic, progress: 0 }] };
+      }
+      // Park the step machine so `tut_email_targets` fires once the
+      // sync screen is visible.
+      if (t.tutStep < 16) t.tutStep = 16;
+    } else {
+      // Both story and survival now use the survival job pipeline; story
+      // mode just begins with a tutorial-shaped first block.
       t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
       const roll = Math.floor(Math.random() * 3) - 1;
       t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
-    } else {
-      t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
     }
     t.phase = "sync";
     return t;
   }
 
   t.req = 0;
+  const prevCycle = t.cycle;
   t.cycle++;
   t.phase = "draw";
-  if (t.mode !== "survival" && t.cycle > 0)
-    t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  // Tutorial: clear cycle-0 zone lockdowns when advancing 0 → 1, and
+  // park the step machine at 16 so the upcoming SYNC fires the
+  // `tut_email_targets` knot.
+  if (prevCycle === 0 && t.tutStep < 99) {
+    t.lockedSlots = {};
+    if (t.tutStep < 16) t.tutStep = 16;
+  }
   return t;
 }
 
@@ -763,12 +855,6 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.syncRewardsPicked = [];
   t.activeSyncRewards = [];
   t.lastBlockUnfinishedJobs = [];
-  if (t.mode !== "survival") {
-    t.syncJobTarget = Math.min(
-      SURVIVAL_CONFIG.jobTargetMax,
-      t.syncJobTarget + SURVIVAL_CONFIG.jobTargetEscalation,
-    );
-  }
 
   const oh = calcOH(t);
   const overBudget = Math.max(0, oh - t.deckBudget - t.syncBudgetBonus);
@@ -792,11 +878,9 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.syncNumber++;
   t.syncBudgetBase += SURVIVAL_CONFIG.eventBudgetPerSync;
   t.syncMaxEvents += SURVIVAL_CONFIG.eventMaxEventsPerSync;
-  if (t.mode === "survival") {
-    // Jobs were drawn at sync entry (in endCycle); just sync the target
-    // to whatever's now in activeJobs.
-    t = { ...t, syncJobTarget: t.activeJobs.length };
-  }
+  // Jobs were drawn at sync entry (in endCycle); sync the target to
+  // whatever's now in activeJobs (story + survival share this path).
+  t = { ...t, syncJobTarget: t.activeJobs.length };
   t.syncBudgetBonus = 0;
   t.syncShopPurchases = {};
   t.zoneExtraCosts = {};
@@ -812,10 +896,16 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
     if (card) t.market.push({ ...card });
   }
 
+  const prevCycleSync = t.cycle;
   t.cycle++;
   t.phase = "draw";
-  if (t.mode !== "survival" && t.cycle > 0)
-    t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  // Tutorial: clear cycle-0 lockdowns when leaving the prep cycle via
+  // the SYNC path, and nudge the step machine past the SYNC walkthrough
+  // so the post-sync Voss knot fires on the next `phase === "draw"` tick.
+  if (prevCycleSync === 0 && t.tutStep < 99) {
+    t.lockedSlots = {};
+  }
+  if (t.tutStep === 17) t.tutStep = 18;
   return t;
 }
 

@@ -129,6 +129,15 @@ export function useNarrative(opts: UseNarrativeOpts = {}): NarrativeActions {
     for (const t of NARRATIVE_TRIGGERS) {
       if (seenRef.current.has(t.knot)) continue;
       if (!t.trigger(state)) continue;
+      if (typeof window !== "undefined" && window.__TUTORIAL_DEBUG__) {
+        // eslint-disable-next-line no-console
+        console.log("[tut] trigger.fire", {
+          beat: t.knot,
+          tutStep: state.tutStep,
+          phase: state.phase,
+          cycle: state.cycle,
+        });
+      }
       seenRef.current.add(t.knot);
       fireBeat(t.knot);
       break;

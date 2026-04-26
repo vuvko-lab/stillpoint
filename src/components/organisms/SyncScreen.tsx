@@ -339,6 +339,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 data-testid={`sync-tab-${tab}`}
+                data-tutorial-id={`sync-tab-${tab}`}
                 data-active={active ? "true" : "false"}
                 style={{
                   flex: 1,
@@ -650,6 +651,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem,
                 onClick={next}
                 disabled={disabled}
                 data-testid="sync-next"
+                data-tutorial-id="sync-next-btn"
                 style={{
                   ...panelBtnStyle(disabled ? C.muted : C.pri, C),
                   padding: "8px 22px",

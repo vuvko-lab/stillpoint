@@ -6,6 +6,7 @@
  */
 
 import type { StateFn } from "../lib/types";
+import { tutDebug } from "../lib/tutorial-debug";
 
 type ApplyFn = (fn: StateFn) => void;
 type LorelineFn = (...args: unknown[]) => void;
@@ -14,29 +15,39 @@ export function buildNarrativeEffects(
   apply: ApplyFn,
 ): Record<string, LorelineFn> {
   return {
-    tut_intro_accept: () =>
-      apply((s) => ({
-        ...s,
-        tutStep: 1,
-        phase: "draw",
-        cycle: 0,
-        log: [...s.log, "◆ Tutorial: Cycle 0 — Preparation"],
-      })),
-
-    tut_dispatch_select_voss: () =>
-      apply((s) => ({
-        ...s,
-        tutStep: 2,
-        log: [...s.log, "◆ Select Voss, then click the Workshop slot."],
-      })),
-
-    tut_voss_done_continue: () => apply((s) => ({ ...s, tutStep: 4 })),
-
-    tut_sync_complete: () =>
-      apply((s) => ({
-        ...s,
-        tutStep: 99,
-        log: [...s.log, "◆ Tutorial complete. Full station access unlocked."],
-      })),
+    /**
+     * Set tutorial step to the given value. Loreline passes literals as
+     * `unknown`; coerce to number defensively.
+     */
+    advance_tut: (...args: unknown[]) => {
+      const n = Number(args[0]);
+      tutDebug("advance_tut.call", { rawArg: args[0], n });
+      if (!Number.isFinite(n)) return;
+      apply((s) => {
+        const next: typeof s = { ...s, tutStep: n };
+        tutDebug("advance_tut.apply", {
+          fromTutStep: s.tutStep,
+          toTutStep: n,
+          phase: s.phase,
+          cycle: s.cycle,
+          handLen: s.hand.length,
+        });
+        // Step 0→1: tutorial intro email accepted. Leave the prep phase
+        // and draw the first hand. Done unconditionally so the player
+        // never softlocks on phase==="tutorial" if the trigger fires
+        // out of order (e.g. continuing from a save written mid-beat).
+        if (n === 1) {
+          if (s.phase === "tutorial") {
+            next.phase = "draw";
+            next.cycle = 0;
+            next.log = [...s.log, "◆ Tutorial: Cycle 0 — Preparation"];
+          }
+        }
+        if (n === 99) {
+          next.log = [...s.log, "◆ Tutorial complete."];
+        }
+        return next;
+      });
+    },
   };
 }

@@ -5,7 +5,7 @@
  * complete a cycle through `jobs.ts` during module initialization.
  */
 
-import type { ActiveJob, GameState, Job } from "./types";
+import type { ActiveJob, Card, GameState, Job } from "./types";
 import { track } from "./analytics";
 
 function stripActive(j: ActiveJob): Job {
@@ -54,8 +54,33 @@ export function drawN(state: GameState, n = 1): GameState {
     deck: [...state.deck],
     hand: [...state.hand],
     discard: [...state.discard],
+    tutorialDeckTop: [...state.tutorialDeckTop],
   };
-  for (let i = 0; i < n; i++) {
+  let i = 0;
+  while (i < n) {
+    // Tutorial: pull seeded ids first, in declared order. If the next
+    // seeded id is present in the deck or discard, splice it out and
+    // place it into the hand. Skip ids that aren't currently available.
+    if (t.tutorialDeckTop.length) {
+      const wantId = t.tutorialDeckTop[0];
+      let idx = t.deck.findIndex((c) => c.id === wantId);
+      let pile: Card[] | null = null;
+      if (idx !== -1) pile = t.deck;
+      else {
+        idx = t.discard.findIndex((c) => c.id === wantId);
+        if (idx !== -1) pile = t.discard;
+      }
+      if (pile) {
+        const [card] = pile.splice(idx, 1);
+        t.hand.push(card);
+        t.tutorialDeckTop.shift();
+        i++;
+        continue;
+      }
+      // Id not currently available — drop it and fall through to a
+      // normal draw for this slot.
+      t.tutorialDeckTop.shift();
+    }
     if (!t.deck.length) {
       t.deck = t.discard
         .filter((c) => c.type !== "CREW")
@@ -64,6 +89,7 @@ export function drawN(state: GameState, n = 1): GameState {
     }
     const drawn = t.deck.pop();
     if (drawn) t.hand.push(drawn);
+    i++;
   }
   return t;
 }

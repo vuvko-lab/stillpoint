@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
+import { useGameStore } from "../../stores/game-store";
 import { fs } from "../../lib/fs";
 import { hasSave, getSaveInfo } from "../../lib/save-load";
 import ringsImg from "../../assets/images/rings.png";
@@ -105,10 +106,13 @@ export function MainMenu({ standalone, onStartStory, onStartSurvival, onFullRest
   const [survivalSave, setSurvivalSave] = useState<{ cycle: number; savedAt: number } | null>(null);
   const noise = DEFAULT_NOISE;
 
+  // Re-poll on every reset (Reset Tutorial wipes the save and bumps the
+  // version) so Continue buttons disappear without a remount.
+  const resetVersion = useGameStore((x) => x.resetVersion);
   useEffect(() => {
     setStorySave(hasSave("story") ? getSaveInfo("story") : null);
     setSurvivalSave(hasSave("survival") ? getSaveInfo("survival") : null);
-  }, []);
+  }, [resetVersion]);
 
   const closeMenu = () => {
     if (!standalone) {
