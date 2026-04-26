@@ -200,14 +200,15 @@ export const cycle = (): Effect => ({
 });
 
 /**
- * Cycle a market card: user chooses which market card to discard.
- * This is a marker effect that triggers runtime option generation in game-logic.
- * The actual options are created when the dispatch is triggered, not at card definition time.
+ * Cycle a potential opportunity: user chooses which market entry to
+ * discard. Marker effect; runtime options are generated in game-logic
+ * once the slot is triggered. The tip starts with "Cycle potential
+ * opportunity" so card-builder can detect it via substring match.
  */
 export const cycleMarket = (): Effect => ({
   fn: (s) => s, // Placeholder; real function is generated at dispatch time
   glyph: [["W"]],
-  tip: "Remove a card from Market, a new one will be placed",
+  tip: "Cycle potential opportunity: remove a card, a new one will be placed",
 });
 
 /** Free a used slot: player chooses which occupied slot to un-occupy. Marker effect. */

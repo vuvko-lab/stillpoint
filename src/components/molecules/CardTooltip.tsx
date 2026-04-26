@@ -225,7 +225,7 @@ export function CardTooltip({ card, zoneColors = {} }: Props) {
           <RenderGlyphs parts={card.disp} size={iconSize("md")} />
         </div>
         <div style={{ color: C.muted, marginTop: 3 }}>
-          Triggers when the card is placed onto a zone slot.
+          Triggers after the rewards from the zone slot.
         </div>
         <LegendList rows={dispLegend} />
       </Section>

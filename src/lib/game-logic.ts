@@ -381,8 +381,8 @@ export function placeCard(
       fn: (state: GameState) => cycleMarketCard(state, idx),
     }));
     const pending: PendingDispatch = {
-      card: { ...card, name: `${sl.name} (Market Cycle)` },
-      desc: [["W"], " ", "Select market card to refresh"] as GlyphPart[],
+      card: { ...card, name: `${sl.name} (Cycle Opportunity)` },
+      desc: [["W"], " ", "Select potential opportunity to refresh"] as GlyphPart[],
       options,
     };
     t.pendingDispatch = [...t.pendingDispatch, pending];

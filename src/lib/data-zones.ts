@@ -137,7 +137,7 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Bargain Bin",
         cost: guard(hasMoney(2), payMoney(2), { gateLabel: "2 M" }),
-        reward: pipe(addScrap(4)),
+        reward: pipe(addScrap(3)),
       }),
       newSlot({
         name: "Premium Stock",

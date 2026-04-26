@@ -1,6 +1,7 @@
 /**
- * Floating Map ⇄ List toggle anchored to the top-left of the board area.
- * Two buttons in a pill; the active side gets an accent tint.
+ * Inline Map ⇄ List toggle pill. Two buttons in a pill; the active
+ * side gets an accent tint. Designed to sit in a flex row alongside
+ * the other header buttons.
  */
 
 import { usePalette } from "../../stores/settings-store";
@@ -22,15 +23,10 @@ export function BoardViewToggle({ value, onChange }: BoardViewToggleProps) {
   return (
     <div
       style={{
-        position: "absolute",
-        top: 6,
-        left: 6,
-        zIndex: 10,
-        display: "flex",
+        display: "inline-flex",
         background: C.bg + "cc",
-        borderRadius: 6,
+        borderRadius: 5,
         border: `1px solid ${C.bd}55`,
-        backdropFilter: "blur(4px)",
         overflow: "hidden",
       }}
     >

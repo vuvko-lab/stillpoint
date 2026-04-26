@@ -64,7 +64,7 @@ export function RightPanel({
             letterSpacing: "0.06em",
           }}
         >
-          MARKET
+          POTENTIAL OPPORTUNITIES
         </span>
         {canBuy && (
           <button

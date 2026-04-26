@@ -73,9 +73,9 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
-              Market
+              Potential Opportunities
             </span>
-            <Tip tip="Requisition available this spending phase. Spend it to buy cards or upgrade.">
+            <Tip tip="Requisition available this spending phase. Spend it on potential opportunities.">
               <div
                 style={{
                   display: "flex",
@@ -114,7 +114,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
         <div style={{ overflowY: "auto", flex: 1 }}>
           {s.market.length === 0 ? (
             <div style={{ color: C.muted, fontSize: fs("base"), textAlign: "center", padding: 32 }}>
-              Market is empty
+              No potential opportunities
             </div>
           ) : (
             <div

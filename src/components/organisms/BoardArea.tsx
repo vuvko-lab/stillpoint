@@ -68,7 +68,17 @@ export function BoardArea({
           tutHighlight={tutHighlight}
         />
       ) : (
-        <>
+        // List view: keep the rightmost zone column out from under the
+        // absolute RightPanel overlay (220px wide).
+        <div
+          style={{
+            display: "flex",
+            gap: 6,
+            flex: 1,
+            minHeight: 0,
+            marginRight: 226,
+          }}
+        >
           {LIST_GROUPS.map((group, gi) => (
             <div
               key={gi}
@@ -98,7 +108,7 @@ export function BoardArea({
               })}
             </div>
           ))}
-        </>
+        </div>
       )}
 
       <RightPanel

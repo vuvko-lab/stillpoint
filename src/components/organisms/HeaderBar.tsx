@@ -11,7 +11,9 @@ import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { IconMenu, IconAction } from "../atoms/icons";
 import { ResourceChip } from "../molecules/ResourceChip";
+import { BoardViewToggle } from "../molecules/BoardViewToggle";
 import { StrikesIndicator } from "./StrikesIndicator";
+import { useUIStore } from "../../stores/ui-store";
 import { fs } from "../../lib/fs";
 
 interface HeaderBarProps {
@@ -31,6 +33,8 @@ export function HeaderBar({
 }: HeaderBarProps) {
   const C = usePalette();
   const [eventsOpen, setEventsOpen] = useState(false);
+  const boardView = useUIStore((x) => x.boardView);
+  const setBoardView = useUIStore((x) => x.setBoardView);
 
   const extraCostZones = Object.keys(s.zoneExtraCosts).map(
     (z) => `${z.toUpperCase()}: +${s.zoneExtraCosts[z].label}`,
@@ -236,6 +240,7 @@ export function HeaderBar({
         >
           ⚙ Config
         </button>
+        <BoardViewToggle value={boardView} onChange={setBoardView} />
       </div>
     </div>
   );

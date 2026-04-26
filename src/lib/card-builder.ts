@@ -121,7 +121,7 @@ export function newCard(input: NewCardInput): Card {
   } else {
     dispatchFn = dispatch.fn;
     disp = dispatch.glyph;
-    if (dispatch.tip === "Cycle market (choose 1 card to refresh)") {
+    if (dispatch.tip.startsWith("Cycle potential opportunity")) {
       cycleMarket = true;
       dispatchOptional = true;
     }
@@ -242,7 +242,7 @@ export function newSlot(input: NewSlotInput): Slot {
   const pay: StateFn = cost?.fn ?? identity;
   const costTxt: string | GlyphPart[] = cost ? cost.glyph : "Free";
   const costTip = cost?.tip ?? "";
-  const cycleMarket = reward.tip.includes("Cycle market");
+  const cycleMarket = reward.tip.includes("Cycle potential opportunity");
   const freeSlot = reward.tip.includes("Free a used slot");
   const unlockSlot = reward.tip.includes("Unlock a locked slot");
   const discardCard =

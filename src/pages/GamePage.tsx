@@ -35,7 +35,6 @@ const CreditsPanel = lazy(() =>
 const AboutPanel = lazy(() =>
   import("../components/organisms/AboutPanel").then((m) => ({ default: m.AboutPanel })),
 );
-import { BoardViewToggle } from "../components/molecules/BoardViewToggle";
 import { BoardArea } from "../components/organisms/BoardArea";
 import { LoggedRow } from "../components/molecules/LoggedRow";
 import { HandArea } from "../components/organisms/HandArea";
@@ -62,8 +61,6 @@ export default function GamePage() {
   const dispatchId = useUIStore((x) => x.dispatchId);
   const narrative = useUIStore((x) => x.narrative);
   const tutHighlight = useUIStore((x) => x.tutHighlight);
-  const boardView = useUIStore((x) => x.boardView);
-  const setBoardView = useUIStore((x) => x.setBoardView);
   const showConfig = useUIStore((x) => x.showConfig);
   const setShowConfig = useUIStore((x) => x.setShowConfig);
   const showMarket = useUIStore((x) => x.showMarket);
@@ -165,8 +162,6 @@ export default function GamePage() {
         <GameOverScreen terminated={s.strikes >= 3} onRestart={flow.doRestart} />
       ) : (
         <>
-          <BoardViewToggle value={boardView} onChange={setBoardView} />
-
           <BoardArea
             state={s}
             canBuy={canBuy}

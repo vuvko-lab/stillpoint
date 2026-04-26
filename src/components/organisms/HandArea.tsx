@@ -188,7 +188,7 @@ export function HandArea({
               tip={
                 s.phase === "dispatch"
                   ? `Req accumulated: ${s.req} from zone slots. Logging ${s.hand.length} cards would add +${potentialLogReq} Req.`
-                  : `Req available to spend: ${s.req} on new opportunity cards.`
+                  : `Req available to spend: ${s.req} on potential opportunities.`
               }
             >
               <div

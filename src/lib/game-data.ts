@@ -58,7 +58,7 @@ export const KEYWORDS: Record<string, Keyword> = {
   Req: {
     title: "Requisition (Req)",
     color: "#6b8cff",
-    desc: "Per-cycle currency earned from zone slots and logging. Spend on market cards, dock progress, or faction influence. Resets each cycle.",
+    desc: "Per-cycle currency earned from zone slots and logging. Spend on potential opportunities. Resets each cycle.",
   },
   Overhead: {
     title: "Overhead",

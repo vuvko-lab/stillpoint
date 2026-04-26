@@ -372,31 +372,31 @@ export const RESOURCE_ICONS: Record<string, IconEntry> = {
     comp: IconScrap,
     color: "#47d5a6",
     name: "Scrap",
-    desc: "Common salvage material. Gathered from locals and connections.",
+    desc: "Common salvage material.",
   },
   P: {
     comp: IconParts,
     color: "#4077d1",
     name: "Parts",
-    desc: "Refined components. Fabricated from Scrap at the Workshop.",
+    desc: "Refined components.",
   },
   T: {
     comp: IconTech,
     color: "#ade2ff",
     name: "Tech",
-    desc: "Rare advanced components. Source: Premium Stock, Explorers.",
+    desc: "Rare advanced components.",
   },
   M: {
     comp: IconCredits,
     color: "#d7ac61",
     name: "Credits",
-    desc: "Station currency. Earned from Corporate. Pays overhead at sync.",
+    desc: "Station currency.",
   },
   R: {
     comp: IconReq,
     color: "#ade2ff",
     name: "Requisition",
-    desc: "Per-cycle currency. Spend on market cards or dock progress.",
+    desc: "Per-cycle currency. Spend on potential opportunities.",
   },
 };
 
@@ -423,7 +423,7 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
     comp: IconDiscard,
     color: "#d94a4a",
     name: "Discard",
-    desc: "Discard a card from hand (your choice). Reshuffled into deck later.",
+    desc: "Discard a card from hand (your choice).",
   },
   B: {
     comp: IconBurnSelf,
@@ -434,8 +434,8 @@ export const ACTION_ICONS: Record<string, IconEntry> = {
   W: {
     comp: IconCycle,
     color: "#a86dd9",
-    name: "CycleMarket",
-    desc: "Remove a card from Market, a new one will be placed",
+    name: "Cycle Opportunity",
+    desc: "Remove a card from the Potential Opportunities, a new one will be placed.",
   },
   A: {
     comp: IconAction,
@@ -461,17 +461,17 @@ export const FACTION_META: Record<FactionKey, { color: string; name: string; des
   corp: {
     color: "#d7ac61",
     name: "Corporate",
-    desc: "Station administration. Controls money and contracts.",
+    desc: "Space logistics corporation. Your employer.",
   },
   local: {
     color: "#47d5a6",
     name: "Locals",
-    desc: "Community of workers. Scrap and social support.",
+    desc: "Local community of workers.",
   },
   explore: {
     color: "#a86dd9",
     name: "Explorers",
-    desc: "Science teams. Tech research and field data.",
+    desc: "Wanderers and science teams.",
   },
 };
 
