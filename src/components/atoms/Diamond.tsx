@@ -18,13 +18,24 @@ export function Diamond({
   value,
   size = 20,
   bg,
-  color = "#fff",
+  color,
 }: DiamondProps) {
   const C = usePalette();
   const BASE = 19;
-  const innerSize = size * 0.55;
+  const innerSize = size * 0.8;
   const fontSize = `calc(var(--fs-base) * ${(innerSize / BASE).toFixed(4)})`;
-  return (
+  const accent = bg ?? C.pri;
+  const textColor = color ?? accent;
+
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^-?\d+$/.test(value)
+        ? parseInt(value, 10)
+        : null;
+  const showOutside = numeric !== null && Math.abs(numeric) >= 10;
+
+  const shape = (
     <span
       style={{
         display: "inline-flex",
@@ -34,15 +45,42 @@ export function Diamond({
         height: size,
         fontSize,
         fontWeight: 700,
-        color,
-        background: bg ?? C.info0,
+        color: textColor,
+        background: "transparent",
+        border: `1.5px solid ${accent}`,
         transform: "rotate(45deg)",
         borderRadius: 3,
         lineHeight: 1,
         flexShrink: 0,
       }}
     >
-      <span style={{ transform: "rotate(-45deg)" }}>{value}</span>
+      {!showOutside && (
+        <span style={{ transform: "rotate(-45deg)" }}>{value}</span>
+      )}
+    </span>
+  );
+
+  if (!showOutside) return shape;
+
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 3,
+      }}
+    >
+      {shape}
+      <span
+        style={{
+          fontSize,
+          fontWeight: 700,
+          color: textColor,
+          lineHeight: 1,
+        }}
+      >
+        {numeric}
+      </span>
     </span>
   );
 }
