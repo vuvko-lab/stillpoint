@@ -102,7 +102,8 @@ export function newCard(input: NewCardInput): Card {
   let discardCard: boolean | undefined;
   let cycleCard: boolean | undefined;
   let burnCard: boolean | undefined;
-  let burnAfterPlay: boolean | undefined;
+  let burnOnDispatch: boolean | undefined;
+  let burnOnLog: boolean | undefined;
 
   if (isOptional(dispatch)) {
     dispatchOptional = true;
@@ -146,7 +147,7 @@ export function newCard(input: NewCardInput): Card {
       dispatchOptional = true;
     }
     if (dispatch.tip.includes("Burned after play")) {
-      burnAfterPlay = true;
+      burnOnDispatch = true;
     }
     if (dispatch.tip === "Can be dispatched to any zone. Gains only zone influence, no slot reward.") {
       dispatchToAnyZone = true;
@@ -158,7 +159,7 @@ export function newCard(input: NewCardInput): Card {
   const logIsPickOne = isLogPickOne(log);
   const logEffect: Effect | null = logIsPickOne ? null : (log as Effect);
   if (!logIsPickOne && (log as Effect).tip.includes("Burned after play")) {
-    burnAfterPlay = true;
+    burnOnLog = true;
   }
 
   const derivedLogE: GlyphPart[] | null = logIsPickOne
@@ -192,7 +193,8 @@ export function newCard(input: NewCardInput): Card {
   if (discardCard) card.discardCard = true;
   if (cycleCard) card.cycleCard = true;
   if (burnCard) card.burnCard = true;
-  if (burnAfterPlay) card.burnAfterPlay = true;
+  if (burnOnDispatch) card.burnOnDispatch = true;
+  if (burnOnLog) card.burnOnLog = true;
 
   if (logIsPickOne) {
     const lp = log as { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] };

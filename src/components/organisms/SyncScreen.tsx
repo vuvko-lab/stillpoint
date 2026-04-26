@@ -1,19 +1,26 @@
 /**
- * Full-screen sync audit overlay. Shows dock job performance preview,
- * overhead calculation, applied roguelike events, and a data-driven
- * shop with four categories: budget boosts, card additions, card upgrades
- * (player picks a target card), and permanent board upgrades.
+ * Full-screen sync audit wizard. Four tabs in a fixed sequence:
+ *
+ *   Review  — jobs done + budget summary + ways to deal with overhead
+ *             (spend credits via budget boost, acquire cards).
+ *   Effects — pick one permanent positive effect from the offer pool.
+ *   Supply  — card upgrades and board upgrades (sync-shop "upgrade"/"board").
+ *   Targets — upcoming dock jobs + rolled events for the next sync.
+ *
+ * The footer Next button advances tabs; the last tab's Next calls
+ * `onResolve()` to apply the audit and continue the cycle.
  */
 
 import { useMemo, useState } from "react";
 import { calcOH } from "../../lib/deck";
 import { SYNC_SHOP } from "../../lib/sync-shop";
+import { getSyncReward } from "../../lib/sync-rewards";
 import type { Card, GameState, SyncShopDef } from "../../lib/types";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
-import { SURVIVAL_CONFIG } from "../../lib/sync-events";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardNameLink } from "./CardNameLink";
+import { panelBtnStyle } from "./CardPickerPanel";
 import { PileOverlay } from "./PileOverlay";
 import { fs } from "../../lib/fs";
 
@@ -22,6 +29,7 @@ interface SyncScreenProps {
   onResolve: () => void;
   onTakeShopItem: (itemId: string, targetCardId?: string) => void;
   onRefundShopItem: (itemId: string) => void;
+  onPickSyncReward?: (rewardId: string) => void;
 }
 
 // ── Sub-components ─────────────────────────────────────────────────────────
@@ -173,12 +181,22 @@ function ShopRow({
 
 // ── Main component ─────────────────────────────────────────────────────────
 
-export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem }: SyncScreenProps) {
+type SyncTab = "review" | "effects" | "supply" | "targets";
+const TAB_ORDER: readonly SyncTab[] = ["review", "effects", "supply", "targets"];
+const TAB_LABEL: Record<SyncTab, string> = {
+  review: "Review",
+  effects: "Effects",
+  supply: "Supply",
+  targets: "Targets",
+};
+
+export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem, onPickSyncReward }: SyncScreenProps) {
   const C = usePalette();
   const zoneColors = useSettingsStore((x) => x.zoneColors);
   const [pendingUpgradeId, setPendingUpgradeId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<SyncTab>("review");
+  const [minimized, setMinimized] = useState(false);
 
-  const dockPassed = state.jobsCompletedThisBlock >= state.syncJobTarget;
   const oh = useMemo(() => calcOH(state), [state]);
   const effectiveBudget = state.deckBudget + state.syncBudgetBonus;
   const shortfall = Math.max(0, oh - effectiveBudget);
@@ -207,6 +225,52 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
     setPendingUpgradeId(null);
   }
 
+  if (minimized) {
+    return (
+      <div
+        style={{
+          position: "fixed",
+          top: 60,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 800,
+          background: C.bg1 + "f4",
+          border: `1px solid ${C.pri}55`,
+          borderRadius: 8,
+          backdropFilter: "blur(6px)",
+          padding: "6px 12px",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          boxShadow: `0 8px 24px ${C.bg}cc`,
+        }}
+      >
+        <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
+          SYNC · Cycle {state.cycle}
+        </span>
+        <span style={{ fontSize: fs("xs"), color: C.muted }}>
+          step {TAB_ORDER.indexOf(activeTab) + 1}/{TAB_ORDER.length}
+        </span>
+        <button
+          onClick={() => setMinimized(false)}
+          style={{
+            padding: "5px 12px",
+            borderRadius: 6,
+            background: C.bg2,
+            border: `1px solid ${C.pri}55`,
+            color: C.pri,
+            fontFamily: "inherit",
+            fontSize: fs("sm"),
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Expand
+        </button>
+      </div>
+    );
+  }
+
   return (
   <>
     <div
@@ -226,7 +290,7 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
       <div
         style={{
           background: C.bg1,
-          border: `1px solid ${C.pri}44`,
+          border: `1px solid ${C.bd}`,
           borderRadius: 12,
           maxWidth: 820,
           width: "100%",
@@ -237,44 +301,111 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
         {/* Header */}
         <div
           style={{
-            background: `linear-gradient(135deg, ${C.pri}22, ${C.bg}dd)`,
             padding: "10px 20px",
-            borderBottom: `1px solid ${C.pri}44`,
+            borderBottom: `1px solid ${C.bd}`,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 12,
           }}
         >
-          <div style={{ fontSize: fs("base"), fontWeight: 700, color: C.pri5 }}>
+          <div style={{ fontSize: fs("base"), fontWeight: 700, color: C.pri }}>
             SYNC AUDIT · Cycle {state.cycle} · Sync {state.syncNumber}
           </div>
+          <button
+            onClick={() => setMinimized(true)}
+            title="Minimise — peek at the board"
+            style={panelBtnStyle(C.muted, C)}
+          >
+            –
+          </button>
         </div>
 
-        {/* Two-column layout: left = status, right = shop */}
-        <div style={{ display: "flex", minHeight: 0 }}>
+        {/* Tab strip */}
+        <div
+          style={{
+            display: "flex",
+            borderBottom: `1px solid ${C.bd}33`,
+            background: C.bg2 + "55",
+          }}
+        >
+          {TAB_ORDER.map((tab) => {
+            const active = activeTab === tab;
+            const idx = TAB_ORDER.indexOf(tab);
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                data-testid={`sync-tab-${tab}`}
+                data-active={active ? "true" : "false"}
+                style={{
+                  flex: 1,
+                  padding: "10px 12px",
+                  background: active ? C.bg1 : "transparent",
+                  border: "none",
+                  borderBottom: active ? `2px solid ${C.pri}` : "2px solid transparent",
+                  color: active ? C.pri5 : C.muted,
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  fontSize: fs("sm"),
+                  fontWeight: 700,
+                  letterSpacing: "0.04em",
+                  transition: "all 0.15s",
+                }}
+              >
+                <span style={{ opacity: 0.6, marginRight: 6 }}>{idx + 1}</span>
+                {TAB_LABEL[tab]}
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Left column: dock + overhead + events */}
-          <div
-            style={{
-              width: 280,
-              flexShrink: 0,
-              borderRight: `1px solid ${C.pri}44`,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            {/* Dock + Overhead */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderBottom: `1px solid ${C.pri}44` }}>
-              <div style={{ padding: "12px 14px", borderRight: `1px solid ${C.pri}44` }}>
-                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 4 }}>DOCK JOBS</div>
-                <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri5, marginBottom: 2 }}>
-                  {state.jobsCompletedThisBlock}/{state.syncJobTarget}
-                </div>
-                {dockPassed ? (
-                  <div style={{ fontSize: fs("xs"), color: C.ok1 }}>✓ Pass · +{SURVIVAL_CONFIG.syncPassBonus}M</div>
-                ) : (
-                  <div style={{ fontSize: fs("xs"), color: C.err1 }}>⚠ Fail · STRIKE</div>
+        {/* Tab content */}
+        <div style={{ minHeight: 360, maxHeight: 520, overflowY: "auto", padding: "16px 20px" }}>
+
+        {/* ── REVIEW ─────────────────────────────────────── */}
+        {activeTab === "review" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {/* Two-up: jobs + overhead */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div style={{ background: C.bg2 + "55", borderRadius: 8, padding: "10px 12px" }}>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 6 }}>DOCK JOBS</div>
+                {(() => {
+                  const completedThisBlock = state.jobsCompletedThisBlock > 0
+                    ? state.jobsDiscard.slice(-state.jobsCompletedThisBlock)
+                    : [];
+                  // `lastBlockUnfinishedJobs` is the snapshot taken at
+                  // sync entry — it's the just-ended block's leftover
+                  // jobs, before next-block jobs get drawn into
+                  // `activeJobs`.
+                  const incomplete = state.lastBlockUnfinishedJobs ?? [];
+                  const rows: { name: string; ok: boolean }[] = [
+                    ...completedThisBlock.map((j) => ({ name: j.name, ok: true })),
+                    ...incomplete.map((j) => ({ name: j.name, ok: false })),
+                  ];
+                  if (rows.length === 0) {
+                    return <div style={{ fontSize: fs("xs"), color: C.muted, fontStyle: "italic" }}>No jobs assigned</div>;
+                  }
+                  return (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {rows.map((r, i) => (
+                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: fs("sm"), lineHeight: 1.1 }}>
+                          <span style={{ color: r.ok ? C.ok1 : C.err1, fontWeight: 800, width: 12, textAlign: "center" }}>
+                            {r.ok ? "✓" : "✗"}
+                          </span>
+                          <span style={{ color: C.pri5 }}>{r.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+                {state.jobsCompletedThisBlock < state.syncJobTarget && (
+                  <div style={{ fontSize: fs("xs"), color: C.err1, marginTop: 6 }}>⚠ STRIKE on continue</div>
                 )}
               </div>
-              <div style={{ padding: "12px 14px" }}>
-                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 4 }}>OVERHEAD</div>
+
+              <div style={{ background: C.bg2 + "55", borderRadius: 8, padding: "10px 12px" }}>
+                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, marginBottom: 6 }}>OVERHEAD</div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: fs("sm"), color: C.muted, marginBottom: 2 }}>
                   <span>Budget</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
@@ -298,12 +429,138 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
               </div>
             </div>
 
-            {/* Event log */}
-            <div style={{ padding: "12px 14px", flex: 1, overflowY: "auto" }}>
+            {/* Budget boost */}
+            <div>
+              <SectionLabel label="SPEND CREDITS · BUDGET BOOST" />
+              {budgetItems.map((item) => (
+                <ShopRow key={item.id} item={item} state={state} onBuy={handleShopBuy} />
+              ))}
+              <div style={{ fontSize: fs("xs"), color: C.dim, marginTop: 4 }}>
+                M1 → +1 budget for this audit. Refundable before continue.
+              </div>
+            </div>
+
+            {/* Card additions */}
+            <div>
+              <SectionLabel label="ACQUIRE CARDS" />
+              {cardItems.map((item) => (
+                <ShopRow key={item.id} item={item} state={state} onBuy={handleShopBuy} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── EFFECTS ────────────────────────────────────── */}
+        {activeTab === "effects" && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+              <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.06em" }}>
+                CHOOSE 1 REWARD
+              </span>
+              <span style={{ fontSize: fs("xs"), color: C.muted }}>
+                {state.syncRewardPicked
+                  ? "Locked in"
+                  : `${state.pendingSyncRewardOffers.length} option${state.pendingSyncRewardOffers.length === 1 ? "" : "s"}`}
+              </span>
+            </div>
+            {state.pendingSyncRewardOffers.length === 0 ? (
+              <div style={{ fontSize: fs("sm"), color: C.muted, fontStyle: "italic" }}>
+                No reward offers this sync.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                {state.pendingSyncRewardOffers.map((rid) => {
+                  const reward = getSyncReward(rid);
+                  if (!reward) return null;
+                  const isPicked = state.syncRewardPicked === rid;
+                  const dimmed = !!state.syncRewardPicked && !isPicked;
+                  const disabled = !!state.syncRewardPicked || !onPickSyncReward;
+                  return (
+                    <button
+                      key={rid}
+                      data-testid={`sync-reward-${rid}`}
+                      onClick={() => !disabled && onPickSyncReward?.(rid)}
+                      disabled={disabled}
+                      style={{
+                        flex: "1 1 220px",
+                        minWidth: 220,
+                        maxWidth: 320,
+                        padding: "12px 14px",
+                        borderRadius: 8,
+                        background: isPicked ? C.pri + "22" : C.bg1,
+                        border: `2px solid ${isPicked ? C.pri : C.bd + "55"}`,
+                        cursor: disabled ? "default" : "pointer",
+                        opacity: dimmed ? 0.4 : 1,
+                        textAlign: "left",
+                        fontFamily: "inherit",
+                        transition: "all 0.15s",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                        <RenderGlyphs parts={reward.glyph} />
+                        <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>{reward.name}</span>
+                      </div>
+                      <div style={{ fontSize: fs("xs"), color: C.muted, lineHeight: 1.3 }}>{reward.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── SUPPLY ─────────────────────────────────────── */}
+        {activeTab === "supply" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div>
+              <SectionLabel label="CARD UPGRADES (PERMANENT)" />
+              {upgradeItems.map((item) => (
+                <ShopRow
+                  key={item.id}
+                  item={item}
+                  state={state}
+                  onBuy={handleShopBuy}
+                  onPendingUpgrade={setPendingUpgradeId}
+                  pendingUpgradeId={pendingUpgradeId}
+                />
+              ))}
+            </div>
+            <div>
+              <SectionLabel label="BOARD UPGRADES (PERMANENT)" />
+              {boardItems.map((item) => (
+                <ShopRow key={item.id} item={item} state={state} onBuy={handleShopBuy} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── TARGETS ────────────────────────────────────── */}
+        {activeTab === "targets" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div>
+              <SectionLabel label="UPCOMING DOCK JOBS" />
+              {state.activeJobs.length === 0 ? (
+                <div style={{ fontSize: fs("sm"), color: C.muted, fontStyle: "italic" }}>
+                  Jobs will be drawn after Continue.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {state.activeJobs.map((j) => (
+                    <div key={j.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: fs("sm") }}>
+                      <span style={{ color: C.pri5, fontWeight: 700 }}>{j.name}</span>
+                      <span style={{ color: C.muted, fontSize: fs("xs") }}>
+                        progress {j.progress}/{j.target}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted }}>EVENT LOG</div>
+                <SectionLabel label="ROLLED EVENTS" />
                 {state.syncDebug && (
-                  <div style={{ fontSize: fs("sm"), color: C.dim, fontFamily: "monospace" }}>
+                  <div style={{ fontSize: fs("xs"), color: C.dim, fontFamily: "monospace" }}>
                     b{state.syncDebug.budget}·max{state.syncDebug.maxEvents}·Σ{state.syncDebug.totalCost}
                   </div>
                 )}
@@ -342,98 +599,62 @@ export function SyncScreen({ state, onResolve, onTakeShopItem, onRefundShopItem 
               )}
             </div>
           </div>
+        )}
 
-          {/* Right column: shop */}
-          <div style={{ flex: 1, padding: "14px 18px", overflowY: "auto", maxHeight: 480 }}>
-            <div style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5, marginBottom: 12 }}>
-              SUPPLY STOP
-            </div>
-
-            {/* Budget boost */}
-            <SectionLabel label="BUDGET BOOST" />
-            {budgetItems.map((item) => (
-              <ShopRow
-                key={item.id}
-                item={item}
-                state={state}
-                onBuy={handleShopBuy}
-              />
-            ))}
-            <div style={{ fontSize: fs("xs"), color: C.dim, marginBottom: 12, marginTop: 2 }}>
-              M1 → +1 budget for this audit. Refundable before you continue.
-            </div>
-
-            {/* Card additions */}
-            <SectionLabel label="CARD ACQUISITIONS" />
-            {cardItems.map((item) => (
-              <ShopRow
-                key={item.id}
-                item={item}
-                state={state}
-                onBuy={handleShopBuy}
-              />
-            ))}
-            <div style={{ marginBottom: 12 }} />
-
-            {/* Card upgrades */}
-            <SectionLabel label="CARD UPGRADES (PERMANENT)" />
-            {upgradeItems.map((item) => (
-              <ShopRow
-                key={item.id}
-                item={item}
-                state={state}
-                onBuy={handleShopBuy}
-                onPendingUpgrade={setPendingUpgradeId}
-                pendingUpgradeId={pendingUpgradeId}
-              />
-            ))}
-
-            <div style={{ marginBottom: 12 }} />
-
-            {/* Board upgrades */}
-            <SectionLabel label="BOARD UPGRADES (PERMANENT)" />
-            {boardItems.map((item) => (
-              <ShopRow
-                key={item.id}
-                item={item}
-                state={state}
-                onBuy={handleShopBuy}
-              />
-            ))}
-          </div>
         </div>
 
-        {/* Footer */}
+        {/* Footer: Next button */}
         <div
           style={{
             padding: "10px 20px",
-            borderTop: `1px solid ${C.pri}44`,
+            borderTop: `1px solid ${C.bd}33`,
             display: "flex",
-            justifyContent: "flex-end",
+            justifyContent: "space-between",
             alignItems: "center",
             gap: 12,
           }}
         >
-          {shortfall > 0 && (
-            <span style={{ fontSize: fs("sm"), color: C.err1 }}>
-              ⚠ Over budget by <Diamond value={shortfall} size={14} bg={C.err0} /> — use budget boost or accept penalty
-            </span>
-          )}
-          <button
-            onClick={onResolve}
-            style={{
-              padding: "8px 20px",
-              background: C.pri,
-              color: C.bg,
-              border: "none",
-              borderRadius: 6,
-              fontWeight: 700,
-              fontSize: fs("sm"),
-              cursor: "pointer",
-            }}
-          >
-            Continue →
-          </button>
+          <span style={{ fontSize: fs("xs"), color: C.muted }}>
+            Step {TAB_ORDER.indexOf(activeTab) + 1} / {TAB_ORDER.length}
+            {shortfall > 0 && (
+              <span style={{ color: C.err1, marginLeft: 12 }}>
+                ⚠ Over budget by <Diamond value={shortfall} size={12} bg={C.err0} /> — penalty applies on continue
+              </span>
+            )}
+          </span>
+          {(() => {
+            const idx = TAB_ORDER.indexOf(activeTab);
+            const isLast = idx === TAB_ORDER.length - 1;
+            const offers = state.pendingSyncRewardOffers ?? [];
+            const needsRewardPick =
+              activeTab === "effects" && offers.length > 0 && !state.syncRewardPicked;
+            const blockedFinish = isLast && offers.length > 0 && !state.syncRewardPicked;
+            const disabled = needsRewardPick || blockedFinish;
+            const next = () => {
+              if (disabled) return;
+              if (isLast) onResolve();
+              else setActiveTab(TAB_ORDER[idx + 1]);
+            };
+            return (
+              <button
+                onClick={next}
+                disabled={disabled}
+                data-testid="sync-next"
+                style={{
+                  ...panelBtnStyle(disabled ? C.muted : C.pri, C),
+                  padding: "8px 22px",
+                  cursor: disabled ? "not-allowed" : "pointer",
+                  opacity: disabled ? 0.5 : 1,
+                }}
+              >
+                {disabled
+                  ? "Pick a reward first"
+                  : isLast
+                    ? "Continue"
+                    : "Next"}
+              </button>
+            );
+          })()}
         </div>
       </div>
     </div>

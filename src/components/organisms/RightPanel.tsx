@@ -82,7 +82,7 @@ export function RightPanel({
               transition: "all 0.15s",
             }}
           >
-            Browse →
+            Browse
           </button>
         )}
       </div>

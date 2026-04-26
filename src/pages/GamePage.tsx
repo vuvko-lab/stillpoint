@@ -222,6 +222,7 @@ export default function GamePage() {
               onResolve={actions.doResolveSync}
               onTakeShopItem={actions.doTakeSyncShopItem}
               onRefundShopItem={actions.doRefundSyncShopItem}
+              onPickSyncReward={actions.doPickSyncReward}
             />
           )}
 

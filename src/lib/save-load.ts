@@ -99,6 +99,10 @@ const SavedStateSchema = z.object({
   survivalJobBudgetBase: z.number(),
   deckBudget: z.number(),
   cycleCapLifted: z.boolean().optional(),
+  pendingSyncRewardOffers: z.array(z.string()).optional(),
+  pendingSyncRewardBonus: z.number().optional(),
+  syncRewardPicked: z.string().nullable().optional(),
+  lastBlockUnfinishedJobs: z.array(SavedJobSchema).optional(),
   usedSlots: z.record(z.string(), z.string()),
   lockedSlots: z.record(z.string(), z.string()),
   zoneExtraCosts: z.record(z.string(), ZoneExtraCostSchema),
@@ -240,6 +244,9 @@ export function saveGame(state: GameState): void {
     cardUpgrades: state.cardUpgrades,
     boardUpgradeIds: state.boardUpgradeIds,
     survivalJobBudgetBase: state.survivalJobBudgetBase, deckBudget: state.deckBudget, cycleCapLifted: state.cycleCapLifted,
+    pendingSyncRewardOffers: state.pendingSyncRewardOffers,
+    pendingSyncRewardBonus: state.pendingSyncRewardBonus,
+    syncRewardPicked: state.syncRewardPicked,
     usedSlots: state.usedSlots,
     lockedSlots: state.lockedSlots,
     zoneExtraCosts: state.zoneExtraCosts,
@@ -259,6 +266,9 @@ export function saveGame(state: GameState): void {
     market: state.market.map(serializeCard),
     marketDeck: state.marketDeck.map(serializeCard),
     activeJobs: state.activeJobs.map((j) => serializeJob(j, j.progress)),
+    lastBlockUnfinishedJobs: state.lastBlockUnfinishedJobs.map((j) =>
+      serializeJob(j, j.progress),
+    ),
     jobsDeck: state.jobsDeck.map((j) => serializeJob(j)),
     jobsDiscard: state.jobsDiscard.map((j) => serializeJob(j)),
   };
@@ -333,6 +343,9 @@ export function loadGame(mode: GameMode): GameState | null {
     boardUpgradeIds: saved.boardUpgradeIds,
     survivalJobBudgetBase: saved.survivalJobBudgetBase, deckBudget: saved.deckBudget,
     cycleCapLifted: saved.cycleCapLifted ?? false,
+    pendingSyncRewardOffers: saved.pendingSyncRewardOffers ?? [],
+    pendingSyncRewardBonus: saved.pendingSyncRewardBonus ?? 0,
+    syncRewardPicked: saved.syncRewardPicked ?? null,
     usedSlots: saved.usedSlots,
     lockedSlots: saved.lockedSlots,
     zoneExtraCosts: saved.zoneExtraCosts,
@@ -354,6 +367,9 @@ export function loadGame(mode: GameMode): GameState | null {
     market: filterCards(saved.market),
     marketDeck: filterCards(saved.marketDeck),
     activeJobs: filterActiveJobs(saved.activeJobs),
+    lastBlockUnfinishedJobs: saved.lastBlockUnfinishedJobs
+      ? filterActiveJobs(saved.lastBlockUnfinishedJobs)
+      : [],
     jobsDeck: filterJobs(saved.jobsDeck),
     jobsDiscard: filterJobs(saved.jobsDiscard),
     // Runtime-only — reset

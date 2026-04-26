@@ -8,7 +8,7 @@ import type { GameState, PendingDispatch } from "../../lib/types";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { MarketCycleSelector } from "./MarketCycleSelector";
-import { PileOverlay } from "./PileOverlay";
+import { CardPickerPanel } from "./CardPickerPanel";
 import { fs } from "../../lib/fs";
 
 interface DispatchConfirmProps {
@@ -42,21 +42,27 @@ export function DispatchConfirm({
     );
   }
 
-  // When all options represent individual cards, use the card pile picker.
+  // When all options represent individual cards, use the shared picker
+  // panel — same UI for discard / cycle / burn / future multi-select flows.
   const isCardPick = hasOptions && options!.every((o) => !!o.card);
   if (isCardPick && options) {
     const cards = options.map((o) => o.card!);
     return (
-      <PileOverlay
-        title={`${pending.card.name} — pick a card`}
+      <CardPickerPanel
+        title={pending.card.name}
+        effect={pending.desc}
         cards={cards}
         zoneColors={zoneColors}
-        zIndex={1050}
-        onClose={onDecline}
-        onSelect={(card) => {
+        onConfirm={(picked) => {
+          // Single-select for now: apply each picked card's option fn.
+          // useGameActions only consumes one index per pendingDispatch
+          // entry, so multi-pick will need a per-card resolver later.
+          const card = picked[0];
+          if (!card) return;
           const idx = options.findIndex((o) => o.card!.id === card.id);
           if (idx >= 0) onAccept(idx);
         }}
+        onCancel={onDecline}
       />
     );
   }

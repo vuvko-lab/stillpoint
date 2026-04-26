@@ -101,7 +101,7 @@ const establishLink = (id: string): Card =>
     rc: 1,
     accent: C.dim,
     dispatch: burnAfterPlay(),
-    disp: ["Burn after Dispatch"],
+    disp: ["Burn this card"],
     log: noop(),
   });
 

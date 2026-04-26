@@ -246,7 +246,7 @@ export function ConfigPanel({
             </div>
           </div>
 
-          <div style={{ marginBottom: 16 }}>
+          {/* <div style={{ marginBottom: 16 }}>
             <div
               style={{
                 fontSize: fs("xs"),
@@ -282,7 +282,7 @@ export function ConfigPanel({
                 </button>
               ))}
             </div>
-          </div>
+          </div> */}
 
           <div style={{ marginBottom: 16 }}>
             <div

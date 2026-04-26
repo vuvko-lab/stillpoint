@@ -40,7 +40,19 @@ function freshBuffer(): Buffer {
   return { title: "", paras: [] };
 }
 
-export function useNarrative(): NarrativeActions {
+interface UseNarrativeOpts {
+  /**
+   * Run the trigger sweep that fires queued beats from
+   * `NARRATIVE_TRIGGERS` on every state change. Set to `false` for
+   * read-only consumers (e.g. ConfigPanel needs `previewKnot` without
+   * spawning a second trigger evaluator that would re-fire beats from
+   * a fresh `seenRef`).
+   */
+  runTriggers?: boolean;
+}
+
+export function useNarrative(opts: UseNarrativeOpts = {}): NarrativeActions {
+  const runTriggers = opts.runTriggers ?? true;
   const state = useGameStore((x) => x.state);
   const apply = useGameStore((x) => x.apply);
   const narrative = useUIStore((x) => x.narrative);
@@ -112,6 +124,7 @@ export function useNarrative(): NarrativeActions {
   );
 
   useEffect(() => {
+    if (!runTriggers) return;
     if (narrative) return;
     for (const t of NARRATIVE_TRIGGERS) {
       if (seenRef.current.has(t.knot)) continue;
@@ -120,7 +133,7 @@ export function useNarrative(): NarrativeActions {
       fireBeat(t.knot);
       break;
     }
-  }, [state, narrative, fireBeat]);
+  }, [runTriggers, state, narrative, fireBeat]);
 
   const onChoice = useCallback(
     (_narr: Narrative, _choice: NarrativeChoice, idx: number) => {

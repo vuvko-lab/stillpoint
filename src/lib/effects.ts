@@ -140,6 +140,16 @@ export const addProgress = (n: number): Effect => ({
 });
 
 /**
+ * Add `n` extra sync-reward offer slots to the next sync. Stacks with
+ * the base + per-job slot allowance computed in `endCycle`.
+ */
+export const addSyncRewardSlot = (n: number = 1): Effect => ({
+  fn: (s) => ({ ...s, pendingSyncRewardBonus: s.pendingSyncRewardBonus + n }),
+  glyph: n > 1 ? ["+", String(n), " sync pick"] : ["+1 sync pick"],
+  tip: `+${n} sync reward slot at next sync`,
+});
+
+/**
  * Burn the card with the given id from collection. Used inside log
  * pick-one options that consume the source card as part of the choice.
  */

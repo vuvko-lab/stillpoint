@@ -9,7 +9,6 @@ import type { Card, GameState, Slot, Zone } from "../../lib/types";
 import { DEFAULT_ZONE_COLORS, usePalette, useSettingsStore } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
-import { GateHex } from "../atoms/GateHex";
 import { DescribeGlyphs } from "../atoms/DescribeGlyphs";
 import { IconPadlock, IconFaction, type FactionKey } from "../atoms/icons";
 import { Tip } from "../atoms/Tip";
@@ -75,8 +74,8 @@ export function SlotPopoverBody({
         <DescribeGlyphs prefix="Get" parts={slot.reward} />
       </div>
       {!!slot.gate && (
-        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: fs("xs"), fontWeight: 600, color: C.err1 }}>
-          <GateHex gate={slot.gate} /> <span>Requires: {slot.gate}</span>
+        <div style={{ fontSize: fs("xs"), fontWeight: 600, color: C.err1 }}>
+          Requires: {slot.gate}
         </div>
       )}
       {occupied && (
@@ -118,7 +117,6 @@ export function SlotNode({
   const gated = !!slot.gate && !slot.check(state);
   const zc = zoneColor || "#888";
   const hasCost = slot.costTxt && slot.costTxt !== "Free";
-  const hasGate = !!slot.gate;
 
   if (locked) {
     return (
@@ -263,22 +261,6 @@ export function SlotNode({
             </div>
           ) : (
             <>
-              {hasGate && !gated && (
-                <div
-                  style={{
-                    width: 30,
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "#d94a4a44",
-                    borderRight: `1px solid ${C.bd}33`,
-                    flexShrink: 0,
-                  }}
-                >
-                  <GateHex gate={slot.gate} />
-                </div>
-              )}
               <div
                 style={{
                   minWidth: 38,

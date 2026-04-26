@@ -232,6 +232,26 @@ export interface GameState {
   deckBudget: number;
   /** Set true when player acknowledges the cycle-30 promotion panel — lifts the cycle cap. */
   cycleCapLifted: boolean;
+  /**
+   * IDs from `SYNC_REWARDS` offered to the player at the current sync.
+   * Generated when the player enters the sync phase; cleared after a
+   * pick is applied. Empty between syncs.
+   */
+  pendingSyncRewardOffers: string[];
+  /**
+   * Card-effect-driven bonus added to the next sync's offer count.
+   * Consumed (reset to 0) when the offers are generated.
+   */
+  pendingSyncRewardBonus: number;
+  /** ID of the reward already picked this sync (gates the Continue button). */
+  syncRewardPicked: string | null;
+  /**
+   * Snapshot of `activeJobs` at sync entry — the just-ended block's
+   * unfinished jobs. Used by the Review tab so it can show ✗ rows
+   * without pulling in jobs that were drawn for the next block.
+   * Cleared on resolveSyncAndAdvance.
+   */
+  lastBlockUnfinishedJobs: ActiveJob[];
   sel: Card | null;
   log: string[];
 }
@@ -318,7 +338,10 @@ export interface Card {
   discardCard?: boolean;
   cycleCard?: boolean;
   burnCard?: boolean;
-  burnAfterPlay?: boolean;
+  /** Burn the card from the collection after a successful dispatch. */
+  burnOnDispatch?: boolean;
+  /** Burn the card from the collection after its log effect resolves. */
+  burnOnLog?: boolean;
   logE: GlyphPart[] | null;
   logFn: StateFn;
   accent: HexColor;

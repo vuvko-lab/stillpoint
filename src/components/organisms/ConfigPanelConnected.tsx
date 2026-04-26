@@ -18,7 +18,10 @@ interface ConfigPanelConnectedProps {
 export function ConfigPanelConnected({ onRestart }: ConfigPanelConnectedProps) {
   const setShowConfig = useUIStore((x) => x.setShowConfig);
   const setNarrative = useUIStore((x) => x.setNarrative);
-  const { previewKnot } = useNarrative();
+  // Disable the trigger sweep — GamePage already owns the live narrative
+  // flow. Without this, mounting the panel spins up a second evaluator
+  // with an empty `seenRef` and re-fires queued beats from scratch.
+  const { previewKnot } = useNarrative({ runTriggers: false });
 
   const fontFamily = useSettingsStore((x) => x.fontFamily);
   const setFontFamily = useSettingsStore((x) => x.setFontFamily);

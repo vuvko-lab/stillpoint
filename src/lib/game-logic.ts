@@ -14,6 +14,11 @@ import {
   newSupplyReq,
 } from "./game-data";
 import { SYNC_SHOP, getBoardUpgradeSlots } from "./sync-shop";
+import {
+  getSyncReward,
+  pickSyncRewardOffers,
+  syncRewardOfferCount,
+} from "./sync-rewards";
 import { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
 import { track } from "./analytics";
@@ -109,6 +114,10 @@ export function initState(mode: "story" | "survival" = "story"): GameState {
     survivalJobBudgetBase: isSurvival ? SURVIVAL_JOB_BUDGET_START : 0,
     deckBudget: DECK_OVERHEAD_BUDGET,
     cycleCapLifted: false,
+    pendingSyncRewardOffers: [],
+    pendingSyncRewardBonus: 0,
+    syncRewardPicked: null,
+    lastBlockUnfinishedJobs: [],
     log: [],
     sel: null,
   };
@@ -296,7 +305,7 @@ export function placeCard(
   // Dispatch to any zone: skip zone restriction, slot cost, and slot reward; just gain faction influence
   if (card.dispatchToAnyZone) {
     t.hand = t.hand.filter((_, i) => i !== ci);
-    if (card.burnAfterPlay) {
+    if (card.burnOnDispatch) {
       t = burnFromCollection(t, card.id);
     } else {
       t.discard = [...t.discard, card];
@@ -354,7 +363,7 @@ export function placeCard(
     t[key] = Math.min(INFLUENCE_CAP, t[key] + 1);
   }
   t.hand = t.hand.filter((_, i) => i !== ci);
-  if (card.burnAfterPlay) {
+  if (card.burnOnDispatch) {
     t = burnFromCollection(t, card.id);
   } else {
     t.discard = [...t.discard, card];
@@ -441,6 +450,7 @@ export function placeCard(
       const options: DispatchOption[] = handCards.map((hc) => ({
         label: [hc.name] as GlyphPart[],
         check: () => true,
+        card: hc,
         fn: (state: GameState) => {
           track({ kind: "hand_discarded", cycle: state.cycle, card: hc.name, cardId: hc.id });
           return { ...state, hand: state.hand.filter((c) => c.id !== hc.id), discard: [...state.discard, hc] };
@@ -458,6 +468,7 @@ export function placeCard(
       const options: DispatchOption[] = handOpps.map((hc) => ({
         label: [hc.name] as GlyphPart[],
         check: () => true,
+        card: hc,
         fn: (state: GameState) =>
           drawN(
             {
@@ -648,10 +659,10 @@ export function logPhase(s: GameState): GameState {
   const reqDelta = t.req - reqBefore;
   t.logged = [...handCards];
   // Move OPP cards to discard immediately. CREW cards return to hand
-  // via drawPhase. burnAfterPlay cards leave the collection entirely.
+  // via drawPhase. burnOnLog cards leave the collection entirely.
   for (const c of handCards) {
     if (c.type !== "OPP") continue;
-    if (c.burnAfterPlay) {
+    if (c.burnOnLog) {
       t = burnFromCollection(t, c.id);
     } else {
       t.discard = [...t.discard, c];
@@ -686,6 +697,27 @@ export function endCycle(s: GameState): GameState {
     t = afterEvents;
     t.appliedSyncEvents = events;
     t.syncDebug = debug;
+    // Generate the positive-reward offers for this sync. Count = 1 base
+    // + 1 per completed job + 1 if all jobs cleared + card-driven bonus.
+    const offerCount = syncRewardOfferCount(t);
+    t.pendingSyncRewardOffers = pickSyncRewardOffers(offerCount);
+    t.pendingSyncRewardBonus = 0;
+    t.syncRewardPicked = null;
+    // Snapshot the still-incomplete jobs from the block being audited
+    // before we draw new ones for the upcoming block — Review tab
+    // reads this so the next-block jobs don't show up as "✗ not done".
+    t.lastBlockUnfinishedJobs = t.activeJobs.map((j) => ({ ...j }));
+    // Draw the upcoming block's dock jobs now so the SyncScreen Targets
+    // tab can show them. The audit on resolve still uses the OLD
+    // syncJobTarget; the target is updated to match the new activeJobs
+    // at resolve time.
+    if (t.mode === "survival") {
+      t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
+      const roll = Math.floor(Math.random() * 3) - 1;
+      t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
+    } else {
+      t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+    }
     t.phase = "sync";
     return t;
   }
@@ -714,13 +746,12 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
       `⚠ STRIKE ${t.strikes}! (${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs)`,
     ];
   } else {
-    t.credits += SURVIVAL_CONFIG.syncPassBonus;
-    t.log = [
-      ...t.log,
-      `✓ Sync passed. +${SURVIVAL_CONFIG.syncPassBonus}M`,
-    ];
+    t.log = [...t.log, `✓ Sync passed (${t.jobsCompletedThisBlock}/${t.syncJobTarget} jobs)`];
   }
   t.jobsCompletedThisBlock = 0;
+  t.pendingSyncRewardOffers = [];
+  t.syncRewardPicked = null;
+  t.lastBlockUnfinishedJobs = [];
   if (t.mode !== "survival") {
     t.syncJobTarget = Math.min(
       SURVIVAL_CONFIG.jobTargetMax,
@@ -751,9 +782,8 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.syncBudgetBase += SURVIVAL_CONFIG.eventBudgetPerSync;
   t.syncMaxEvents += SURVIVAL_CONFIG.eventMaxEventsPerSync;
   if (t.mode === "survival") {
-    t.survivalJobBudgetBase += SURVIVAL_JOB_BUDGET_PER_SYNC;
-    const roll = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
-    t = fillSurvivalJobs(t, Math.max(0, t.survivalJobBudgetBase + roll));
+    // Jobs were drawn at sync entry (in endCycle); just sync the target
+    // to whatever's now in activeJobs.
     t = { ...t, syncJobTarget: t.activeJobs.length };
   }
   t.syncBudgetBonus = 0;
@@ -775,6 +805,25 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.phase = "draw";
   if (t.mode !== "survival" && t.cycle > 0)
     t = drawJobs(t, t.activeJobsMax - t.activeJobs.length);
+  return t;
+}
+
+/**
+ * Apply the player's chosen sync reward. The pick is locked in for the
+ * remainder of the sync (the Continue button reads `syncRewardPicked`
+ * to gate progress). No-op if the id isn't in the current offer pool.
+ */
+export function pickSyncReward(s: GameState, rewardId: string): GameState {
+  if (s.syncRewardPicked) return s;
+  if (!s.pendingSyncRewardOffers.includes(rewardId)) return s;
+  const reward = getSyncReward(rewardId);
+  if (!reward) return s;
+  let t = reward.fn(s);
+  t = {
+    ...t,
+    syncRewardPicked: rewardId,
+    log: [...t.log, `✦ Sync reward: ${reward.name}`],
+  };
   return t;
 }
 

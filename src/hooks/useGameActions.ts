@@ -23,6 +23,7 @@ import {
   resolveSyncAndAdvance,
   takeSyncShopItem,
   refundSyncShopItem,
+  pickSyncReward,
 } from "../lib/game-logic";
 import { INFLUENCE_CAP } from "../lib/game-config";
 import type { Card, GameState } from "../lib/types";
@@ -42,6 +43,7 @@ export interface GameActions {
   doResolveSync: () => void;
   doTakeSyncShopItem: (itemId: string, targetCardId?: string) => void;
   doRefundSyncShopItem: (itemId: string) => void;
+  doPickSyncReward: (rewardId: string) => void;
   doBuy: (id: string) => void;
   doDock: () => void;
   doFaction: (f: FactionKey) => void;
@@ -212,6 +214,11 @@ export function useGameActions(): GameActions {
     [setS],
   );
 
+  const doPickSyncReward = useCallback(
+    (rewardId: string) => { setS((p) => pickSyncReward(p, rewardId)); },
+    [setS],
+  );
+
   const doBuy = useCallback(
     (id: string) => {
       const fromRect = rectFromTestId(`market-card-${id}`);
@@ -313,6 +320,7 @@ export function useGameActions(): GameActions {
     doResolveSync,
     doTakeSyncShopItem,
     doRefundSyncShopItem,
+    doPickSyncReward,
     doBuy,
     doDock,
     doFaction,
