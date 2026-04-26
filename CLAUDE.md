@@ -75,6 +75,28 @@ Audit of current implementation against the Frontend Architecture Rules below.
 | Storybook for atoms/molecules | ✅ Compliant | Stories in [src/stories/](src/stories/) for all atoms and molecules |
 | Business logic in hooks | ✅ Compliant | Game actions, narrative, and animations live in [src/hooks/](src/hooks/) |
 
+## Store Usage Patterns
+
+Three Zustand stores govern different domains. Use selectors to read state; dispatch actions to modify.
+
+### game-store
+**Read state**: Use selectors like `useGameStore(s => s.hand)` to avoid unnecessary re-renders.
+**Primary actions**: `sel()`, `place()`, `log()`, `endCycle()`, `buy()` — these are the only mutations to game state.
+**Async flow**: Action updates state → `useGameActions` hook wires animations and side effects (card fly, log reveal, etc.).
+
+### ui-store
+**Use for**: Modal visibility (`showConfig`, `showMenu`, `showCredits`), highlights, overlay states.
+**Pattern**: Call setter from an organism (e.g., `setShowConfig(true)`); modal component conditionally renders based on selector.
+**Example**: `ConfigPanel` checks `showConfig` selector; user dismisses → `setShowConfig(false)`.
+
+### settings-store
+**usePalette()**: Returns computed palette object `C` with keys `C.bg`, `C.pri`, `C.pri5`, `C.muted`, etc.
+**Apply palette**: Pass `C` to `style={{}}` props or (in progress) bind to Tailwind CSS variables.
+**Auto-persist**: Font size, palette preset, zone colors save to localStorage on change.
+**Access zone colors**: `useSettingsStore(s => s.zoneColors)` returns the 7-zone color map.
+
+**Golden rule**: Organisms read/dispatch stores; atoms never touch stores directly. Pass computed values down as props.
+
 ## Remaining Work
 
 Phase 3 focuses on content expansion, balance, and production polish:
@@ -88,6 +110,33 @@ Phase 3 focuses on content expansion, balance, and production polish:
 - **Sound/music** — audio design and adaptive soundtrack (music system scaffolding exists in `useMusic.ts`)
 - **Save/load persistence** — use `localStorage` for cross-session state
 - **Responsive layout** — mobile-first layout adjustments and touch interactions
+
+## How to Add a Card
+
+Cards are the core gameplay unit. Follow this workflow to add a new one:
+
+1. **Design in GDD** — [docs/ds4-champollion-gdd.md](docs/ds4-champollion-gdd.md) is the canonical card reference. Define name, cost, reward, dispatch effect, log effect, overhead.
+
+2. **Add to game-data.ts** — Append to `OPP` (opportunity deck) or `MKT` (market) array:
+   ```typescript
+   {
+     id: "mycard",
+     name: "My Card",
+     cost: ["S", 2],           // Scrap 2
+     reward: ["P", 1],         // Parts 1
+     dispatch: ["A"],          // +1 action
+     log: [["Z", 1]],          // Discard 1 random
+     oh: 1,                    // Overhead 1
+   }
+   ```
+
+3. **Implement effects in effects.ts** — `resolveCardEffect()` handles dispatch; `logPhase()` handles log. Check existing cards (Chen, Trade Negotiation) for multi-choice patterns.
+
+4. **Test dispatch + log** — Write E2E test using selectors `card-<id>`, `log-btn`. Verify effects fire and state updates correctly. Check for animation timings (dispatch 300ms, log 450ms).
+
+5. **Add Storybook story** — If new visual variant, create `CardComp.stories.tsx` entry to preview in isolation.
+
+**Example**: Trade Negotiation has `dispatch: [["multi", ["P", 2], ["T", 1]]]` (two dispatch choices). Check `DispatchConfirm.tsx` for how the modal is wired.
 
 ## Architecture Overview
 
@@ -262,6 +311,44 @@ Sum of OH value on ALL cards in your collection. Paid in Money at each sync (eve
 ### Tutorial (Cycle 0)
 Scripted Hearthstone-style guided first turn. Faction zones + Docks locked. Chen greets you, guides dispatch of Voss to Workshop. Spotlight system highlights target card + slot with dimming overlay.
 
+## Card Effects Deep Dive
+
+Cards have two effect phases, each with different semantics and timing.
+
+### Dispatch Effects
+Triggered **immediately** when a card is placed on a zone slot. Uses 1 action.
+- Resolve synchronously in `resolveCardEffect()` → check the `dispatch` key
+- Can check target zone, modify resources, trigger narrative events
+- Multi-choice cards (Chen, Trade Negotiation) show `DispatchConfirm` overlay before resolving
+- Example: Trade Negotiation offers two dispatch choices (+2P or +1T); player picks one
+
+### Log Effects
+Triggered **after all dispatch-phase cards are placed**, batched at LOG phase.
+- Resolve in `logPhase()` — all log effects fire at once, then state re-renders
+- Can only read state; mutations batched then applied together
+- Useful for effects that shouldn't interrupt dispatch flow (e.g., "draw 1 card")
+- Example: Opportunity card with `log: [["D", 1]]` draws 1 card after all cards logged
+
+### Overhead (OH) System
+Sum of `oh` values across **all cards** in your collection (crew + deck + hand + discard + logged).
+- Calculated in `calcOH()` via `game-logic.ts`
+- Paid in credits at each **sync** (every 5 cycles, skip cycle 0)
+- Can't afford payment → lose 1 Corp influence → potential strike if at 0 influence
+- Use cases: Balance high-value cards, encourage deck thinning via burn effects
+
+### Understanding Effect Resolution Order
+**Within DISPATCH phase:**
+1. Player selects card from hand + zone slot
+2. Card dispatched to discard immediately
+3. Slot effect triggers (zone bonus)
+4. Card's dispatch effect triggers (optional multi-choice overlay)
+5. Repeat steps 1–4 for remaining actions or cycle ends
+
+**Within LOG phase:**
+1. Collect all `log` effects from dispatched cards
+2. Resolve all log effects (draw, discard, burn, etc.)
+3. Re-render once
+
 ### Narrative System (Loreline)
 
 Disco Elysium-style right-side panel with branching dialogue. The game uses a **custom Loreline engine** ([src/lib/loreline-runtime.ts](src/lib/loreline-runtime.ts)) to parse and execute branching narratives.
@@ -282,10 +369,47 @@ Disco Elysium-style right-side panel with branching dialogue. The game uses a **
 
 **Adding new narrative events:**
 
-1. Define the branching dialogue in [src/narrative/story.lor](src/narrative/story.lor) using Loreline knot syntax
-2. Add a trigger condition in [src/narrative/triggers.ts](src/narrative/triggers.ts) to fire the event
-3. Add corresponding game mutations in [src/narrative/effects.ts](src/narrative/effects.ts)
-4. Set the UI animation in [src/narrative/ui-effects.ts](src/narrative/ui-effects.ts)
+1. **Define dialogue** in [src/narrative/story.lor](src/narrative/story.lor) using Loreline knot syntax
+2. **Add trigger** in [src/narrative/triggers.ts](src/narrative/triggers.ts) — condition that fires the event
+3. **Implement mutations** in [src/narrative/effects.ts](src/narrative/effects.ts) — game state changes from choices
+4. **Set animation** in [src/narrative/ui-effects.ts](src/narrative/ui-effects.ts) — visual style (fadeRise, slide, curtain)
+
+**Concrete example: Early-game resource windfall**
+
+File: `story.lor`
+
+```
+=== tut_windfall
+~ !resources.scrap >= 5
+Station alerts: Emergency salvage pod detected in debris field.
+* [Retrieve it]
+    ~ resources.scrap += 8
+    → END
+* [Too risky right now]
+    → END
+```
+
+File: `triggers.ts`
+
+```typescript
+if (gameState.cycle === 3 && gameState.phase === "draw") {
+  return { knot: "tut_windfall", animation: "fadeRise" };
+}
+```
+
+File: `effects.ts`
+
+```typescript
+if (choice === 0) {
+  gameState.scrap += 8;  // Parsed from ~ resources.scrap += 8
+}
+```
+
+File: `ui-effects.ts`
+
+```typescript
+return "fadeRise";  // Panel fades in + rises with bounce
+```
 
 ## Music and Audio System
 
@@ -413,3 +537,73 @@ Fixed 168×240px. Peek mode hides bottom 80px in hand.
 - Cycle 0: factions and docks locked
 - Game over at 3 strikes or cycle > 30
 - Sync audit every 5 cycles (skip cycle 0)
+
+## Working with Palette + Colors
+
+The three-color system (`Surface`, `Accent`, `Text`) derives the entire palette via HSL math. Use `usePalette()` in any component to get the computed palette object.
+
+### Using Colors in Components
+
+**In organisms/molecules** (components that can use hooks):
+
+```tsx
+import { usePalette } from "../stores/settings-store";
+
+export function MyComponent() {
+  const C = usePalette();
+  return (
+    <div style={{ color: C.pri5, background: C.bg1, borderColor: C.bd }}>
+      Content here
+    </div>
+  );
+}
+```
+
+Available palette keys: `bg` (darkest), `bg1`, `bg2` (surfaces); `pri` (primary), `pri1`–`pri5` (shades); `text` (default), `muted`, `dim` (text colors); `bd` (border); `info`, `success`, `warning`, `error` (semantic).
+
+**In atoms** (presentational components with no hooks):
+
+Never call `usePalette()` in atoms. Instead, accept color as a prop from parent:
+
+```tsx
+// ❌ Don't do this — atoms never hook
+export function IconBadge() {
+  const C = usePalette();
+  return <svg ... fill={C.pri5} />;
+}
+
+// ✅ Do this — parent computes, atom receives prop
+export function IconBadge({ color }: { color: string }) {
+  return <svg ... fill={color} />;
+}
+```
+
+Then in the molecule that uses it:
+
+```tsx
+export function MyBadge() {
+  const C = usePalette();
+  return <IconBadge color={C.pri5} />;
+}
+```
+
+### Zone Colors
+
+Zone colors are configurable per-session and stored in `settings-store`. Access via:
+
+```tsx
+const zoneColors = useSettingsStore(s => s.zoneColors);
+const corpColor = zoneColors["corp"];  // "#d7ac61" (default)
+```
+
+Users can customize zone colors in ConfigPanel. Changes auto-save to localStorage.
+
+### Text Shadow Pattern
+
+Dark text over Helene background requires text-shadow for readability. Use the pattern from MainMenu:
+
+```tsx
+textShadow: `0 0 18px ${C.bg}, 0 0 36px ${C.bg}, 0 2px 4px ${C.bg}`
+```
+
+Adjust shadow distances and opacity based on contrast needs.

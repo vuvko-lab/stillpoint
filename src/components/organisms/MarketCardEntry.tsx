@@ -6,26 +6,18 @@
  */
 
 import { useMemo } from "react";
-import type { Card, GlyphPart } from "../../lib/types";
+import type { Card } from "../../lib/types";
 import { DEFAULT_ZONE_COLORS, usePalette, useSettingsStore } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
 import { CardArt } from "../atoms/CardArt";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
+import { PayGainSegments } from "../atoms/PayGainSegments";
 import { Tip } from "../atoms/Tip";
-import { IconArrow, IconPin, ZONE_ICONS } from "../atoms/icons";
+import { IconPin, ZONE_ICONS } from "../atoms/icons";
 import { ZONES } from "../../lib/game-data";
 import { CardHoverPreview } from "./CardNameLink";
-
-function splitOnArrow(parts: GlyphPart[]): {
-  cost: GlyphPart[];
-  reward: GlyphPart[];
-} {
-  const i = parts.findIndex((p) => typeof p === "string" && p.trim() === "=>");
-  if (i < 0) return { cost: [], reward: parts };
-  return { cost: parts.slice(0, i), reward: parts.slice(i + 1) };
-}
 
 interface MarketCardEntryProps {
   card: Card;
@@ -41,8 +33,6 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
     [zoneColorsProp],
   );
   const isCrew = card.type === "CREW";
-  const { cost: dispCost, reward: dispReward } = splitOnArrow(card.disp);
-  const hasCost = dispCost.length > 0;
 
   return (
     <CardHoverPreview card={card} block>
@@ -163,10 +153,12 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
           style={{
             position: "relative",
             display: "flex",
-            alignItems: "stretch",
+            alignItems: "center",
+            gap: 6,
             background: C.tn2 + "cc",
             minHeight: 30,
             borderTop: `1px solid ${C.tn3}44`,
+            padding: "4px 8px",
           }}
         >
           <span
@@ -176,60 +168,23 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
               color: C.pri,
               letterSpacing: "0.08em",
               opacity: 0.85,
-              padding: "4px 0 4px 8px",
-              display: "inline-flex",
-              alignItems: "center",
               flexShrink: 0,
-              width: 44,
             }}
           >
             DISP
           </span>
-          {hasCost && (
-            <>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 2,
-                  padding: "2px 6px",
-                  marginLeft: 5,
-                  background: C.err0 + "33",
-                  border: `1px solid ${C.err0}55`,
-                  borderRadius: 3,
-                  fontSize: fs("sm"),
-                  fontWeight: 700,
-                }}
-              >
-                <RenderGlyphs parts={dispCost} size={iconSize("md")} />
-              </div>
-              <div
-                style={{
-                  width: 18,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <IconArrow color={C.muted} size="11px" />
-              </div>
-            </>
-          )}
-          <div
+          <span
             style={{
               flex: 1,
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
-              gap: 2,
-              padding: hasCost ? "4px 6px 4px 0" : "4px 6px 4px 5px",
               fontSize: fs("sm"),
-              fontWeight: 700,
+              fontWeight: 600,
               flexWrap: "wrap",
             }}
           >
-            <RenderGlyphs parts={dispReward} size={iconSize("md")} />
-          </div>
+            <PayGainSegments parts={card.disp} size={iconSize("md")} />
+          </span>
         </div>
         <div
           style={{

@@ -268,32 +268,62 @@ export function useGameActions(): GameActions {
   const doDispatchAccept = useCallback(
     (optIdx?: number) => {
       const prevState = useGameStore.getState().state;
-      setS((p) => {
-        if (!p.pendingDispatch.length) return p;
-        const pd = p.pendingDispatch[0];
-        let t: GameState;
-        if ("options" in pd && optIdx !== undefined) {
-          t = pd.options[optIdx].fn(p);
-        } else {
-          t = pd.card.dispatchFn(p);
+      const pd = prevState.pendingDispatch[0];
+      if (!pd) return;
+
+      // Simulate the option's fn against prevState so we can detect which
+      // card is leaving the hand (or arriving) BEFORE committing — otherwise
+      // the card is already gone by the time we set the anim flag.
+      const simulated: GameState =
+        "options" in pd && optIdx !== undefined
+          ? pd.options[optIdx].fn(prevState)
+          : pd.card.dispatchFn(prevState);
+
+      const prevHandIds = new Set(prevState.hand.map((c) => c.id));
+      const simHandIds = new Set(simulated.hand.map((c) => c.id));
+      const discardedId =
+        prevState.hand.find((c) => !simHandIds.has(c.id))?.id ?? null;
+      const newIds = simulated.hand
+        .filter((c) => !prevHandIds.has(c.id))
+        .map((c) => c.id);
+
+      const apply = () => {
+        setS((p) => {
+          if (!p.pendingDispatch.length) return p;
+          const pd0 = p.pendingDispatch[0];
+          let t: GameState;
+          if ("options" in pd0 && optIdx !== undefined) {
+            t = pd0.options[optIdx].fn(p);
+          } else {
+            t = pd0.card.dispatchFn(p);
+          }
+          t.pendingDispatch = p.pendingDispatch.slice(1);
+          t.log = [
+            ...t.log,
+            `✓ ${pd0.card.name} ${pd0.kind === "log" ? "log" : "dispatch"} activated`,
+          ];
+          return t;
+        });
+        if (newIds.length > 0) {
+          setNewCardIds(newIds);
+          setCardAnim("deal");
+          setTimeout(() => {
+            setNewCardIds([]);
+            setCardAnim("");
+          }, 600);
         }
-        t.pendingDispatch = p.pendingDispatch.slice(1);
-        t.log = [...t.log, `✓ ${pd.card.name} ${pd.kind === "log" ? "log" : "dispatch"} activated`];
-        return t;
-      });
-      const nextState = useGameStore.getState().state;
-      const prevIds = new Set(prevState.hand.map((c) => c.id));
-      const newIds = nextState.hand.filter((c) => !prevIds.has(c.id)).map((c) => c.id);
-      if (newIds.length > 0) {
-        setNewCardIds(newIds);
-        setCardAnim("deal");
-        setTimeout(() => { setNewCardIds([]); setCardAnim(""); }, 600);
-      }
-      const nextIds = new Set(nextState.hand.map((c) => c.id));
-      const discardedId = prevState.hand.find((c) => !nextIds.has(c.id))?.id ?? null;
+      };
+
       if (discardedId) {
+        // Set the anim flag while the card is still in hand, then commit
+        // after the discard keyframe runs.
         setDiscardingCardId(discardedId);
-        setTimeout(() => setDiscardingCardId(null), 350);
+        setTimeout(() => {
+          setDiscardingCardId(null);
+          apply();
+        }, 350);
+      } else {
+        apply();
       }
     },
     [setS, setNewCardIds, setCardAnim, setDiscardingCardId],

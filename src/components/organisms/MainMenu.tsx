@@ -31,7 +31,7 @@ function MenuBtn({
       onMouseLeave={() => setHov(false)}
       style={{
         width: "100%",
-        height: 48,
+        height: 58,
         padding: "0 24px 0 20px",
         borderTop: "none",
         borderRight: "none",
@@ -42,7 +42,7 @@ function MenuBtn({
         color: hov ? C.pri5 : C.muted,
         cursor: "pointer",
         textAlign: "left",
-        fontSize: fs("base"),
+        fontSize: fs("lg"),
         fontFamily: "inherit",
         fontWeight: 500,
         transition: "border-color 0.15s ease, color 0.15s ease, background 0.15s ease",
