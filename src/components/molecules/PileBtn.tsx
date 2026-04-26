@@ -31,9 +31,11 @@ export function PileBtn({ count, label, icon, onClick, tip, pileId }: PileBtnPro
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          width: 56,
+          justifyContent: "flex-end",
+          gap: 2,
+          width: 72,
           height: 72,
+          paddingBottom: 6,
           borderRadius: 8,
           cursor: "pointer",
           userSelect: "none",
@@ -41,10 +43,25 @@ export function PileBtn({ count, label, icon, onClick, tip, pileId }: PileBtnPro
           border: `1px solid ${C.bd}`,
           transition: "all 0.15s",
           position: "relative",
+          overflow: "visible",
         }}
       >
-        <div style={{ fontSize: fs("xl"), lineHeight: 1, marginBottom: 2 }}>{icon}</div>
-        <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri }}>{count}</div>
+        <div
+          style={{
+            position: "absolute",
+            top: -10,
+            left: "50%",
+            transform: "translateX(-50%)",
+            fontSize: fs("xl"),
+            lineHeight: 1,
+            pointerEvents: "none",
+          }}
+        >
+          {icon}
+        </div>
+        <div style={{ fontSize: fs("lg"), fontWeight: 700, color: C.pri, lineHeight: 1 }}>
+          {count}
+        </div>
         <div
           style={{
             fontSize: fs("micro"),
@@ -52,6 +69,7 @@ export function PileBtn({ count, label, icon, onClick, tip, pileId }: PileBtnPro
             color: C.muted,
             textTransform: "uppercase",
             letterSpacing: "0.04em",
+            lineHeight: 1,
           }}
         >
           {label}
