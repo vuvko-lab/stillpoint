@@ -5,13 +5,17 @@
  * full card preview.
  */
 
+import { useMemo } from "react";
 import type { Card, GlyphPart } from "../../lib/types";
-import { usePalette } from "../../stores/settings-store";
+import { DEFAULT_ZONE_COLORS, usePalette, useSettingsStore } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { iconSize } from "../../lib/icon-scale";
+import { CardArt } from "../atoms/CardArt";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { Tip } from "../atoms/Tip";
+import { ZONE_ICONS } from "../atoms/icons";
+import { ZONES } from "../../lib/game-data";
 import { CardHoverPreview } from "./CardNameLink";
 
 const COST_TINT = "#e8944a22";
@@ -33,6 +37,11 @@ interface MarketCardEntryProps {
 
 export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryProps) {
   const C = usePalette();
+  const zoneColorsProp = useSettingsStore((s) => s.zoneColors);
+  const zoneColors = useMemo(
+    () => ({ ...DEFAULT_ZONE_COLORS, ...zoneColorsProp }),
+    [zoneColorsProp],
+  );
   const isCrew = card.type === "CREW";
   const { cost: dispCost, reward: dispReward } = splitOnArrow(card.disp);
   const hasCost = dispCost.length > 0;
@@ -43,6 +52,7 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
         data-testid={`market-card-${card.id}`}
         data-market-ok={canBuy && affordable ? "true" : "false"}
         style={{
+          position: "relative",
           background: C.bg2,
           borderRadius: 8,
           width: "100%",
@@ -55,20 +65,48 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
       >
         <div
           style={{
+            position: "absolute",
+            inset: 0,
+            overflow: "hidden",
+            borderRadius: 8,
+            pointerEvents: "none",
+            opacity: 0.55,
+          }}
+        >
+          <CardArt card={card} palette={C} zoneColors={zoneColors} />
+        </div>
+        <div
+          style={{
+            position: "relative",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             padding: "6px 8px 3px",
           }}
         >
-          <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>
+          <span
+            style={{
+              fontSize: fs("sm"),
+              fontWeight: 700,
+              color: C.pri5,
+              textShadow: `0 1px 4px ${C.bg}, 0 0 8px ${C.bg}`,
+            }}
+          >
             {card.name}
           </span>
           <Tip tip={`Requisition cost: ${card.rc} (Req to buy / Money per sync)`}>
             <Diamond value={card.rc} size={20} />
           </Tip>
         </div>
-        <div style={{ padding: "0 8px 4px" }}>
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "0 8px 4px",
+          }}
+        >
           <span
             style={{
               fontSize: fs("micro"),
@@ -83,9 +121,38 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
           >
             {isCrew ? "★ CREW" : "OPP"}
           </span>
+          {card.zones.length > 0 && (
+            <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+              {card.zones.map((z) => {
+                const zc = zoneColors[z] || "#888";
+                const Ic = ZONE_ICONS[z];
+                const zoneName = ZONES.find((zn) => zn.id === z)?.name ?? z;
+                if (!Ic) return null;
+                return (
+                  <Tip key={z} tip={`Zone: ${zoneName}`}>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 16,
+                        height: 16,
+                        borderRadius: 3,
+                        background: zc + "33",
+                        border: `1px solid ${zc}66`,
+                      }}
+                    >
+                      <Ic color={zc} size={iconSize("sm")} />
+                    </span>
+                  </Tip>
+                );
+              })}
+            </div>
+          )}
         </div>
         <div
           style={{
+            position: "relative",
             display: "flex",
             alignItems: "stretch",
             background: C.tn2 + "cc",
@@ -93,19 +160,22 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
             borderTop: `1px solid ${C.tn3}44`,
           }}
         >
-          <div
+          <span
             style={{
-              fontSize: fs("micro"),
+              fontSize: fs("xs"),
               fontWeight: 700,
-              color: C.muted,
-              letterSpacing: "0.05em",
+              color: C.pri,
+              letterSpacing: "0.08em",
+              opacity: 0.85,
               padding: "4px 0 4px 8px",
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
+              flexShrink: 0,
+              width: 44,
             }}
           >
             DISP
-          </div>
+          </span>
           {hasCost && (
             <>
               <div
@@ -156,16 +226,30 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
         </div>
         <div
           style={{
+            position: "relative",
             display: "flex",
             alignItems: "center",
             gap: 3,
             background: C.tn0 + "dd",
-            padding: "4px 8px",
+            padding: "4px 8px 4px 0",
             fontSize: fs("sm"),
             fontWeight: 700,
           }}
         >
-          <span style={{ fontSize: fs("micro"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
+          <span
+            style={{
+              fontSize: fs("xs"),
+              fontWeight: 700,
+              color: C.muted,
+              letterSpacing: "0.08em",
+              opacity: 0.75,
+              padding: "0 0 0 8px",
+              display: "inline-flex",
+              alignItems: "center",
+              flexShrink: 0,
+              width: 44,
+            }}
+          >
             LOG
           </span>
           {card.logE ? (
