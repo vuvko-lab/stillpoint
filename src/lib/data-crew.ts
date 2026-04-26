@@ -13,6 +13,7 @@ import {
   addParts,
   addReq,
   addScrap,
+  burnAfterPlay,
   draw,
   guard,
   hasMoney,
@@ -57,7 +58,7 @@ const volunteerStarter = (id: string): Card =>
     id,
     type: "OPP",
     name: "Settlement Volunteer",
-    zones: ["local", "market", "docks"],
+    zones: ["market", "docks"],
     rc: 1,
     accent: C.warn1,
     dispatch: noop(),
@@ -70,7 +71,7 @@ const automationStarter = (id: string): Card =>
     id,
     type: "OPP",
     name: "Station Automation",
-    zones: ["connect", "market", "docks"],
+    zones: ["docks"],
     rc: 1,
     accent: C.dim,
     dispatch: noop(),
@@ -82,8 +83,8 @@ const routineStarter = (id: string): Card =>
   newCard({
     id,
     type: "OPP",
-    name: "Routine Dispatch",
-    zones: ["corp", "market", "connect"],
+    name: "Seek Opportunities",
+    zones: [],
     rc: 1,
     accent: C.warn1,
     dispatch: noop(),
@@ -91,12 +92,41 @@ const routineStarter = (id: string): Card =>
     log: addReq(2),
   });
 
+const establishLink = (id: string): Card => 
+  newCard({
+    id,
+    type: "OPP",
+    name: "Establish Link",
+    zones: ["local", "corp", "explore"],
+    rc: 1,
+    accent: C.dim,
+    dispatch: burnAfterPlay(),
+    disp: ["Burn after Dispatch"],
+    log: noop(),
+  });
+
+const broaderLink = (id: string): Card =>
+  newCard({
+    id,
+    type: "OPP",
+    name: "Discussion",
+    zones: ["local", "corp", "explore", "connect"],
+    rc: 1,
+    accent: C.dim,
+    dispatch: noop(),
+    disp: ["—"],
+    log: addReq(1),
+  });
+
 /** Starter opportunity deck dealt at game start. */
 export const OPP: Card[] = [
   volunteerStarter("vol1"),
-  volunteerStarter("vol2"),
+  // volunteerStarter("vol2"),
+  establishLink("link1"),
+  establishLink("link2"),
   automationStarter("au1"),
-  automationStarter("au2"),
+  // automationStarter("au2"),
   routineStarter("di1"),
-  routineStarter("di2"),
+  // routineStarter("di2"),
+  broaderLink("disc1"),
 ];
