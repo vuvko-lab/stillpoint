@@ -22,9 +22,9 @@ export function StrikesIndicator({ strikes, size = 11 }: StrikesIndicatorProps) 
       <span
         data-testid="strikes"
         data-value={strikes}
-        style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 4, lineHeight: 1 }}
       >
-        <span style={{ fontSize: fs("xs"), color: C.muted, letterSpacing: "0.05em" }}>
+        <span style={{ fontSize: fs("xs"), color: C.muted, letterSpacing: "0.05em", lineHeight: 1 }}>
           STRIKES
         </span>
         <SquareTracker

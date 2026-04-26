@@ -436,9 +436,9 @@ export function placeCard(
       }];
     }
   } else if (sl.discardCard) {
-    const handOpps = t.hand.filter((c) => c.type !== "CREW");
-    if (handOpps.length > 0) {
-      const options: DispatchOption[] = handOpps.map((hc) => ({
+    const handCards = t.hand;
+    if (handCards.length > 0) {
+      const options: DispatchOption[] = handCards.map((hc) => ({
         label: [hc.name] as GlyphPart[],
         check: () => true,
         fn: (state: GameState) => {

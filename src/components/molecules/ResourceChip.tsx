@@ -19,7 +19,11 @@ export function ResourceChip({ code, value, size = "19px", testId }: ResourceChi
   const tip = `${entry.name}: ${value}. ${entry.desc}`;
   return (
     <Tip tip={tip}>
-      <span data-testid={testId} data-value={value}>
+      <span
+        data-testid={testId}
+        data-value={value}
+        style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
+      >
         <G t={code} n={value} size={size} />
       </span>
     </Tip>

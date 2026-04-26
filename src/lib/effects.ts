@@ -363,6 +363,12 @@ export const hasInf =
   (s) =>
     s[key] >= n;
 
+/** True when the player has at least `n` cards in hand. */
+export const hasCardInHand =
+  (n = 1): StatePredicate =>
+  (s) =>
+    s.hand.length >= n;
+
 /** Combine multiple predicates with AND — all must pass. */
 export const and = (...checks: StatePredicate[]): StatePredicate =>
   (s) => checks.every((c) => c(s));

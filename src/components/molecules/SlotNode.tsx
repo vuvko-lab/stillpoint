@@ -6,7 +6,7 @@
 
 import type { CSSProperties } from "react";
 import type { Card, GameState, Slot, Zone } from "../../lib/types";
-import { usePalette } from "../../stores/settings-store";
+import { DEFAULT_ZONE_COLORS, usePalette, useSettingsStore } from "../../stores/settings-store";
 import { fs } from "../../lib/fs";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { GateHex } from "../atoms/GateHex";
@@ -99,6 +99,7 @@ export function SlotNode({
   tutTarget = false,
 }: SlotNodeProps) {
   const C = usePalette();
+  const allZoneColors = useSettingsStore((s) => s.zoneColors);
   const sk = `${zone.id}:${slotIdx}`;
   const occupied = state.usedSlots[sk];
   const eventLocked = state.lockedSlots[sk];
@@ -332,50 +333,59 @@ export function SlotNode({
             />
           )}
         </div>
-        {gated && gateInfo && (
-          <div
-            style={{
-              position: "absolute",
-              top: "100%",
-              left: -1,
-              display: "flex",
-              alignItems: "center",
-              background: C.bg1 + "ee",
-              border: `1px solid ${zc}44`,
-              borderRadius: "0 4px 4px 4px",
-              overflow: "hidden",
-              pointerEvents: "none",
-              lineHeight: 1,
-            }}
-          >
+        {gated && gateInfo && (() => {
+          const factionColor = gateInfo.faction
+            ? (allZoneColors[gateInfo.faction] ??
+              DEFAULT_ZONE_COLORS[gateInfo.faction] ??
+              zc)
+            : zc;
+          return (
             <div
               style={{
+                position: "absolute",
+                top: "100%",
+                left: -1,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                background: GATE_RED + "44",
-                padding: "2px 4px",
-                borderRight: `1px solid ${C.bd}33`,
+                background: C.bg1 + "ee",
+                border: `1px solid ${factionColor}44`,
+                borderRadius: "0 4px 4px 4px",
+                overflow: "hidden",
+                pointerEvents: "none",
+                lineHeight: 1,
               }}
             >
-              <IconPadlock color={GATE_RED} size={iconSize - 2} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: GATE_RED + "44",
+                  padding: "2px 4px",
+                  borderRight: `1px solid ${C.bd}33`,
+                }}
+              >
+                <IconPadlock color={GATE_RED} size={iconSize - 2} />
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 2,
+                  padding: "2px 5px",
+                  color: factionColor,
+                  fontWeight: 700,
+                  fontSize: iconSize - 3,
+                }}
+              >
+                {gateInfo.faction && (
+                  <IconFaction faction={gateInfo.faction} color={factionColor} size={iconSize - 2} />
+                )}
+                <span>≥{gateInfo.n}</span>
+              </div>
             </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 2,
-                padding: "2px 5px",
-                color: zc,
-                fontWeight: 700,
-                fontSize: iconSize - 3,
-              }}
-            >
-              {gateInfo.faction && <IconFaction faction={gateInfo.faction} color={zc} size={iconSize - 2} />}
-              <span>≥{gateInfo.n}</span>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </Tip>
   );

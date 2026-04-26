@@ -25,11 +25,11 @@ export function G({ t, n, size = "1.1em" }: GProps) {
   return (
     <Tip tip={tipText}>
       <span
-        style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 2, lineHeight: 1 }}
       >
         <Ic color={color} size={size} />
         {n !== undefined && (
-          <span style={{ fontWeight: 700, color }}>{n}</span>
+          <span style={{ fontWeight: 700, color, lineHeight: 1 }}>{n}</span>
         )}
       </span>
     </Tip>

@@ -190,6 +190,7 @@ export function HeaderBar({
               gap: 4,
               color: actionColor,
               fontWeight: remaining === 0 ? 700 : 600,
+              lineHeight: 1,
             }}
           >
             <IconAction color={actionColor} size="19px" />

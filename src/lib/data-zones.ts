@@ -25,6 +25,7 @@ import {
   discardCard,
   draw,
   guard,
+  hasCardInHand,
   hasInf,
   hasMoney,
   hasParts,
@@ -83,11 +84,7 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Community Aid",
-        cost: guard(
-          (s) => s.hand.some((c) => c.type !== "CREW"),
-          discardCard(),
-          { gateLabel: "Discard 1" },
-        ),
+        cost: guard(hasCardInHand(), discardCard(), { gateLabel: "Discard 1" }),
         reward: pipe(addScrap(1), draw(1)),
       }),
       newSlot({
@@ -135,12 +132,12 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Browse",
-        reward: pipe(addMoney(1), addParts(1)),
+        reward: pipe(addMoney(3)),
       }),
       newSlot({
         name: "Bargain Bin",
         cost: guard(hasMoney(2), payMoney(2), { gateLabel: "2 M" }),
-        reward: pipe(addScrap(3), addReq(1)),
+        reward: pipe(addScrap(4)),
       }),
       newSlot({
         name: "Premium Stock",
