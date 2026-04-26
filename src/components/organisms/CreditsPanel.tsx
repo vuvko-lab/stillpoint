@@ -113,7 +113,7 @@ export function CreditsPanel() {
               Icons — game-icons.net (CC BY 3.0)
             </div>
             <div style={{ fontSize: fs("xs"), color: C.pri5, lineHeight: 1.6 }}>
-              <div>bouncing-spring — Lorc</div>
+              <div>screw — Delapouite</div>
               <div>pokecog — Delapouite</div>
               <div>credits-currency — Skoll</div>
               <div>riposte — Lorc</div>
@@ -129,6 +129,27 @@ export function CreditsPanel() {
               <div>circuitry — Lorc</div>
               <div>plain-padlock — Delapouite</div>
               <div>moon-orbit — Delapouite (favicon)</div>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+              Icons — Noun Project (CC BY 3.0)
+            </div>
+            <div style={{ fontSize: fs("xs"), color: C.pri5, lineHeight: 1.6 }}>
+              <div>
+                deck of cards — Daniel Solis (
+                <a
+                  href="https://thenounproject.com/browse/icons/term/deck-of-cards/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="deck of cards Icons"
+                  style={{ color: C.pri, textDecoration: "none" }}
+                >
+                  Noun Project
+                </a>
+                )
+              </div>
             </div>
           </div>
 

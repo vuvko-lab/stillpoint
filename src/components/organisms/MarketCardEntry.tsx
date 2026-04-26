@@ -14,7 +14,7 @@ import { CardArt } from "../atoms/CardArt";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { Tip } from "../atoms/Tip";
-import { ZONE_ICONS } from "../atoms/icons";
+import { IconPin, ZONE_ICONS } from "../atoms/icons";
 import { ZONES } from "../../lib/game-data";
 import { CardHoverPreview } from "./CardNameLink";
 
@@ -117,9 +117,20 @@ export function MarketCardEntry({ card, affordable, canBuy }: MarketCardEntryPro
               background: isCrew ? card.accent + "33" : C.warn1 + "22",
               color: isCrew ? card.accent : C.warn1,
               border: `1px solid ${isCrew ? card.accent + "55" : C.warn1 + "33"}`,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 3,
+              lineHeight: 1,
             }}
           >
-            {isCrew ? "★ CREW" : "OPP"}
+            {isCrew ? (
+              <>
+                <IconPin color={card.accent} size="0.9em" />
+                CREW
+              </>
+            ) : (
+              "OPP"
+            )}
           </span>
           {card.zones.length > 0 && (
             <div style={{ display: "flex", alignItems: "center", gap: 3 }}>

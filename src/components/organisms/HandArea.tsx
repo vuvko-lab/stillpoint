@@ -15,7 +15,7 @@ import type { CardAnim, TutHighlight } from "../../stores/ui-store";
 import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { IconCardDraw, IconCardBurn } from "../atoms/icons";
-import { PileBtn } from "../molecules/PileBtn";
+import { CardPileBtn } from "../molecules/CardPileBtn";
 import { CardComp, CARD_H, PEEK_HIDE } from "../molecules/CardComp";
 import type { Card } from "../../lib/types";
 import { fs } from "../../lib/fs";
@@ -112,7 +112,7 @@ export function HandArea({
           overflow: "visible",
         }}
       >
-        <PileBtn
+        <CardPileBtn
           count={s.deck.length}
           label="Draw"
           icon={<IconCardDraw color={C.ok1} size={`calc(var(--fs-base) * 2.418)`} />}
@@ -213,7 +213,7 @@ export function HandArea({
                       whiteSpace: "nowrap",
                     }}
                   >
-                    +{potentialLogReq} log
+                    +{potentialLogReq} REQ
                   </div>
                 )}
               </div>
@@ -247,7 +247,7 @@ export function HandArea({
                   transition: "all 0.3s",
                 }}
               >
-                LOG {s.hand.length}
+                LOG
               </button>
             </Tip>
           )}
@@ -275,7 +275,7 @@ export function HandArea({
               </button>
             </Tip>
           )}
-          <PileBtn
+          <CardPileBtn
             count={s.discard.length}
             label="Discard"
             icon={<IconCardBurn color={C.err1} size={`calc(var(--fs-base) * 2.418)`} />}

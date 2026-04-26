@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { PileBtn } from "../components/molecules/PileBtn";
+import { CardPileBtn } from "../components/molecules/CardPileBtn";
 
 const meta = {
-  title: "Molecules/PileBtn",
-  component: PileBtn,
+  title: "Molecules/CardPileBtn",
+  component: CardPileBtn,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof PileBtn>;
+} satisfies Meta<typeof CardPileBtn>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -22,7 +22,7 @@ import { Tip } from "../atoms/Tip";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { CardArt } from "../atoms/CardArt";
-import { ZONE_ICONS } from "../atoms/icons";
+import { IconPin, ZONE_ICONS } from "../atoms/icons";
 import { ZONES } from "../../lib/game-data";
 import { CardTooltip } from "./CardTooltip";
 
@@ -270,9 +270,20 @@ export function CardComp({
                     color: isCrew ? docksColor : C.warn1,
                     border: `1px solid ${isCrew ? docksColor + "77" : C.warn1 + "55"}`,
                     boxShadow: `0 1px 4px ${C.bg}88`,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    lineHeight: 1,
                   }}
                 >
-                  {isCrew ? "★ CREW" : "OPP"}
+                  {isCrew ? (
+                    <>
+                      <IconPin color={docksColor} size="0.9em" />
+                      CREW
+                    </>
+                  ) : (
+                    "OPP"
+                  )}
                 </span>
               </div>
               {isCrew && card.title && (

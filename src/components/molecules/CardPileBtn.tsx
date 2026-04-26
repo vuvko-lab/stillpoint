@@ -9,7 +9,7 @@ import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
 import { fs } from "../../lib/fs";
 
-interface PileBtnProps {
+interface CardPileBtnProps {
   count: number;
   label: string;
   icon: ReactNode;
@@ -19,7 +19,7 @@ interface PileBtnProps {
   pileId?: "draw" | "discard";
 }
 
-export function PileBtn({ count, label, icon, onClick, tip, pileId }: PileBtnProps) {
+export function CardPileBtn({ count, label, icon, onClick, tip, pileId }: CardPileBtnProps) {
   const C = usePalette();
   return (
     <Tip tip={tip}>

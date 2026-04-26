@@ -18,6 +18,7 @@ import heleneContour from "../../assets/images/helene-contour.webp";
 import { SlotNode } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
 import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
+import { SquareTracker } from "../molecules/SquareTracker";
 import { DeckBudget } from "../molecules/DeckBudget";
 import { Tip } from "../atoms/Tip";
 import { ZONE_ICONS } from "../atoms/icons";
@@ -255,25 +256,20 @@ export function MapBoard({
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {getDocksJobSlots(state).map((group) => (
                   <div key={group.job.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <div style={{ fontSize: fs("xs"), fontWeight: 700, color: zc }}>
-                      {group.job.name}
-                    </div>
-                    <div
-                      style={{
-                        height: 3,
-                        width: "100%",
-                        background: "#00000033",
-                        borderRadius: 1.5,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: "100%",
-                          width: `${(group.job.progress / group.job.target) * 100}%`,
-                          background: zc,
-                          transition: "width 0.3s",
-                        }}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ fontSize: fs("xs"), fontWeight: 700, color: zc }}>
+                        {group.job.name}
+                      </span>
+                      <SquareTracker
+                        count={group.job.progress}
+                        max={group.job.target}
+                        fillDirection="left-to-right"
+                        filledColor={zc}
+                        emptyColor={C.bg}
+                        borderColor={zc}
+                        borderWidth={1}
+                        size={9}
+                        gap={3}
                       />
                     </div>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

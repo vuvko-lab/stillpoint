@@ -15,6 +15,7 @@ import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { InfTrack } from "../molecules/InfTrack";
 import { SlotPopoverBody } from "../molecules/SlotNode";
 import { ZoneColorPicker } from "../molecules/ZoneColorPicker";
+import { SquareTracker } from "../molecules/SquareTracker";
 import { UntilSyncTracker } from "../molecules/UntilSyncTracker";
 import { DeckBudget } from "../molecules/DeckBudget";
 import { ZONE_ICONS } from "../atoms/icons";
@@ -134,26 +135,27 @@ export function ZonePanel({
           {zone.id === "docks" ? (
             getDocksJobSlots(state).map((group) => (
               <div key={group.job.id} style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: fs("xs"), fontWeight: 700, color: zc, marginBottom: 4 }}>
-                  {group.job.name}
-                </div>
                 <div
                   style={{
-                    height: 3,
-                    width: "100%",
-                    background: "#00000033",
-                    borderRadius: 1.5,
-                    overflow: "hidden",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
                     marginBottom: 6,
                   }}
                 >
-                  <div
-                    style={{
-                      height: "100%",
-                      width: `${(group.job.progress / group.job.target) * 100}%`,
-                      background: zc,
-                      transition: "width 0.3s",
-                    }}
+                  <span style={{ fontSize: fs("xs"), fontWeight: 700, color: zc }}>
+                    {group.job.name}
+                  </span>
+                  <SquareTracker
+                    count={group.job.progress}
+                    max={group.job.target}
+                    fillDirection="left-to-right"
+                    filledColor={zc}
+                    emptyColor={C.bg}
+                    borderColor={zc}
+                    borderWidth={1}
+                    size={9}
+                    gap={3}
                   />
                 </div>
                 {group.slots.map((sl, j) => {

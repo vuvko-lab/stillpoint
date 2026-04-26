@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
-import { IconMenu, IconAction } from "../atoms/icons";
+import { IconDeck, IconMenu, IconAction } from "../atoms/icons";
 import { ResourceChip } from "../molecules/ResourceChip";
 import { BoardViewToggle } from "../molecules/BoardViewToggle";
 import { StrikesIndicator } from "./StrikesIndicator";
@@ -220,9 +220,14 @@ export function HeaderBar({
             border: `1px solid ${C.bd}`,
             color: C.muted,
             cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            lineHeight: 1,
           }}
         >
-          🃏 Deck ({deckCount})
+          <IconDeck color={C.muted} size="14px" />
+          Deck ({deckCount})
         </button>
         <button
           onClick={onToggleConfig}
