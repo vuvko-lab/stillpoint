@@ -9,17 +9,19 @@ import { DEFAULT_PALETTE as C, FC } from "./colors";
 import { newCard } from "./card-builder";
 import {
   addInf,
-  addMoney,
-  addParts,
+  addProgress,
   addRandomInf,
   addReq,
   burn,
   burnAfterPlay,
+  burnSelf,
   draw,
   guard,
   hasMoney,
   ifElse,
   logOptional,
+  logPickOne,
+  noop,
   optional,
   payMoney,
   pipe,
@@ -40,17 +42,34 @@ export const CREDIT_CARD_DEF = newCard({
   log: logOptional(ifElse(hasMoney(1), payMoney(1), spendInf("corpInf", 1))),
 });
 
-/** Reserve card minted from the Supply Req. button on the sync screen. */
-export const SUPPLY_REQ_DEF = newCard({
-  id: "supply_req",
-  type: "OPP",
-  name: "Supply Req.",
-  zones: ["market", "connect", "docks"],
-  rc: 2,
-  accent: C.dim,
-  dispatch: addParts(1),
-  log: addMoney(1),
-});
+/**
+ * Supply Requisition factory — builds a fresh card per minted instance
+ * so the burnSelf closure binds to the runtime card id rather than the
+ * shared template id. Used by `buyCard("reserve")` and the save-load
+ * registry.
+ */
+export const newSupplyReq = (id: string): Card =>
+  newCard({
+    id,
+    type: "OPP",
+    name: "Supply Req.",
+    zones: ["connect", "market", "corp"],
+    rc: 2,
+    accent: C.dim,
+    dispatch: noop(),
+    disp: ["—"],
+    log: logPickOne([
+      { label: [["R", 2]], check: () => true, effect: addReq(2) },
+      {
+        label: [["B"], "=>", ["V", 1]],
+        check: (s) => s.activeJobs.length > 0,
+        effect: pipe(addProgress(1), burnSelf(id)),
+      },
+    ]),
+  });
+
+/** Reserve card template: a default-id instance for the load registry. */
+export const SUPPLY_REQ_DEF: Card = newSupplyReq("supply_req");
 
 const FACTION_ZONE_ID: Record<"corp" | "local" | "explorer", string> = {
   corp: "corp",

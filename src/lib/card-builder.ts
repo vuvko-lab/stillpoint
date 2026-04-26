@@ -24,6 +24,7 @@ import type {
   Effect,
   GuardedEffect,
   LogOptionalEffect,
+  LogSpec,
   PickOneOption,
 } from "./effects";
 
@@ -40,6 +41,12 @@ function isPickOne(
   d: DispatchSpec,
 ): d is { kind: "pickOne"; options: PickOneOption[]; header?: GlyphPart[] } {
   return (d as { kind?: string }).kind === "pickOne";
+}
+
+function isLogPickOne(
+  l: LogSpec,
+): l is { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] } {
+  return (l as { kind?: string }).kind === "logPickOne";
 }
 
 function joinPickOneLabels(options: PickOneOption[]): GlyphPart[] {
@@ -61,7 +68,7 @@ export interface NewCardInput {
   rc: number;
   accent: HexColor;
   dispatch: DispatchSpec;
-  log: Effect;
+  log: LogSpec;
   /** Override the auto-derived dispatch glyph — use for arrow-joined labels. */
   disp?: GlyphPart[];
   /** Override the auto-derived log glyph. `null` suppresses the badge. */
@@ -148,9 +155,18 @@ export function newCard(input: NewCardInput): Card {
 
   if (dispOverride !== undefined) disp = dispOverride;
 
-  if (log.tip.includes("Burned after play")) burnAfterPlay = true;
+  const logIsPickOne = isLogPickOne(log);
+  const logEffect: Effect | null = logIsPickOne ? null : (log as Effect);
+  if (!logIsPickOne && (log as Effect).tip.includes("Burned after play")) {
+    burnAfterPlay = true;
+  }
 
-  const derivedLogE: GlyphPart[] | null = log.glyph.length ? log.glyph : null;
+  const derivedLogE: GlyphPart[] | null = logIsPickOne
+    ? (log as { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] }).header
+        ?? joinPickOneLabels(
+          (log as { kind: "logPickOne"; options: PickOneOption[] }).options,
+        )
+    : (logEffect && logEffect.glyph.length ? logEffect.glyph : null);
   const logE = logEOverride !== undefined ? logEOverride : derivedLogE;
 
   const card: Card = {
@@ -162,7 +178,7 @@ export function newCard(input: NewCardInput): Card {
     disp,
     dispatchFn,
     logE,
-    logFn: log.fn,
+    logFn: logEffect ? logEffect.fn : identity,
     accent,
   };
   if (title !== undefined) card.title = title;
@@ -178,9 +194,24 @@ export function newCard(input: NewCardInput): Card {
   if (burnCard) card.burnCard = true;
   if (burnAfterPlay) card.burnAfterPlay = true;
 
-  if ((log as LogOptionalEffect).optional) {
-    const realLogFn = log.fn;
-    const logGlyph = logE ?? log.glyph;
+  if (logIsPickOne) {
+    const lp = log as { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] };
+    const logGlyph = logE ?? lp.header ?? joinPickOneLabels(lp.options);
+    const options: DispatchOption[] = lp.options.map((o) => ({
+      label: o.label,
+      check: o.check,
+      fn: o.effect.fn,
+    }));
+    card.logFn = (s) => ({
+      ...s,
+      pendingDispatch: [
+        ...s.pendingDispatch,
+        { card, desc: logGlyph, kind: "log" as const, options },
+      ],
+    });
+  } else if (logEffect && (logEffect as LogOptionalEffect).optional) {
+    const realLogFn = logEffect.fn;
+    const logGlyph = logE ?? logEffect.glyph;
     card.logFn = (s) => ({
       ...s,
       pendingDispatch: [
@@ -210,10 +241,13 @@ export function newSlot(input: NewSlotInput): Slot {
   const check: StatePredicate = (s) => costCheck(s) && extraGate(s);
   const pay: StateFn = cost?.fn ?? identity;
   const costTxt: string | GlyphPart[] = cost ? cost.glyph : "Free";
+  const costTip = cost?.tip ?? "";
   const cycleMarket = reward.tip.includes("Cycle market");
   const freeSlot = reward.tip.includes("Free a used slot");
   const unlockSlot = reward.tip.includes("Unlock a locked slot");
-  const discardCard = reward.tip.includes("Discard 1 from hand");
+  const discardCard =
+    reward.tip.includes("Discard 1 from hand") ||
+    costTip.includes("Discard 1 from hand");
   const cycleCard = reward.tip.includes("Cycle: discard 1");
   const burnCard = reward.tip.includes("from collection (choose)");
   const slot: Slot = {

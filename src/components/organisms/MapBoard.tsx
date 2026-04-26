@@ -138,7 +138,7 @@ export function MapBoard({
         position: "relative",
         borderRadius: 10,
         overflow: "hidden",
-        background: "#070e1c",
+        background: "#0a172e",
         border: `1px solid ${FRAME_COLOR}`,
         minHeight: 0,
       }}
@@ -150,8 +150,11 @@ export function MapBoard({
           width: "100%",
           height: "100%",
           backgroundImage: `url(${heleneContour})`,
-          backgroundSize: "cover",
+          backgroundSize: "contain",
+          backgroundRepeat: "no-repeat",
           backgroundPosition: "center",
+          transform: "translateX(-5%) scale(2.0)",
+          transformOrigin: "center",
           pointerEvents: "none",
         }}
       />

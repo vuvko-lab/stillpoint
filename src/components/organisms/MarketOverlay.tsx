@@ -4,9 +4,9 @@ import type { HexColor } from "../../lib/colors";
 import { usePalette } from "../../stores/settings-store";
 import { CardComp } from "../molecules/CardComp";
 import { Diamond } from "../atoms/Diamond";
-import { G } from "../atoms/G";
 import { Tip } from "../atoms/Tip";
 import { fs } from "../../lib/fs";
+import { SUPPLY_REQ_DEF } from "../../lib/game-data";
 
 interface MarketOverlayProps {
   state: GameState;
@@ -89,7 +89,7 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
               >
                 <Diamond value={s.req} size={18} />
                 <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>
-                  {s.req} Req available
+                  Requisition available
                 </span>
               </div>
             </Tip>
@@ -161,59 +161,50 @@ export function MarketOverlay({ state: s, zoneColors, onBuy, onClose }: MarketOv
                 );
               })}
 
-              {/* Supply Req */}
+              {/* Supply Req as a regular market card */}
               {(() => {
                 const ok = s.req >= 2 && s.reserveBought < s.reserveMax;
+                const supplyCard = { ...SUPPLY_REQ_DEF, id: "reserve" };
                 return (
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                    <div
-                      style={{
-                        width: 200,
-                        height: 280,
-                        borderRadius: 12,
-                        background: C.bg2,
-                        border: `1px dashed ${ok ? C.pri + "55" : C.bd}`,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        opacity: ok ? 1 : 0.45,
-                      }}
-                    >
-                      <Diamond value={2} size={28} />
-                      <div style={{ fontSize: fs("base"), fontWeight: 700, color: C.pri5 }}>Supply Req.</div>
-                      <div style={{ fontSize: fs("sm"), color: C.muted }}>
-                        +2<G t="M" /> overhead
-                      </div>
-                      <div style={{ fontSize: fs("xs"), color: C.dim }}>
-                        {s.reserveBought}/{s.reserveMax} used
-                      </div>
+                  <div key="reserve" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                    <div style={{ opacity: ok ? 1 : 0.45, transition: "opacity 0.15s" }}>
+                      <CardComp
+                        card={supplyCard}
+                        zoneColors={zoneColors}
+                        anim={purchasingId === "reserve" ? "dispatch" : ""}
+                      />
                     </div>
-                    <button
-                      onClick={() => ok && !purchasingId && handleBuy("reserve")}
-                      disabled={!ok}
-                      style={{
-                        width: "100%",
-                        padding: "6px 12px",
-                        borderRadius: 6,
-                        fontSize: fs("sm"),
-                        fontWeight: 700,
-                        fontFamily: "inherit",
-                        cursor: ok ? "pointer" : "not-allowed",
-                        background: ok ? C.pri + "18" : "transparent",
-                        border: `1px solid ${ok ? C.pri + "66" : C.bd + "44"}`,
-                        color: ok ? C.pri : C.muted,
-                        transition: "all 0.15s",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 4,
-                      }}
-                    >
-                      <Diamond value={2} size={14} />
-                      {ok ? "Buy" : s.reserveBought >= s.reserveMax ? "Limit reached" : "Need 2 Req"}
-                    </button>
+                    <Tip tip={`Supply Requisition. ${s.reserveBought}/${s.reserveMax} used this sync.`}>
+                      <button
+                        data-testid="market-card-reserve"
+                        onClick={() => ok && !purchasingId && handleBuy("reserve")}
+                        disabled={!ok}
+                        style={{
+                          width: "100%",
+                          padding: "6px 12px",
+                          borderRadius: 6,
+                          fontSize: fs("sm"),
+                          fontWeight: 700,
+                          fontFamily: "inherit",
+                          cursor: ok ? "pointer" : "not-allowed",
+                          background: ok ? C.pri + "18" : "transparent",
+                          border: `1px solid ${ok ? C.pri + "66" : C.bd + "44"}`,
+                          color: ok ? C.pri : C.muted,
+                          transition: "all 0.15s",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 4,
+                        }}
+                      >
+                        <Diamond value={2} size={14} />
+                        {ok
+                          ? `Buy (${s.reserveBought}/${s.reserveMax})`
+                          : s.reserveBought >= s.reserveMax
+                            ? "Limit reached"
+                            : "Need 2 Req"}
+                      </button>
+                    </Tip>
                   </div>
                 );
               })()}

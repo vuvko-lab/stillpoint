@@ -9,14 +9,13 @@ import { useState } from "react";
 import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
 import { Tip } from "../atoms/Tip";
-import { G } from "../atoms/G";
-import { Diamond } from "../atoms/Diamond";
-import { IconMenu } from "../atoms/icons";
+import { IconMenu, IconAction } from "../atoms/icons";
+import { ResourceChip } from "../molecules/ResourceChip";
+import { StrikesIndicator } from "./StrikesIndicator";
 import { fs } from "../../lib/fs";
 
 interface HeaderBarProps {
   state: GameState;
-  canBuy: boolean;
   showConfig: boolean;
   onOpenDeck: () => void;
   onToggleConfig: () => void;
@@ -25,7 +24,6 @@ interface HeaderBarProps {
 
 export function HeaderBar({
   state: s,
-  canBuy,
   showConfig,
   onOpenDeck,
   onToggleConfig,
@@ -125,25 +123,6 @@ export function HeaderBar({
             {phaseLabel}
           </span>
         </Tip>
-        <Tip
-          tip={`${remaining} dispatch energy remaining this cycle out of ${s.energy} total.`}
-        >
-          <span
-            style={{
-              color: actionColor,
-              fontWeight: remaining === 0 ? 700 : undefined,
-            }}
-          >
-            Energy {remaining}/{s.energy}
-          </span>
-        </Tip>
-        {canBuy && (
-          <Tip tip="Req earned from logging. Spend on market cards, dock progress, or faction influence.">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-              <Diamond value={s.req} size={22} />
-            </span>
-          </Tip>
-        )}
         {activeEventCount > 0 && (
           <div style={{ position: "relative" }}>
             <Tip tip={activeEventLines.join(" | ")}>
@@ -202,33 +181,26 @@ export function HeaderBar({
         }}
       >
         <Tip
-          tip={`Scrap: ${s.scrap}. Abundant crafting material. Source: zones, logs. Sink: Workshop, Docks.`}
+          tip={`${remaining} dispatch energy remaining this cycle out of ${s.energy} total.`}
         >
-          <span data-testid="res-scrap" data-value={s.scrap}>
-            <G t="S" n={s.scrap} size="19px" />
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              color: actionColor,
+              fontWeight: remaining === 0 ? 700 : 600,
+            }}
+          >
+            <IconAction color={actionColor} size="19px" />
+            {remaining}/{s.energy}
           </span>
         </Tip>
-        <Tip
-          tip={`Parts: ${s.parts}. Refined components. Source: Workshop, Market. Sink: Docks, zone costs.`}
-        >
-          <span data-testid="res-parts" data-value={s.parts}>
-            <G t="P" n={s.parts} size="19px" />
-          </span>
-        </Tip>
-        <Tip
-          tip={`Tech: ${s.tech}. Rare. Source: Premium Stock, Explorers. Sink: faction gated slots.`}
-        >
-          <span data-testid="res-tech" data-value={s.tech}>
-            <G t="T" n={s.tech} size="19px" />
-          </span>
-        </Tip>
-        <Tip
-          tip={`Money: ${s.credits}. Pays overhead at sync. Source: Corporate, Docks. Sink: overhead, zone costs.`}
-        >
-          <span data-testid="res-money" data-value={s.credits}>
-            <G t="M" n={s.credits} size="19px" />
-          </span>
-        </Tip>
+        <ResourceChip code="S" value={s.scrap} testId="res-scrap" />
+        <ResourceChip code="P" value={s.parts} testId="res-parts" />
+        <ResourceChip code="T" value={s.tech} testId="res-tech" />
+        <ResourceChip code="M" value={s.credits} testId="res-money" />
+        <StrikesIndicator strikes={s.strikes} />
       </div>
       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
         <button

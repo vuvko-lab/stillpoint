@@ -58,8 +58,8 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Research Contract",
         cost: guard(hasTech(2), payTech(2), { gateLabel: "2 T" }),
-        gate: hasInf("corpInf", 2),
-        gateLabel: `Corp ≥ 2`,
+        // gate: hasInf("corpInf", 2),
+        // gateLabel: `Corp ≥ 2`,
         reward: pipe(addMoney(7), addEnergy(1)),
       }),
       newSlot({
@@ -83,7 +83,12 @@ export const ZONES: Zone[] = [
     slots: [
       newSlot({
         name: "Community Aid",
-        reward: pipe(addScrap(1), discardCard(), draw(1)),
+        cost: guard(
+          (s) => s.hand.some((c) => c.type !== "CREW"),
+          discardCard(),
+          { gateLabel: "Discard 1" },
+        ),
+        reward: pipe(addScrap(1), draw(1)),
       }),
       newSlot({
         name: "Local Provider",
@@ -140,6 +145,8 @@ export const ZONES: Zone[] = [
       newSlot({
         name: "Premium Stock",
         cost: guard(hasMoney(5), payMoney(5), { gateLabel: "5 M" }),
+        gate: hasInf("explorerInf", 2),
+        gateLabel: `Exp ≥ 2`,
         reward: pipe(addTech(1), draw(2)),
       }),
     ],
@@ -160,6 +167,12 @@ export const ZONES: Zone[] = [
         name: "Pull Strings",
         cost: guard(hasParts(2), payParts(2), { gateLabel: "2 P" }),
         reward: pipe(draw(1), addMoney(4)),
+      }),
+      newSlot({
+        name: "Collect",
+        gate: hasInf("localInf", 3),
+        gateLabel: `Local ≥ 3`,
+        reward: pipe(addScrap(2), addParts(1)),
       }),
     ],
   },

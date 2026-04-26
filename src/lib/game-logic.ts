@@ -11,10 +11,10 @@
 
 import {
   CREW, OPP, MKT, ZONES,
-  SUPPLY_REQ_DEF,
+  newSupplyReq,
 } from "./game-data";
 import { SYNC_SHOP, getBoardUpgradeSlots } from "./sync-shop";
-import { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
+import { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 import { selectSyncEvents, SURVIVAL_CONFIG } from "./sync-events";
 import { track } from "./analytics";
 import {
@@ -36,7 +36,6 @@ import type {
   GameState,
   GlyphPart,
   InfluenceKey,
-  Job,
   PendingDispatch,
   Slot,
   Zone,
@@ -45,7 +44,7 @@ import type {
 // Re-export deck primitives so existing consumers don't have to change
 // import paths. Source lives in [./deck.ts](./deck.ts) to break the
 // cycle with `effects.ts`.
-export { burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
+export { advanceActiveJob, burnFromCollection, calcOH, cycleMarketCard, drawN } from "./deck";
 
 /** Fresh game state — the `useState` initializer. */
 export function initState(mode: "story" | "survival" = "story"): GameState {
@@ -238,36 +237,6 @@ function fillSurvivalJobs(s: GameState, budget: number): GameState {
  * meets or exceeds the target, fire the reward, increment the
  * block-completion counter, and move the job to the discard pile.
  */
-export function advanceActiveJob(
-  s: GameState,
-  jobId: string,
-  n: number,
-): GameState {
-  const idx = s.activeJobs.findIndex((j) => j.id === jobId);
-  if (idx === -1) return s;
-  const job = s.activeJobs[idx];
-  const newProgress = job.progress + n;
-  if (newProgress < job.target) {
-    const next: ActiveJob = { ...job, progress: newProgress };
-    const activeJobs = [...s.activeJobs];
-    activeJobs[idx] = next;
-    return { ...s, activeJobs };
-  }
-  let t: GameState = {
-    ...s,
-    activeJobs: s.activeJobs.filter((_, i) => i !== idx),
-    jobsDiscard: [...s.jobsDiscard, stripActive(job)],
-    jobsCompletedThisBlock: s.jobsCompletedThisBlock + 1,
-    log: [...s.log, `✓ Dock job complete: ${job.name}`],
-  };
-  t = job.rewardFn(t);
-  return t;
-}
-
-function stripActive(j: ActiveJob): Job {
-  const { progress: _progress, ...rest } = j;
-  return rest;
-}
 
 /**
  * Start-of-cycle draw. Pulls crew back into hand, tops up from the deck,
@@ -674,9 +643,20 @@ export function previewLogReq(cards: Card[], s: GameState): number {
 export function logPhase(s: GameState): GameState {
   let t: GameState = { ...s, phase: "spending" };
   const reqBefore = t.req;
-  for (const c of t.hand) t = c.logFn(t);
+  const handCards = t.hand;
+  for (const c of handCards) t = c.logFn(t);
   const reqDelta = t.req - reqBefore;
-  t.logged = [...t.hand];
+  t.logged = [...handCards];
+  // Move OPP cards to discard immediately. CREW cards return to hand
+  // via drawPhase. burnAfterPlay cards leave the collection entirely.
+  for (const c of handCards) {
+    if (c.type !== "OPP") continue;
+    if (c.burnAfterPlay) {
+      t = burnFromCollection(t, c.id);
+    } else {
+      t.discard = [...t.discard, c];
+    }
+  }
   t.hand = [];
   t.sel = null;
   t.log = [...t.log, `✦ Log ${t.logged.length} cards → +${reqDelta} Req`];
@@ -692,15 +672,7 @@ export function logPhase(s: GameState): GameState {
  */
 export function endCycle(s: GameState): GameState {
   let t: GameState = { ...s };
-  for (const c of t.logged) {
-    if (c.type === "OPP") {
-      if (c.burnAfterPlay) {
-        t = burnFromCollection(t, c.id);
-      } else {
-        t.discard = [...t.discard, c];
-      }
-    }
-  }
+  // Logged OPP cards already moved to discard / burned during logPhase.
   t.placed = [];
   t.logged = [];
   t.sel = null;
@@ -868,7 +840,7 @@ export function buyCard(s: GameState, id: string): GameState {
     if (t.req < 2 || t.reserveBought >= t.reserveMax) return t;
     t.req -= 2;
     t.reserveBought++;
-    const reserveCard = { ...SUPPLY_REQ_DEF, id: `res${Date.now()}` };
+    const reserveCard = newSupplyReq(`res${Date.now()}`);
     t.discard = [...t.discard, reserveCard];
     t.collection = [...t.collection, reserveCard];
     t.log = [...t.log, `⊕ Supply Req. (2R)`];

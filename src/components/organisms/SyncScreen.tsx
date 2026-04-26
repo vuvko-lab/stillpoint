@@ -13,9 +13,7 @@ import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { SURVIVAL_CONFIG } from "../../lib/sync-events";
 import { Diamond } from "../atoms/Diamond";
 import { RenderGlyphs } from "../atoms/RenderGlyphs";
-import { Tip } from "../atoms/Tip";
-import { CardComp } from "../molecules/CardComp";
-import { CardTooltip } from "../molecules/CardTooltip";
+import { CardNameLink } from "./CardNameLink";
 import { PileOverlay } from "./PileOverlay";
 import { fs } from "../../lib/fs";
 
@@ -72,40 +70,6 @@ function ShopBtn({
   );
 }
 
-function CardPreviewBody({ card, zoneColors }: { card: Card; zoneColors: Record<string, string> }) {
-  return (
-    <div style={{ display: "flex", gap: 12 }}>
-      <div style={{ flexShrink: 0 }}>
-        <CardComp card={card} zoneColors={zoneColors} />
-      </div>
-      <div style={{ width: 300, overflowY: "auto", maxHeight: 400 }}>
-        <CardTooltip card={card} zoneColors={zoneColors} />
-      </div>
-    </div>
-  );
-}
-
-function CardNameLink({ card }: { card: Card }) {
-  const C = usePalette();
-  const zoneColors = useSettingsStore((x) => x.zoneColors);
-  return (
-    <Tip tip={<CardPreviewBody card={card} zoneColors={zoneColors} />} maxWidth={620}>
-      <span
-        style={{
-          color: C.pri,
-          textDecoration: "underline",
-          textDecorationColor: C.pri + "77",
-          fontSize: "inherit",
-          fontFamily: "inherit",
-          fontWeight: 600,
-          cursor: "default",
-        }}
-      >
-        {card.name}
-      </span>
-    </Tip>
-  );
-}
 
 /**
  * Render a rewardLabel string, substituting any `{card}` token with a

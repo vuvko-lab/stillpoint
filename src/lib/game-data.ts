@@ -21,6 +21,7 @@ export { ZONES } from "./data-zones";
 export {
   CREDIT_CARD_DEF,
   SUPPLY_REQ_DEF,
+  newSupplyReq,
   createFactionSupportCard,
   createInterestingVisitorCard,
   createUnintendedConsequencesCard,

@@ -6,26 +6,12 @@
  */
 
 import { INFLUENCE_CAP } from "../../lib/game-config";
-import type { GameState, GlyphPart } from "../../lib/types";
+import { SUPPLY_REQ_DEF } from "../../lib/game-data";
+import type { GameState } from "../../lib/types";
 import { usePalette } from "../../stores/settings-store";
-import { Tip } from "../atoms/Tip";
-import { Diamond } from "../atoms/Diamond";
-import { RenderGlyphs } from "../atoms/RenderGlyphs";
 import { SpBtn } from "../molecules/SpBtn";
+import { MarketCardEntry } from "./MarketCardEntry";
 import { fs } from "../../lib/fs";
-import { iconSize } from "../../lib/icon-scale";
-import { SquareTracker } from "../molecules/SquareTracker";
-
-const COST_TINT = "#e8944a22";
-
-function splitOnArrow(parts: GlyphPart[]): {
-  cost: GlyphPart[];
-  reward: GlyphPart[];
-} {
-  const i = parts.findIndex((p) => typeof p === "string" && p.trim() === "=>");
-  if (i < 0) return { cost: [], reward: parts };
-  return { cost: parts.slice(0, i), reward: parts.slice(i + 1) };
-}
 
 interface RightPanelProps {
   state: GameState;
@@ -47,44 +33,21 @@ export function RightPanel({
   return (
     <div
       style={{
-        width: 267,
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        width: 220,
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
         gap: 5,
         overflowY: "auto",
+        padding: 6,
+        background: "transparent",
+        zIndex: 5,
       }}
     >
-      <Tip
-        block
-        tip={`Strikes: ${s.strikes}/3. Miss a dock job deadline or can't pay overhead with 0 Corp influence = strike. 3 strikes = fired.`}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "5px 10px",
-            width: "100%",
-            background: C.bg1,
-            borderRadius: 6,
-            border: `1px solid ${C.bd}`,
-          }}
-        >
-          <span style={{ fontSize: fs("sm"), fontWeight: 600, color: C.muted }}>
-            Strikes
-          </span>
-          <SquareTracker
-            count={s.strikes}
-            max={3}
-            fillDirection="left-to-right"
-            filledColor={C.err0}
-            emptyColor={C.bg}
-            borderColor={C.bd}
-            borderWidth={2}
-          />
-        </div>
-      </Tip>
       <div
         style={{
           display: "flex",
@@ -123,172 +86,20 @@ export function RightPanel({
           </button>
         )}
       </div>
-      {s.market.map((c) => {
-        const affordable = s.req >= c.rc;
-        const isCrew = c.type === "CREW";
-        const { cost: dispCost, reward: dispReward } = splitOnArrow(c.disp);
-        const hasCost = dispCost.length > 0;
-        return (
-          <Tip key={c.id} block>
-            <div
-              data-testid={`market-card-${c.id}`}
-              data-market-ok={canBuy && affordable ? "true" : "false"}
-              style={{
-                background: C.bg2,
-                borderRadius: 8,
-                width: "100%",
-                overflow: "hidden",
-                border: `1px solid ${canBuy && affordable ? C.pri + "55" : C.bd}`,
-                boxShadow: `0 2px 8px ${C.bg}66`,
-                opacity: canBuy && !affordable ? 0.45 : 1,
-                transition: "all 0.15s",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "6px 8px 3px",
-                }}
-              >
-                <span style={{ fontSize: fs("sm"), fontWeight: 700, color: C.pri5 }}>
-                  {c.name}
-                </span>
-                <Tip tip={`Requisition cost: ${c.rc} (Req to buy / Money per sync)`}>
-                  <Diamond value={c.rc} size={20} />
-                </Tip>
-              </div>
-              <div style={{ padding: "0 8px 4px" }}>
-                <span
-                  style={{
-                    fontSize: fs("micro"),
-                    fontWeight: 800,
-                    letterSpacing: "0.06em",
-                    padding: "1px 5px",
-                    borderRadius: 3,
-                    background: isCrew ? c.accent + "33" : C.warn1 + "22",
-                    color: isCrew ? c.accent : C.warn1,
-                    border: `1px solid ${isCrew ? c.accent + "55" : C.warn1 + "33"}`,
-                  }}
-                >
-                  {isCrew ? "★ CREW" : "OPP"}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "stretch",
-                  background: C.tn2 + "cc",
-                  minHeight: 30,
-                  borderTop: `1px solid ${C.tn3}44`,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: fs("micro"),
-                    fontWeight: 700,
-                    color: C.muted,
-                    letterSpacing: "0.05em",
-                    padding: "4px 0 4px 8px",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  DISP
-                </div>
-                {hasCost && (
-                  <>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 2,
-                        padding: "4px 5px",
-                        marginLeft: 5,
-                        background: COST_TINT,
-                        borderRadius: "3px 0 0 3px",
-                        fontSize: fs("sm"),
-                        fontWeight: 700,
-                      }}
-                    >
-                      <RenderGlyphs parts={dispCost} size={iconSize("md")} />
-                    </div>
-                    <div
-                      style={{
-                        width: 18,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        background: `linear-gradient(to right, #e8944a18, transparent)`,
-                      }}
-                    >
-                      <svg viewBox="0 0 10 14" width="8" height="12" style={{ display: "block" }}>
-                        <path d="M2 1 L8 7 L2 13" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </div>
-                  </>
-                )}
-                <div
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 2,
-                    padding: hasCost ? "4px 6px 4px 0" : "4px 6px 4px 5px",
-                    fontSize: fs("sm"),
-                    fontWeight: 700,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <RenderGlyphs parts={dispReward} size={iconSize("md")} />
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 3,
-                  background: C.tn0 + "dd",
-                  padding: "4px 8px",
-                  fontSize: fs("sm"),
-                  fontWeight: 700,
-                }}
-              >
-                <span style={{ fontSize: fs("micro"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em", marginRight: 2 }}>
-                  LOG
-                </span>
-                {c.logE ? (
-                  <RenderGlyphs parts={c.logE} size={iconSize("md")} />
-                ) : (
-                  <span style={{ fontSize: fs("xs"), color: C.muted }}>—</span>
-                )}
-              </div>
-            </div>
-          </Tip>
-        );
-      })}
-      <Tip block tip="Supply Requisition. Always available. 2 Req cost, adds M2 overhead. Max 2 per sync.">
-        <div
-          data-testid="market-card-reserve"
-          data-market-ok="false"
-          style={{
-            padding: "6px 8px",
-            background: C.bg1,
-            borderRadius: 6,
-            width: "100%",
-            border: `1px dashed ${C.bd}`,
-            opacity: 0.5,
-          }}
-        >
-          <div style={{ fontSize: fs("sm"), fontWeight: 600, color: C.dim }}>Supply Req.</div>
-          <div style={{ fontSize: fs("sm"), color: C.pri }}>
-            <Diamond value={2} size={16} /> ({s.reserveBought}/{s.reserveMax})
-          </div>
-        </div>
-      </Tip>
-      {canBuy && (
+      {s.market.map((c) => (
+        <MarketCardEntry
+          key={c.id}
+          card={c}
+          affordable={s.req >= c.rc}
+          canBuy={canBuy}
+        />
+      ))}
+      <MarketCardEntry
+        card={{ ...SUPPLY_REQ_DEF, id: "reserve" }}
+        affordable={s.req >= 2 && s.reserveBought < s.reserveMax}
+        canBuy={canBuy}
+      />
+      {/* {canBuy && (
         <div
           style={{
             display: "flex",
@@ -326,7 +137,7 @@ export function RightPanel({
             tip="Spend 3 Req for +1 Explorer influence. Advance toward gated slot."
           />
         </div>
-      )}
+      )} */}
     </div>
   );
 }

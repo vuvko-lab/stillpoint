@@ -13,7 +13,7 @@
  * consumes this module.
  */
 
-import { drawN, burnFromCollection } from "./deck";
+import { advanceActiveJob, drawN, burnFromCollection } from "./deck";
 import { INFLUENCE_CAP } from "./game-config";
 import type {
   Card,
@@ -56,6 +56,24 @@ export const logOptional = (inner: Effect): LogOptionalEffect => ({
   ...inner,
   optional: true,
 });
+
+export type LogSpec =
+  | Effect
+  | LogOptionalEffect
+  | { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] };
+
+/**
+ * Log-time pickOne: defer the log to a confirm panel that lets the
+ * player choose between mutually-exclusive effects. Mirrors the
+ * dispatch-side `pickOne` so the SyncScreen / dispatch confirm UI can
+ * reuse the same options list.
+ */
+export function logPickOne(
+  options: PickOneOption[],
+  opts: { header?: GlyphPart[] } = {},
+): { kind: "logPickOne"; options: PickOneOption[]; header?: GlyphPart[] } {
+  return { kind: "logPickOne", options, header: opts.header };
+}
 
 const signed = (n: number): string => (n >= 0 ? `+${n}` : `${n}`);
 
@@ -105,6 +123,30 @@ export const addSyncBudget = (n: number): Effect => ({
   fn: (s) => ({ ...s, syncBudgetBonus: s.syncBudgetBonus + n }),
   glyph: qty("U", n),
   tip: `+${n} sync budget`,
+});
+
+/**
+ * Advance the first active dock job by `n`. No-op if there are no active
+ * jobs. Job completion side effects (rewardFn, jobsDiscard, strike-block
+ * counter) come from `advanceActiveJob` so this matches Dock placement.
+ */
+export const addProgress = (n: number): Effect => ({
+  fn: (s) => {
+    if (s.activeJobs.length === 0) return s;
+    return advanceActiveJob(s, s.activeJobs[0].id, n);
+  },
+  glyph: qty("V", n),
+  tip: `+${n} dock job progress`,
+});
+
+/**
+ * Burn the card with the given id from collection. Used inside log
+ * pick-one options that consume the source card as part of the choice.
+ */
+export const burnSelf = (cardId: string): Effect => ({
+  fn: (s) => burnFromCollection(s, cardId),
+  glyph: [["B"]],
+  tip: "Burn this card",
 });
 
 // ── Influence (clamped to 5) ───────────────────────────────────────────

@@ -13,7 +13,7 @@
 import { z } from "zod";
 import {
   CREW, OPP, MKT,
-  CREDIT_CARD_DEF, SUPPLY_REQ_DEF,
+  CREDIT_CARD_DEF, SUPPLY_REQ_DEF, newSupplyReq,
   createFactionSupportCard,
   createInterestingVisitorCard,
   createUnintendedConsequencesCard,
@@ -172,6 +172,9 @@ function serializeCard(c: Card): SavedCard {
 }
 
 function deserializeCard(sc: SavedCard, reg: Map<string, Card>): Card | null {
+  // Cards whose effects close over their own id (Supply Req. burnSelf)
+  // must be rebuilt via factory so the closure binds to the saved id.
+  if (sc.baseId === "supply_req") return newSupplyReq(sc.id);
   const template = reg.get(sc.baseId);
   if (!template) return null;
   return { ...template, id: sc.id };

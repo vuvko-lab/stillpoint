@@ -5,8 +5,44 @@
  * complete a cycle through `jobs.ts` during module initialization.
  */
 
-import type { GameState } from "./types";
+import type { ActiveJob, GameState, Job } from "./types";
 import { track } from "./analytics";
+
+function stripActive(j: ActiveJob): Job {
+  const { progress: _progress, ...rest } = j;
+  return rest;
+}
+
+/**
+ * Advance the named active job's progress by `n`. If the job hits its
+ * target it is moved to `jobsDiscard`, the per-block counter ticks, and
+ * the job's `rewardFn` runs. Pure: returns a new state.
+ */
+export function advanceActiveJob(
+  s: GameState,
+  jobId: string,
+  n: number,
+): GameState {
+  const idx = s.activeJobs.findIndex((j) => j.id === jobId);
+  if (idx === -1) return s;
+  const job = s.activeJobs[idx];
+  const newProgress = job.progress + n;
+  if (newProgress < job.target) {
+    const next: ActiveJob = { ...job, progress: newProgress };
+    const activeJobs = [...s.activeJobs];
+    activeJobs[idx] = next;
+    return { ...s, activeJobs };
+  }
+  let t: GameState = {
+    ...s,
+    activeJobs: s.activeJobs.filter((_, i) => i !== idx),
+    jobsDiscard: [...s.jobsDiscard, stripActive(job)],
+    jobsCompletedThisBlock: s.jobsCompletedThisBlock + 1,
+    log: [...s.log, `✓ Dock job complete: ${job.name}`],
+  };
+  t = job.rewardFn(t);
+  return t;
+}
 
 /**
  * Draw `n` cards from `state.deck` into `state.hand`, reshuffling the

@@ -138,7 +138,6 @@ export default function GamePage() {
       <div style={{ position: "relative", zIndex: 1010, flexShrink: 0 }}>
         <HeaderBar
           state={s}
-          canBuy={canBuy}
           showConfig={showConfig}
           onOpenDeck={() => setPileView("deck")}
           onToggleConfig={() => setShowConfig(!showConfig)}
