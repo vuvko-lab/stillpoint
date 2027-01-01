@@ -26,6 +26,7 @@ export function MarketCycleSelector({
 
   return (
     <div
+      data-testid="market-cycle-selector"
       onClick={onCancel}
       style={{
         position: "fixed",
@@ -66,7 +67,7 @@ export function MarketCycleSelector({
           }}
         >
           <span style={{ fontSize: fs("md"), fontWeight: 700, color: C.pri }}>
-            Market Cycle: Select Card to Refresh ({cards.length})
+            Cycle Opportunity: choose a card to replace ({cards.length})
           </span>
           <button
             onClick={onCancel}
@@ -111,7 +112,6 @@ export function MarketCycleSelector({
                   card={c}
                   zoneColors={zoneColors}
                   onSelect={() => onSelect(i)}
-                  data-testid={`market-cycle-card-${i}`}
                 />
               ))}
             </div>

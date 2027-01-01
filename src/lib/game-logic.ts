@@ -13,11 +13,12 @@ import {
   CREW, OPP, MKT, ZONES,
   newSupplyReq,
 } from "./game-data";
-import { SYNC_SHOP, ZONE_PROGRESS_BONUS, getBoardUpgradeSlots } from "./sync-shop";
+import { SYNC_SHOP, ZONE_PROGRESS_BONUS, getBoardUpgradeSlots, upgradeCardEverywhere } from "./sync-shop";
 import { addProgress } from "./effects";
 import {
   getSyncReward,
   pickSyncRewardOffers,
+  applySyncEntryRewards,
   runLastingRewardHooks,
   syncRewardOfferCount,
   syncRewardPickCount,
@@ -389,6 +390,7 @@ export function placeCard(
     if (!card.dispatchOptional) {
       t = card.dispatchFn(t);
     }
+    if (card.dispatchBonusFn) t = card.dispatchBonusFn(t);
     // Apply faction influence
     if (zone.type === "faction" && zone.fk) {
       const key = zone.fk as InfluenceKey;
@@ -460,6 +462,7 @@ export function placeCard(
   if (!card.dispatchOptional) {
     t = card.dispatchFn(t);
   }
+  if (card.dispatchBonusFn) t = card.dispatchBonusFn(t);
 
   // 2. Slot interactive effects — deferred to the player; resolve first.
   if (sl.cycleMarket && t.market.length > 0) {
@@ -472,6 +475,7 @@ export function placeCard(
       card: { ...card, name: `${sl.name} (Cycle Opportunity)` },
       desc: [["W"], " ", "Select potential opportunity to refresh"] as GlyphPart[],
       options,
+      marketCycle: true,
     };
     t.pendingDispatch = [...t.pendingDispatch, pending];
   } else if (sl.freeSlot) {
@@ -601,7 +605,7 @@ export function placeCard(
           check: () => true,
           fn: (state: GameState) => cycleMarketCard(state, idx),
         }));
-        cardPending = { card, desc: card.disp, options };
+        cardPending = { card, desc: card.disp, options, marketCycle: true };
       }
     } else if (card.freeSlot) {
       const occupiedKeys = Object.keys(t.usedSlots);
@@ -774,7 +778,14 @@ export function endCycle(s: GameState): GameState {
   // `selectSyncEvents`), so it's purely a guided tour through the tabs.
   const isTutorialPrepSync = t.cycle === 0 && t.tutStep < 99;
   if ((t.cycle > 0 && t.cycle % 5 === 0) || isTutorialPrepSync) {
-    t.syncBudgetBonus = 0;
+    // The closing block's event modifiers and lasting rewards expire here,
+    // before the next block's are rolled. `syncBudgetBonus` is left alone:
+    // it holds budget earned during the block and counts in this audit.
+    t = applySyncEntryRewards(t);
+    t.activeSyncRewards = [];
+    t.lockedSlots = {};
+    t.zoneExtraCosts = {};
+    t.freedSlotCosts = {};
     t.syncShopPurchases = {};
     const { events, state: afterEvents, debug } = selectSyncEvents(t);
     t = afterEvents;
@@ -853,7 +864,6 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t.jobsCompletedThisBlock = 0;
   t.pendingSyncRewardOffers = [];
   t.syncRewardsPicked = [];
-  t.activeSyncRewards = [];
   t.lastBlockUnfinishedJobs = [];
 
   const oh = calcOH(t);
@@ -883,8 +893,6 @@ export function resolveSyncAndAdvance(s: GameState): GameState {
   t = { ...t, syncJobTarget: t.activeJobs.length };
   t.syncBudgetBonus = 0;
   t.syncShopPurchases = {};
-  t.zoneExtraCosts = {};
-  t.freedSlotCosts = {};
   t.reserveBought = 0;
   t.req = 0;
 
@@ -952,13 +960,10 @@ export function takeSyncShopItem(
     t = item.apply!(s);
   } else if (item.kind === "upgrade") {
     if (!targetCardId) return s;
-    const ci = s.collection.findIndex((c) => c.id === targetCardId);
-    if (ci === -1) return s;
-    t = item.pay!(s);
-    const patched = item.applyToCard!(t.collection[ci]);
+    if (!s.collection.some((c) => c.id === targetCardId)) return s;
+    t = upgradeCardEverywhere(item.pay!(s), targetCardId, item.applyToCard!);
     t = {
       ...t,
-      collection: t.collection.map((c, i) => (i === ci ? patched : c)),
       cardUpgrades: {
         ...t.cardUpgrades,
         [targetCardId]: [...(t.cardUpgrades[targetCardId] ?? []), itemId],

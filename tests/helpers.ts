@@ -1,18 +1,16 @@
 /**
- * Shared Playwright helpers. `acceptNarrative` accepts a right-panel
- * narrative choice by its (regex-compatible) button text; `readNumber`
- * parses a resource counter's `data-value`.
+ * Shared Playwright helpers. Both modes open with a story panel, so the
+ * start helpers return once the game is ready for input.
  */
 
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export const acceptNarrative = async (
   page: Page,
-  buttonText: string,
+  buttonText: string | RegExp,
 ): Promise<void> => {
   const btn = page.getByRole("button", { name: buttonText });
-  await btn.waitFor({ state: "visible" });
-  await btn.click();
+  await btn.click({ timeout: 10_000 });
 };
 
 export const readNumber = async (loc: Locator): Promise<number> => {
@@ -22,40 +20,77 @@ export const readNumber = async (loc: Locator): Promise<number> => {
 
 export const waitForPhase = async (
   page: Page,
-  phase: "draw" | "dispatch" | "spending" | "tutorial",
-  timeout = 5_000,
+  phase: "draw" | "dispatch" | "spending" | "tutorial" | "sync",
 ): Promise<void> => {
-  const { expect } = await import("@playwright/test");
-  await expect
-    .poll(
-      async () =>
-        await page.getByTestId("cycle-phase").getAttribute("data-phase"),
-      { timeout },
-    )
-    .toBe(phase);
+  await expect(page.getByTestId("cycle-phase")).toHaveAttribute(
+    "data-phase",
+    phase,
+    { timeout: 10_000 },
+  );
 };
 
-export const startStoryMode = async (page: Page): Promise<void> => {
+const startFromMenu = async (page: Page, button: string): Promise<void> => {
   await page.goto("/");
-  // Wait for loading screen to resolve and menu to appear
   await page
-    .getByRole("button", { name: "Story Mode" })
-    .waitFor({ state: "visible", timeout: 5_000 });
-  await page.getByRole("button", { name: "Story Mode" }).click();
+    .getByRole("button", { name: button, exact: true })
+    .click({ timeout: 10_000 });
 };
 
-/**
- * Drive the tutorial from goto through the Voss → Workshop placement and
- * close both scripted narratives. Leaves the game in `dispatch` phase of
- * cycle 0 with `used=1` and the tut_voss_done narrative dismissed.
- */
-export const completeTutorialPlacement = async (page: Page): Promise<void> => {
-  await startStoryMode(page);
-  await acceptNarrative(page, /Lead the way/.source);
-  await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
-  const voss = page.getByTestId("card-voss");
-  await voss.waitFor({ state: "visible" });
-  await voss.click();
-  await page.getByTestId("slot-shop-0").click();
-  await acceptNarrative(page, /Got it/.source);
+/** Start the tutorial; stops with the welcome mail on screen. */
+export const startTutorial = (page: Page): Promise<void> =>
+  startFromMenu(page, "Tutorial");
+
+/** Start a survival run and close its briefing, ready to dispatch. */
+export const startSurvival = async (page: Page): Promise<void> => {
+  await startFromMenu(page, "Survival Mode");
+  await acceptNarrative(page, /Let's get to work/);
+  await waitForPhase(page, "dispatch");
+  await expect(page.getByTestId("narr-title")).toHaveCount(0);
+};
+
+export const dispatchCard = async (
+  page: Page,
+  cardId: string,
+  slot: string,
+): Promise<void> => {
+  const card = page.getByTestId(`card-${cardId}`);
+  await card.click();
+  await expect(card).toHaveAttribute("data-card-selected", "true");
+  await page.getByTestId(`slot-${slot}`).click();
+  await expect(page.getByTestId(`slot-${slot}`)).toHaveAttribute(
+    "data-slot-occupied",
+    "true",
+  );
+};
+
+/** Click a tutorial banner, matched by its text, to advance past it. */
+export const clickBanner = (page: Page, text: RegExp): Promise<void> =>
+  page.getByText(text).click({ timeout: 10_000 });
+
+/** Play the tutorial from the menu up to Voss's scripted dispatch. */
+export const playTutorialToVoss = async (page: Page): Promise<void> => {
+  await startTutorial(page);
+  await acceptNarrative(page, /Better get started/);
+  await waitForPhase(page, "dispatch");
+  await clickBanner(page, /This is your hand\./);
+  await acceptNarrative(page, /Let's continue the tour/);
+  await dispatchCard(page, "vol1", "market-0");
+  await clickBanner(page, /Each dispatch drains energy/);
+  await clickBanner(page, /These are your resources/);
+  await acceptNarrative(page, /Show me the controls/);
+};
+
+/** Play the tutorial from the menu to its opening sync report. */
+export const playTutorialToSync = async (page: Page): Promise<void> => {
+  await playTutorialToVoss(page);
+  await dispatchCard(page, "voss", "market-1");
+  await dispatchCard(page, "chen", "connect-0");
+  await page.getByTestId("dispatch-decline").click();
+  await clickBanner(page, /You don't have energy left/);
+  await page.getByTestId("log-btn").click();
+  await clickBanner(page, /Here are all the rewards generated/);
+  await clickBanner(page, /Spend Requisition on opportunities/);
+  await page.getByTestId("end-btn").click();
+  await acceptNarrative(page, /Look at the report/);
+  await waitForPhase(page, "sync");
 };

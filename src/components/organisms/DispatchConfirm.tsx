@@ -29,10 +29,9 @@ export function DispatchConfirm({
   if (!pending) return null;
   const options = "options" in pending ? pending.options : undefined;
   const hasOptions = !!options && options.length > 0;
-  const isMarketCycle = pending.card.name.includes("(Market Cycle)");
 
   // Show market cycle selector instead of regular dispatch confirm
-  if (isMarketCycle) {
+  if (pending.marketCycle) {
     return (
       <MarketCycleSelector
         cards={state.market}

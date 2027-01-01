@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { startStoryMode } from "./helpers";
+import { startSurvival, startTutorial } from "./helpers";
 
-test("full flow: loading → menu → story mode → game", async ({ page }) => {
+test("full flow: loading → menu → tutorial → game", async ({ page }) => {
   // Navigate to the app
   await page.goto("/");
 
@@ -12,12 +12,12 @@ test("full flow: loading → menu → story mode → game", async ({ page }) => 
   // Wait for it to fade and disappear
   await page.waitForTimeout(700);
 
-  // Menu screen should show with Story Mode button
-  const storyModeBtn = page.getByRole("button", { name: /Story Mode/i });
-  await expect(storyModeBtn).toBeVisible();
+  // Menu screen should show with Tutorial button
+  const tutorialBtn = page.getByRole("button", { name: "Tutorial", exact: true });
+  await expect(tutorialBtn).toBeVisible();
 
-  // Click Story Mode
-  await storyModeBtn.click();
+  // Click Tutorial
+  await tutorialBtn.click();
 
   // Should transition to game screen
   const headerBar = page.getByTestId("cycle-phase");
@@ -29,7 +29,7 @@ test("full flow: loading → menu → story mode → game", async ({ page }) => 
 });
 
 test("hamburger menu in game → click Back to Game closes menu", async ({ page }) => {
-  await startStoryMode(page);
+  await startTutorial(page);
 
   // Wait for game to load
   const headerBar = page.getByTestId("cycle-phase");
@@ -58,8 +58,8 @@ test("About panel shows version and commit", async ({ page }) => {
   await page.goto("/");
 
   // Wait for menu to appear
-  const storyModeBtn = page.getByRole("button", { name: /Story Mode/i });
-  await expect(storyModeBtn).toBeVisible({ timeout: 1000 });
+  const tutorialBtn = page.getByRole("button", { name: "Tutorial", exact: true });
+  await expect(tutorialBtn).toBeVisible({ timeout: 1000 });
 
   // Click About button
   const aboutBtn = page.getByRole("button", { name: /About/i });
@@ -78,37 +78,20 @@ test("About panel shows version and commit", async ({ page }) => {
   await expect(commitText).toBeVisible();
 });
 
-test("survival mode: starts at cycle 1 dispatch phase, no tutorial", async ({ page }) => {
-  await page.goto("/");
-
-  // Wait for menu to appear
-  const survivalBtn = page.getByRole("button", { name: /Survival Mode/i });
-  await expect(survivalBtn).toBeVisible({ timeout: 1000 });
-
-  // Click Survival Mode
-  await survivalBtn.click();
-
-  // Should transition to game screen
+test("survival mode: briefing, then cycle 1 dispatch with no tutorial", async ({ page }) => {
+  await startSurvival(page);
   const cycleReadout = page.getByTestId("cycle-phase");
-  await expect(cycleReadout).toBeVisible({ timeout: 2000 });
-
-  // Verify cycle is 1 and phase is dispatch
   await expect(cycleReadout).toHaveAttribute("data-cycle", "1");
   await expect(cycleReadout).toHaveAttribute("data-phase", "dispatch");
 
-  // No tutorial narrative should appear (tutStep=99, narrative only fires in story mode)
-  const narrativeTitle = page.getByTestId("narr-title");
-  await expect(narrativeTitle).toHaveCount(0);
-
-  // Survival mode should start with 0 resources
-  await expect(page.getByTestId("res-scrap")).toHaveAttribute("data-value", "0");
-  await expect(page.getByTestId("res-parts")).toHaveAttribute("data-value", "0");
-  await expect(page.getByTestId("res-tech")).toHaveAttribute("data-value", "0");
-  await expect(page.getByTestId("res-money")).toHaveAttribute("data-value", "0");
+  // Survival mode starts with empty stores
+  for (const id of ["res-scrap", "res-parts", "res-tech", "res-money"]) {
+    await expect(page.getByTestId(id)).toHaveAttribute("data-value", "0");
+  }
 });
 
 test("hamburger icon toggles menu open and closed", async ({ page }) => {
-  await startStoryMode(page);
+  await startTutorial(page);
 
   const menuBtn = page.getByTestId("menu-btn");
   const backBtn = page.getByRole("button", { name: /Back to Game/i });
@@ -129,18 +112,18 @@ test("hamburger icon toggles menu open and closed", async ({ page }) => {
   await expect(backBtn).toBeVisible({ timeout: 500 });
 });
 
-test("clicking Story Mode in overlay closes menu and transitions game mode", async ({ page }) => {
-  await startStoryMode(page);
+test("clicking Tutorial in overlay closes menu and transitions game mode", async ({ page }) => {
+  await startTutorial(page);
 
   const menuBtn = page.getByTestId("menu-btn");
   const cycleReadout = page.getByTestId("cycle-phase");
 
-  // Start in story mode, open menu
+  // Start in the tutorial, open menu
   await menuBtn.click();
   await page.getByRole("button", { name: /Back to Game/i }).waitFor({ state: "visible" });
 
-  // Click Story Mode button from overlay
-  await page.getByRole("button", { name: /Story Mode/i }).click();
+  // Click Tutorial button from overlay
+  await page.getByRole("button", { name: "Tutorial", exact: true }).click();
 
   // Game should reset to story mode (cycle 0)
   await expect(cycleReadout).toHaveAttribute("data-cycle", "0", { timeout: 2000 });

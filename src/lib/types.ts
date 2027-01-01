@@ -149,6 +149,8 @@ export interface PendingDispatchBase {
   card: Card;
   desc: GlyphPart[];
   kind?: "dispatch" | "log";
+  /** Options are the market row, in order; shown as full cards to pick from. */
+  marketCycle?: boolean;
 }
 
 export interface PendingDispatchWithOptions extends PendingDispatchBase {
@@ -261,8 +263,8 @@ export interface GameState {
   syncRewardsPicked: string[];
   /**
    * Lasting sync-reward flag ids — checked by `placeCard` via
-   * `runLastingRewardHooks`. Cleared on `resolveSyncAndAdvance` so
-   * lasting bonuses span exactly one block.
+   * `runLastingRewardHooks`. Cleared when the next sync opens (`endCycle`)
+   * so lasting bonuses span exactly one block.
    */
   activeSyncRewards: string[];
   /**
@@ -349,6 +351,11 @@ export interface Card {
   disp: GlyphPart[];
   dispatchFn: StateFn;
   dispatchOptional?: boolean;
+  /**
+   * Extra effect stapled on by a DISP upgrade when the card's own dispatch
+   * effect is optional. Fires on every dispatch, whatever the player picks.
+   */
+  dispatchBonusFn?: StateFn;
   dispatchCheck?: StatePredicate;
   dispatchOptions?: DispatchOption[];
   dispatchToAnyZone?: boolean;

@@ -54,7 +54,9 @@ export function HandArea({
     flexShrink: 0,
     overflow: "visible",
     position: "relative",
-    zIndex: tutHighlight ? 815 : 5,
+    // Raised above the tutorial dim, but never over the sync screen (800):
+    // there the empty hand would swallow clicks on its footer buttons.
+    zIndex: tutHighlight && s.phase !== "sync" ? 815 : 5,
   };
 
   const potentialLogReq = previewLogReq(s.hand, s);

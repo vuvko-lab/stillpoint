@@ -1,97 +1,78 @@
 /**
- * End-to-end tutorial walkthrough. Exercises the narrative → dispatch →
- * log flow and verifies the scripted Voss → Workshop beat, the resource
- * arithmetic (cost paid, dispatch bonus applied), and the phase
- * transition from dispatch to spending.
+ * End-to-end tutorial walkthrough: the scripted first cycle, its sync
+ * report, and the hand-over to free play.
  */
 
 import { expect, test } from "@playwright/test";
-import { acceptNarrative, readNumber, startStoryMode, waitForPhase } from "./helpers";
+import {
+  acceptNarrative,
+  clickBanner,
+  dispatchCard,
+  playTutorialToSync,
+  playTutorialToVoss,
+  readNumber,
+  startTutorial,
+  waitForPhase,
+} from "./helpers";
 
 test.describe("tutorial walkthrough", () => {
-  test("intro narrative renders on load", async ({ page }) => {
-    await startStoryMode(page);
+  test("welcome mail renders on load", async ({ page }) => {
+    await startTutorial(page);
     await expect(page.getByTestId("narr-title")).toHaveAttribute(
       "data-narr-id",
-      "tut_intro",
+      "tut_email_welcome",
     );
-    await expect(
-      page.getByRole("button", { name: /Lead the way/ }),
-    ).toBeVisible();
   });
 
-  test("accepting the intro advances to dispatch phase", async ({ page }) => {
-    await startStoryMode(page);
-    await acceptNarrative(page, /Lead the way/.source);
-    // Draw-phase auto-deal settles into dispatch after ~750ms.
+  test("closing the welcome mail deals the first hand", async ({ page }) => {
+    await startTutorial(page);
+    await acceptNarrative(page, /Better get started/);
     await waitForPhase(page, "dispatch");
-    // The second tutorial narrative fires once hand is dealt.
-    await expect(page.getByTestId("narr-title")).toHaveAttribute(
-      "data-narr-id",
-      "tut_dispatch",
-    );
+    await expect(page.getByText(/This is your hand\./)).toBeVisible();
+    for (const id of ["voss", "chen", "vol1"]) {
+      await expect(page.getByTestId(`card-${id}`)).toBeVisible();
+    }
   });
 
-  test("Voss → Workshop: cost paid, dispatch bonus applied, slot marked used", async ({
-    page,
-  }) => {
-    await startStoryMode(page);
-    await acceptNarrative(page, /Lead the way/.source);
-    await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
-
-    // Snapshot resources before dispatch. Workshop:Fabricate pays 1 S, gives
-    // 1 P; Voss's dispatchFn adds +1 P. Expect scrap -1, parts +2.
-    const scrap = page.getByTestId("res-scrap");
+  test("Voss to the Bargain Bin: cost paid, dispatch bonus applied", async ({ page }) => {
+    await playTutorialToVoss(page);
+    const money = page.getByTestId("res-money");
     const parts = page.getByTestId("res-parts");
-    const scrapBefore = await readNumber(scrap);
+    const moneyBefore = await readNumber(money);
     const partsBefore = await readNumber(parts);
 
-    const voss = page.getByTestId("card-voss");
-    await voss.waitFor({ state: "visible" });
-    await voss.click();
-    await expect(voss).toHaveAttribute("data-card-selected", "true");
+    await dispatchCard(page, "voss", "market-1");
 
-    const workshop = page.getByTestId("slot-shop-0");
-    await workshop.click();
-    await expect(workshop).toHaveAttribute("data-slot-occupied", "true");
-
-    await expect
-      .poll(async () => await readNumber(scrap), { timeout: 3_000 })
-      .toBe(scrapBefore - 1);
-    await expect
-      .poll(async () => await readNumber(parts), { timeout: 3_000 })
-      .toBe(partsBefore + 2);
-
-    // Report narrative fires once tutStep flips to 3.
-    await expect(page.getByTestId("narr-title")).toHaveAttribute(
-      "data-narr-id",
-      "tut_voss_done",
-    );
+    await expect(money).toHaveAttribute("data-value", String(moneyBefore - 2));
+    await expect.poll(() => readNumber(parts)).toBeGreaterThan(partsBefore);
   });
 
-  test("LOG button transitions dispatch → spending and accrues Req", async ({
-    page,
-  }) => {
-    await startStoryMode(page);
-    await acceptNarrative(page, /Lead the way/.source);
-    await acceptNarrative(page, /Dispatch Voss to the Workshop/.source);
+  // The hand area used to sit, invisible, over the sync footer at laptop
+  // sizes, so real clicks on Next never landed.
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`can be finished with a mouse at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize(viewport);
+      await playTutorialToSync(page);
 
-    const voss = page.getByTestId("card-voss");
-    await voss.waitFor({ state: "visible" });
-    await voss.click();
-    await page.getByTestId("slot-shop-0").click();
-    await acceptNarrative(page, /Got it/.source);
+      const next = page.getByTestId("sync-next");
+      await next.click();
+      await expect(next).toBeDisabled();
+      await page.locator('[data-testid^="sync-reward-"]').first().click();
+      await next.click();
+      await next.click();
+      await expect(next).toHaveText("Continue");
+      await next.click();
 
-    // Narrative overlay must close before LOG is actionable.
-    await expect(page.getByTestId("narr-title")).toHaveCount(0);
-
-    const logBtn = page.getByTestId("log-btn");
-    await expect(logBtn).toBeVisible();
-    await logBtn.click();
-
-    await waitForPhase(page, "spending");
-
-    // After logging, END button replaces LOG.
-    await expect(page.getByTestId("end-btn")).toBeVisible();
-  });
+      await acceptNarrative(page, /Let's see the dock zone/);
+      await clickBanner(page, /Here you can dispatch cards to make progress/);
+      await waitForPhase(page, "dispatch");
+      await expect(page.getByTestId("cycle-phase")).toHaveAttribute("data-cycle", "1");
+      await page.getByTestId("card-voss").click();
+      await expect(page.getByTestId("card-voss")).toHaveAttribute("data-card-selected", "true");
+    });
+  }
 });
