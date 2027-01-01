@@ -18,10 +18,20 @@ import {
   spendInf,
 } from "./effects";
 import { SUPPLY_REQ_DEF, createFactionSupportCard } from "./data-sync-cards";
-import type { Card, GlyphPart, Slot, StateFn, SyncShopDef } from "./types";
+import type { Card, GameState, GlyphPart, Slot, StateFn, SyncShopDef } from "./types";
 
 // Compose two StateFns sequentially.
 const compose = (f: StateFn, g: StateFn): StateFn => (s) => g(f(s));
+
+/**
+ * Staple an extra effect onto a card's dispatch side. Cards with an optional
+ * dispatch resolve through a confirm modal, so their extra goes into
+ * `dispatchBonusFn`, which fires even when the player declines.
+ */
+const addToDispatch = (card: Card, extra: StateFn): Partial<Card> =>
+  card.dispatchOptional
+    ? { dispatchBonusFn: card.dispatchBonusFn ? compose(card.dispatchBonusFn, extra) : extra }
+    : { dispatchFn: compose(card.dispatchFn, extra) };
 
 // ── Budget ─────────────────────────────────────────────────────────────────
 
@@ -132,7 +142,7 @@ const shop_upgrade_corp_disp: SyncShopDef = {
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    dispatchFn: compose(card.dispatchFn, addSyncBudget(2).fn),
+    ...addToDispatch(card, addSyncBudget(2).fn),
     disp: [...card.disp, " +", ["U", 2]] as GlyphPart[],
   }),
 };
@@ -170,7 +180,7 @@ const shop_upgrade_local_disp: SyncShopDef = {
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    dispatchFn: compose(card.dispatchFn, draw(1).fn),
+    ...addToDispatch(card, draw(1).fn),
     disp: [...card.disp, " +", ["D"]] as GlyphPart[],
   }),
 };
@@ -208,7 +218,7 @@ const shop_upgrade_explorer_disp: SyncShopDef = {
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    dispatchFn: compose(card.dispatchFn, addProgress(1).fn),
+    ...addToDispatch(card, addProgress(1).fn),
     disp: [...card.disp, " +", ["V"]] as GlyphPart[],
   }),
 };
@@ -246,7 +256,7 @@ const shop_upgrade_tech: SyncShopDef = {
   targetable: () => true,
   applyToCard: (card: Card): Card => ({
     ...card,
-    dispatchFn: compose(card.dispatchFn, addParts(1).fn),
+    ...addToDispatch(card, addParts(1).fn),
     disp: [...card.disp, " +", ["P"]] as GlyphPart[],
   }),
 };
@@ -296,6 +306,28 @@ export const ZONE_PROGRESS_BONUS: Record<string, string> = {
   shop_board_workshop: "shop",
   shop_board_dock: "docks",
 };
+
+/**
+ * Apply an upgrade to every copy of a card. The collection, crew roster and
+ * piles each hold their own card objects, so patching only one of them
+ * leaves the card the player actually draws unchanged.
+ */
+export function upgradeCardEverywhere(
+  s: GameState,
+  cardId: string,
+  applyToCard: (card: Card) => Card,
+): GameState {
+  const patch = (cards: Card[]): Card[] =>
+    cards.map((c) => (c.id === cardId ? applyToCard(c) : c));
+  return {
+    ...s,
+    collection: patch(s.collection),
+    crew: patch(s.crew),
+    deck: patch(s.deck),
+    hand: patch(s.hand),
+    discard: patch(s.discard),
+  };
+}
 
 // ── Exports ────────────────────────────────────────────────────────────────
 

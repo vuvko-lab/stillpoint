@@ -7,8 +7,8 @@
  * Lasting rewards push their id onto `state.activeSyncRewards` and
  * register a `SLOT_REWARD_HOOKS` entry; `placeCard` walks the active
  * list after a slot fires and applies any matching hook.
- * `resolveSyncAndAdvance` clears `activeSyncRewards` so lasting bonuses
- * span exactly one block.
+ * `endCycle` clears `activeSyncRewards` when the next sync opens, so lasting
+ * bonuses span exactly one block.
  */
 
 import {
@@ -69,6 +69,9 @@ function installLastingFlag(flagId: string, glyph: GlyphPart[], tip: string): Ef
   };
 }
 
+/** Flag for Tax Break — pays out when the next sync opens. */
+const TAX_BREAK_FLAG = "budget_3";
+
 export const SYNC_REWARDS: SyncReward[] = [
   {
     id: "money_5",
@@ -96,7 +99,12 @@ export const SYNC_REWARDS: SyncReward[] = [
     name: "Tax Break",
     desc: "+3 deck budget at the next sync audit.",
     glyph: addSyncBudget(3).glyph,
-    effect: addSyncBudget(3),
+    effect: installLastingFlag(
+      TAX_BREAK_FLAG,
+      addSyncBudget(3).glyph,
+      "+3 deck budget at the next sync audit",
+    ),
+    lastingHook: TAX_BREAK_FLAG,
   },
   {
     id: "rand_inf_2",
@@ -142,6 +150,11 @@ export const SLOT_REWARD_HOOKS: Record<string, (s: GameState, zoneId: string) =>
   lasting_corp_connect: (s, zoneId) =>
     zoneId === "connect" ? addInf("corpInf", 1).fn(s) : s,
 };
+
+/** Pay out rewards that were promised for "the next sync audit". */
+export function applySyncEntryRewards(s: GameState): GameState {
+  return s.activeSyncRewards.includes(TAX_BREAK_FLAG) ? addSyncBudget(3).fn(s) : s;
+}
 
 /** Apply every active lasting hook for the given slot dispatch. */
 export const applyLastingRewardHooks: StateFn = (s) => s; // placeholder for typing

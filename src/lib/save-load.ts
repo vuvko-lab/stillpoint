@@ -18,7 +18,7 @@ import {
   createInterestingVisitorCard,
   createUnintendedConsequencesCard,
 } from "./game-data";
-import { SYNC_SHOP } from "./sync-shop";
+import { SYNC_SHOP, upgradeCardEverywhere } from "./sync-shop";
 import { JOBS, SRV_JOB_POOL } from "./jobs";
 import {
   AppliedSyncEventSchema,
@@ -202,12 +202,9 @@ function reapplyUpgrades(s: GameState): GameState {
   let t = s;
   for (const [cardId, upgradeIds] of Object.entries(s.cardUpgrades)) {
     for (const upgradeId of upgradeIds) {
-      const ci = t.collection.findIndex((c) => c.id === cardId);
-      if (ci === -1) continue;
       const item = SYNC_SHOP.find((i) => i.id === upgradeId);
       if (!item?.applyToCard) continue;
-      const patched = item.applyToCard(t.collection[ci]);
-      t = { ...t, collection: t.collection.map((c, i) => (i === ci ? patched : c)) };
+      t = upgradeCardEverywhere(t, cardId, item.applyToCard);
     }
   }
   return t;

@@ -50,6 +50,7 @@ function spawnParticle(
 ): void {
   const layer = getLayer();
   const el = document.createElement("div");
+  el.dataset.flyResource = res;
   el.style.cssText =
     `position:absolute;left:${fromX}px;top:${fromY}px;` +
     `translate:-50% -50%;width:16px;height:16px;`;

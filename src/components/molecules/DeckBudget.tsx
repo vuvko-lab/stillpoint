@@ -18,10 +18,11 @@ interface DeckBudgetProps {
 export function DeckBudget({ state, overhead: ohProp }: DeckBudgetProps) {
   const C = usePalette();
   const overhead = ohProp ?? calcOH(state);
-  const delta = state.deckBudget - overhead;
+  const budget = state.deckBudget + state.syncBudgetBonus;
+  const delta = budget - overhead;
   return (
     <Tip
-      tip={`Deck budget is ${state.deckBudget} *REQ*/*sync*. Your deck currently costs ${overhead} *REQ*/*sync*. At the *sync* you will have ways to temporarly decrese your deck cost. If you still be over budget, you are issued a *strike*.`}
+      tip={`Deck budget is ${budget} *REQ*/*sync*. Your deck currently costs ${overhead} *REQ*/*sync*. At the *sync* you will have ways to temporarly decrese your deck cost. If you still be over budget, you are issued a *strike*.`}
     >
       <div
         style={{
@@ -39,14 +40,14 @@ export function DeckBudget({ state, overhead: ohProp }: DeckBudgetProps) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>DECK BUDGET</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-            <Diamond value={state.deckBudget} size={14} />
+            <Diamond value={budget} size={14} />
             <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted }}> / SYNC</span>
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted, letterSpacing: "0.05em" }}>CURRENT COST</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-            <Diamond value={overhead} size={14} bg={overhead > state.deckBudget ? C.err0 : undefined} />
+            <Diamond value={overhead} size={14} bg={overhead > budget ? C.err0 : undefined} />
             <span style={{ fontSize: fs("xs"), fontWeight: 700, color: C.muted }}> / SYNC</span>
           </span>
         </div>
