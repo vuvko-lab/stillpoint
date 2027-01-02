@@ -19,6 +19,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Current: Story = { args: { variant: "now" } };
+export const Released: Story = { args: { variant: "released" } };
 export const Shelf: Story = { args: { variant: "shelf" } };
 export const Tabs: Story = { args: { variant: "tabs" } };
 export const Manifest: Story = { args: { variant: "manifest" } };

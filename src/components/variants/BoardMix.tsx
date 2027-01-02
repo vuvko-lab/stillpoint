@@ -120,7 +120,7 @@ export function BoardMix({ kit, pick, ...choice }: BoardMixProps) {
           {zone(OPEN_MARKET)}
           {show("market", (id) => {
             const Market = view(MARKETS, id);
-            return <Market cards={FOR_SALE} reach={REQ_REACH} />;
+            return <Market cards={FOR_SALE} reach={REQ_REACH} onBoard />;
           })}
           {hale(false)}
         </div>

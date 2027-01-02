@@ -9,6 +9,8 @@ export interface MarketVariantProps {
   cards: Card[];
   /** Req that logging the hand now would give. */
   reach: number;
+  /** True on the full board, where space is short. */
+  onBoard?: boolean;
 }
 
 export function MarketNow({ cards, reach }: MarketVariantProps) {

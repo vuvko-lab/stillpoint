@@ -12,6 +12,7 @@ import { GoalSentence } from "./GoalSentence";
 import type { KitId } from "./kits";
 import { MarketManifest } from "./MarketManifest";
 import { MarketNow, type MarketVariantProps } from "./MarketNow";
+import { MarketReleased } from "./MarketReleased";
 import { MarketTabs } from "./MarketTabs";
 import { MiniCardShelf } from "./MiniCardShelf";
 import { SlotBay } from "./SlotBay";
@@ -49,6 +50,7 @@ export const ZONE_BLOCKS = variants<ZoneVariantProps>()({
 
 export const MARKETS = variants<MarketVariantProps>()({
   now: { name: "Current", note: "Name and price, no effects.", view: MarketNow },
+  released: { name: "Released game", note: "The mini cards from the released game: type, zones and both effects.", view: MarketReleased },
   shelf: { name: "Mini cards", note: "The real card, small, with its art. What you can afford is lit.", view: MiniCardShelf },
   tabs: { name: "Card tabs", note: "Tabs in a stack, like a hand of cards, each with its first effect.", view: MarketTabs },
   manifest: { name: "Manifest", note: "A cargo list in columns. Dense, and easy to compare.", view: MarketManifest },
