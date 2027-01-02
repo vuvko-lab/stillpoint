@@ -7,7 +7,10 @@
 
 import type { CSSProperties } from "react";
 
-export type KitId = "now" | "plate" | "draft" | "capsule";
+export type KitId = "now" | "plate" | "draft" | "capsule" | DraftKitId;
+
+/** Styles grown from Blueprint. */
+export type DraftKitId = "grid" | "cut" | "title" | "cyano" | "glow";
 
 export interface Kit {
   id: KitId;
@@ -106,13 +109,125 @@ export const KITS: Record<KitId, Kit> = {
       "--v-ticks": "none",
     },
   },
+  grid: {
+    id: "grid",
+    name: "Graph paper",
+    idea: "Blueprint with a fine survey grid printed on every panel",
+    vars: {
+      "--v-display": '"B612", "DM Sans", sans-serif',
+      "--v-body": '"B612", "DM Sans", sans-serif',
+      "--v-track": "0.02em",
+      "--v-title-case": "none",
+      "--v-num-weight": "700",
+      "--v-r-s": "0px",
+      "--v-r-m": "0px",
+      "--v-r-l": "0px",
+      "--v-corner": "round",
+      "--v-bw": "1px",
+      "--v-bw-strong": "1px",
+      "--v-line": "60%",
+      "--v-fill": "linear-gradient(rgba(125,200,255,0.11) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(125,200,255,0.11) 1px, transparent 1px) 0 0 / 10px 10px, rgba(4,16,58,0.92)",
+      "--v-raise": "none",
+      "--v-ticks": "block",
+    },
+  },
+  cut: {
+    id: "cut",
+    name: "Cut sheet",
+    idea: "Blueprint lines with the cut corners and squared titles of Hull plate",
+    vars: {
+      "--v-display": '"Chakra Petch", "DM Sans", sans-serif',
+      "--v-body": '"B612", "DM Sans", sans-serif',
+      "--v-track": "0.05em",
+      "--v-title-case": "uppercase",
+      "--v-num-weight": "700",
+      "--v-r-s": "5px",
+      "--v-r-m": "9px",
+      "--v-r-l": "14px",
+      "--v-corner": "bevel",
+      "--v-bw": "1px",
+      "--v-bw-strong": "2px",
+      "--v-line": "65%",
+      "--v-fill": "rgba(4,14,52,0.9)",
+      "--v-raise": "none",
+      "--v-ticks": "none",
+    },
+  },
+  title: {
+    id: "title",
+    name: "Title block",
+    idea: "A double frame and drafting letters, like the corner of a ship plan",
+    vars: {
+      "--v-display": '"Share Tech", "B612", sans-serif',
+      "--v-body": '"B612", "DM Sans", sans-serif',
+      "--v-track": "0.03em",
+      "--v-title-case": "none",
+      "--v-num-weight": "400",
+      "--v-r-s": "0px",
+      "--v-r-m": "0px",
+      "--v-r-l": "0px",
+      "--v-corner": "round",
+      "--v-bw": "1px",
+      "--v-bw-strong": "2px",
+      "--v-line": "70%",
+      "--v-fill": "rgba(4,12,48,0.92)",
+      "--v-raise": "inset 0 0 0 2px #050a32, inset 0 0 0 3px rgba(173,226,255,0.3)",
+      "--v-ticks": "none",
+    },
+  },
+  cyano: {
+    id: "cyano",
+    name: "Cyanotype",
+    idea: "Real blueprint blue, with paler lines. The brightest of the set",
+    vars: {
+      "--v-display": '"B612", "DM Sans", sans-serif',
+      "--v-body": '"B612", "DM Sans", sans-serif',
+      "--v-track": "0.02em",
+      "--v-title-case": "none",
+      "--v-num-weight": "700",
+      "--v-r-s": "0px",
+      "--v-r-m": "0px",
+      "--v-r-l": "0px",
+      "--v-corner": "round",
+      "--v-bw": "1px",
+      "--v-bw-strong": "1px",
+      "--v-line": "90%",
+      "--v-fill": "linear-gradient(rgba(20,72,140,0.95), rgba(14,56,116,0.95))",
+      "--v-raise": "0 2px 10px rgba(0,0,24,0.55)",
+      "--v-ticks": "block",
+    },
+  },
+  glow: {
+    id: "glow",
+    name: "Projection",
+    idea: "The drawing as light: clear panels and glowing lines",
+    vars: {
+      "--v-display": '"B612", "DM Sans", sans-serif',
+      "--v-body": '"B612", "DM Sans", sans-serif',
+      "--v-track": "0.02em",
+      "--v-title-case": "none",
+      "--v-num-weight": "700",
+      "--v-r-s": "0px",
+      "--v-r-m": "0px",
+      "--v-r-l": "0px",
+      "--v-corner": "round",
+      "--v-bw": "1px",
+      "--v-bw-strong": "1px",
+      "--v-line": "85%",
+      "--v-fill": "rgba(8,30,80,0.55)",
+      "--v-raise": "0 0 12px rgba(90,190,255,0.28), inset 0 0 14px rgba(90,190,255,0.16)",
+      "--v-ticks": "block",
+    },
+  },
 };
 
 export const KIT_IDS = Object.keys(KITS) as KitId[];
 
+export const DRAFT_KIT_IDS: DraftKitId[] = ["grid", "cut", "title", "cyano", "glow"];
+
 /** Google Fonts query for every font the kits use. */
 export const KIT_FONTS =
-  "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&family=B612:wght@400;700&family=Lexend:wght@400;500;600;700;800&display=swap";
+  "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&family=B612:wght@400;700&family=Share+Tech&family=Lexend:wght@400;500;600;700;800&display=swap";
 
 export const DISPLAY: CSSProperties = {
   fontFamily: "var(--v-display)",

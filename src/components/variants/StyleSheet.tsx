@@ -8,7 +8,7 @@ import { KitScope } from "./KitScope";
 import { corner, DISPLAY, KITS, NUMERAL, tint, type KitId } from "./kits";
 import { Panel } from "./Panel";
 import { CORPORATE, WORKSHOP } from "./sample";
-import { SlotTicket } from "./SlotTicket";
+import { SlotBayRepair } from "./SlotBayRepair";
 import { ZoneSpine } from "./ZoneSpine";
 
 interface StyleSheetProps {
@@ -83,7 +83,7 @@ export function StyleSheet({ kit }: StyleSheetProps) {
       <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
         {[CORPORATE, WORKSHOP].map((zone) => (
           <ZoneSpine key={zone.id} zone={zone} color={zoneColors[zone.id]}>
-            {zone.slots.map((slot) => <SlotTicket key={slot.name} slot={slot} zone={zone.id} color={zoneColors[zone.id]} />)}
+            {zone.slots.map((slot) => <SlotBayRepair key={slot.name} slot={slot} zone={zone.id} color={zoneColors[zone.id]} />)}
           </ZoneSpine>
         ))}
       </div>
