@@ -22,3 +22,4 @@ export const Current: Story = { args: { variant: "now" } };
 export const Ticket: Story = { args: { variant: "ticket" } };
 export const Bay: Story = { args: { variant: "bay" } };
 export const Socket: Story = { args: { variant: "socket" } };
+export const BayWithRepair: Story = { args: { variant: "bayrepair" } };

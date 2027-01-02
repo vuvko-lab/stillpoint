@@ -16,6 +16,7 @@ import { MarketReleased } from "./MarketReleased";
 import { MarketTabs } from "./MarketTabs";
 import { MiniCardShelf } from "./MiniCardShelf";
 import { SlotBay } from "./SlotBay";
+import { SlotBayRepair } from "./SlotBayRepair";
 import type { SlotVariantProps } from "./slot-look";
 import { SlotNow } from "./SlotNow";
 import { SlotSocket } from "./SlotSocket";
@@ -38,6 +39,7 @@ export const SLOTS = variants<SlotVariantProps>()({
   now: { name: "Current", note: "Cost on the left, pay on the right, name below.", view: SlotNow },
   ticket: { name: "Ticket", note: "Reads left to right as pay this, get that. The name sits on top.", view: SlotTicket },
   bay: { name: "Card bay", note: "Card-shaped, so it asks for a card, and then shows its art.", view: SlotBay },
+  bayrepair: { name: "Bay with repair", note: "The card bay, with the repair bonus beside the reward.", view: SlotBayRepair },
   socket: { name: "Socket", note: "A round port on the map. The pay is the big thing, the cost hangs off the rim.", view: SlotSocket },
 });
 
@@ -85,4 +87,5 @@ export const MIXES: Record<string, { name: string; choice: BoardMixChoice }> = {
   hangar: { name: "A. Hangar", choice: { kit: "plate", slot: "ticket", zone: "spine", market: "shelf", auditor: "intent", goal: "sentence" } },
   survey: { name: "B. Survey map", choice: { kit: "draft", slot: "socket", zone: "sign", market: "manifest", auditor: "timeline", goal: "countdown" } },
   toybox: { name: "C. Model station", choice: { kit: "capsule", slot: "bay", zone: "building", market: "tabs", auditor: "notice", goal: "bar" } },
+  spinebay: { name: "D. Spine with bays", choice: { kit: "plate", slot: "bayrepair", zone: "spine", market: "shelf", auditor: "intent", goal: "sentence" } },
 };

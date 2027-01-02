@@ -23,3 +23,4 @@ export const Current: Story = { args: { variant: "now" } };
 export const Spine: Story = { args: { variant: "spine" } };
 export const Sign: Story = { args: { variant: "sign" } };
 export const Building: Story = { args: { variant: "building" } };
+export const SpineWithBays: Story = { args: { variant: "spine", slot: "bayrepair", title: { name: "Spine with bays", note: "Spine frame, Building slots, repair beside the reward." } } };

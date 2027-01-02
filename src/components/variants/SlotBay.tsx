@@ -3,6 +3,7 @@
  * once filled it shows that card's own art.
  */
 
+import type { GlyphPart } from "../../lib/types";
 import { usePalette, useSettingsStore } from "../../stores/settings-store";
 import { CardArt } from "../atoms/CardArt";
 import { IconPadlock, type FactionKey } from "../atoms/icons";
@@ -13,11 +14,17 @@ import { HATCH, slotEdge, slotGlow, slotLabel, type SlotVariantProps } from "./s
 
 export const BAY_W = 88;
 
-export function SlotBay({ slot, zone, color }: SlotVariantProps) {
+interface SlotBayProps extends SlotVariantProps {
+  /** Show the repair bonus beside the reward instead of on the corner. */
+  repairInside?: boolean;
+}
+
+export function SlotBay({ slot, zone, color, repairInside = false }: SlotBayProps) {
   const C = usePalette();
   const zoneColors = useSettingsStore((s) => s.zoneColors);
   const { status } = slot;
   const shut = status === "closed";
+  const reward: GlyphPart[] = repairInside && slot.site ? [...slot.reward, ["V"]] : slot.reward;
   return (
     <div role="group" aria-label={slotLabel(slot)} style={{ position: "relative", width: BAY_W }}>
       <div
@@ -53,12 +60,12 @@ export function SlotBay({ slot, zone, color }: SlotVariantProps) {
               </span>
             )}
             <span style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Glyphs parts={slot.reward} size={slot.reward.length > 1 ? 21 : 27} />
+              <Glyphs parts={reward} size={reward.length > 1 ? 21 : 27} />
             </span>
           </div>
         )}
       </div>
-      {slot.site && (
+      {slot.site && !repairInside && (
         <span style={{ position: "absolute", top: -6, right: -6, padding: 4, background: REPAIR_COLOR, border: `2px solid ${C.bg}`, ...corner("s") }}>
           <IconSpanner color={C.bg} size={14} />
         </span>

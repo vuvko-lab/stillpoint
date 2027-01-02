@@ -29,3 +29,4 @@ export const Current: Story = { args: MIXES.now.choice };
 export const Hangar: Story = { args: MIXES.hangar.choice };
 export const SurveyMap: Story = { args: MIXES.survey.choice };
 export const ModelStation: Story = { args: MIXES.toybox.choice };
+export const SpineWithBays: Story = { args: MIXES.spinebay.choice };

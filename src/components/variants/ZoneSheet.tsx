@@ -16,11 +16,14 @@ interface ZoneSheetProps {
   variant: keyof typeof ZONE_BLOCKS;
   slot?: keyof typeof SLOTS;
   kit?: KitId;
+  /** Replaces the variant's name and note, for a zone shown with another slot. */
+  title?: { name: string; note: string };
 }
 
-export function ZoneSheet({ variant, slot, kit = "now" }: ZoneSheetProps) {
+export function ZoneSheet({ variant, slot, kit = "now", title }: ZoneSheetProps) {
   const colors = useSettingsStore((s) => s.zoneColors);
-  const { name, note, view } = ZONE_BLOCKS[variant];
+  const { view } = ZONE_BLOCKS[variant];
+  const { name, note } = title ?? ZONE_BLOCKS[variant];
   const Zone: ComponentType<ZoneVariantProps> = view;
   const Slot: ComponentType<SlotVariantProps> = SLOTS[slot ?? OWN_SLOT[variant]].view;
   return (
