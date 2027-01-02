@@ -138,8 +138,7 @@ export function BoardMix({ kit, pick, ...choice }: BoardMixProps) {
           {HAND.map((card, i) => (
             <div key={card.id} style={{ width: 200 * CARD_SCALE, height: 224 }}>
               <div style={{ width: 200, transform: `scale(${CARD_SCALE})`, transformOrigin: "0 0" }}>
-                {/* `hidePrice` came with the endless hand; older cards ignore it. */}
-                <CardComp {...{ hidePrice: true }} card={card} selected={i === HAND.length - 1} zoneColors={colors} />
+                <CardComp card={card} selected={i === HAND.length - 1} zoneColors={colors} />
               </div>
             </div>
           ))}
